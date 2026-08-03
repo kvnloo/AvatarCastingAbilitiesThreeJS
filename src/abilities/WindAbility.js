@@ -1,4 +1,4 @@
-import { Mesh, Group, Vector3, Color, CylinderGeometry, BufferAttribute, MathUtils } from 'three';
+import { Mesh, Group, Vector3, Color, CylinderGeometry, BufferAttribute, MathUtils, TorusGeometry, MeshBasicMaterial, AdditiveBlending } from 'three';
 import { Ability } from './Ability.js';
 import { RibbonGeometry, RibbonMode } from '../effects/RibbonGeometry.js';
 import { WindRibbonMaterial, TornadoMaterial } from '../materials/WindMaterial.js';
@@ -81,6 +81,12 @@ export class WindAbility extends Ability {
   }
 
   createShaders() {
+    this.ring = new Mesh(new TorusGeometry(0.85, 0.065, 8, 48), new MeshBasicMaterial({
+      color: 0xabe9ff, transparent: true, opacity: 0.52, blending: AdditiveBlending, depthWrite: false
+    }));
+    this.ring.layers.set(LAYER.VFX);
+    this.ring.visible = false;
+    this.group.add(this.ring);
     this.material = new WindRibbonMaterial();
 
     this.ribbons = [];
@@ -331,7 +337,7 @@ export class WindAbility extends Ability {
     this._buildRibbonPoints(entry, count);
     entry.ribbon.build(entry.points, {
       count,
-      width: c.ribbonWidth * entry.twistScale * widthScale,
+      width: c.ribbonWidth * entry.twistScale * widthScale * (this.move?.width ?? 1) * this.power,
       mode: RibbonMode.BILLBOARD,
       cameraPosition: this.ctx.camera.position,
       widthProfile: WIDTH_PROFILE,
@@ -343,8 +349,15 @@ export class WindAbility extends Ability {
   onTravel(dt) {
     this._syncUniforms();
 
+    if (this.intent?.gesture === 'punch') {
+      this.ring.visible = true;
+      this.ring.position.copy(this.position);
+      this.ring.quaternion.copy(this.orientation);
+      this.ring.scale.setScalar((0.53 + this.u * 0.9) * this.power);
+      return;
+    }
     const count = Math.min(this.trailCount, WINDOW_POINTS);
-    const ribbonCount = this._activeRibbons();
+    const ribbonCount = this.move?.ribbons ?? this._activeRibbons();
 
     for (let i = 0; i < MAX_RIBBONS; i++) {
       const entry = this.ribbons[i];
@@ -412,6 +425,7 @@ export class WindAbility extends Ability {
   /* ------------------------------------------------------------------ */
 
   onImpact() {
+    this.ring.visible = false;
     const c = settings.wind;
     const g = settings.global;
     const time = frame.uTime.value;
@@ -420,8 +434,8 @@ export class WindAbility extends Ability {
     const outer = getColor(c.colorOuter);
 
     /* tornado */
-    this._tornadoAge = 0;
-    this.tornado.visible = true;
+    this._tornadoAge = !this.intent || this.intent.gesture === 'lift' ? 0 : -1;
+    this.tornado.visible = !this.intent || this.intent.gesture === 'lift';
     this.tornado.position.copy(this.position);
     this.tornado.rotation.y = Math.random() * Math.PI * 2;
     // Height is full from the first frame: the shader drops the funnel down out
@@ -433,9 +447,10 @@ export class WindAbility extends Ability {
     _pos.copy(this.position).setY(this.position.y + 1.0);
     this.ctx.bursts.spawn(BurstMode.AIR, _pos, {
       radius: 0.4,
-      endRadius: c.tornadoRadius * 2.4 * c.burstIntensity * g.explosionIntensity,
-      life: 0.7,
-      intensity: c.burstIntensity * g.glow,
+      endRadius: Math.min(3.2, c.tornadoRadius * 1.6 * c.burstIntensity * g.explosionIntensity),
+      life: 0.38,
+      intensity: Math.min(0.9, c.burstIntensity * g.glow),
+      opacity: 0.48,
       fresnel: c.fresnel * g.fresnel,
       displace: 0.25,
       colorA: outer,
@@ -444,7 +459,7 @@ export class WindAbility extends Ability {
     });
 
     this.ctx.decals.spawn(DecalType.SHOCKWAVE, this.position, {
-      radius: c.tornadoRadius * 2.6 * g.explosionIntensity,
+      radius: Math.min(5, c.tornadoRadius * 2.6 * g.explosionIntensity),
       life: 0.7,
       width: 0.06,
       intensity: 1.0,
@@ -487,8 +502,7 @@ export class WindAbility extends Ability {
     _emit.tint = null;
     this.dust.emit(Math.round(220 * g.particleCount), _emit);
 
-    this.ctx.shake.add(0.3 * c.explosionShake * g.explosionIntensity, 2.0, 24);
-    this.ctx.flash.trigger(inner, c.explosionFlash * g.explosionIntensity * 0.3);
+    if (!this.intent) this.ctx.shake.add(0.3 * c.explosionShake * g.explosionIntensity, 2.0, 24);
     this.lightBoost = c.lightIntensity * 1.6 * g.explosionIntensity;
   }
 
@@ -502,7 +516,7 @@ export class WindAbility extends Ability {
     const count = Math.min(this.trailCount, WINDOW_POINTS);
     if (remaining > 0.1 && this.curve) {
       this._updateTrailWindow(remaining);
-      const ribbonCount = this._activeRibbons();
+      const ribbonCount = this.intent?.gesture === 'punch' ? 0 : this.move?.ribbons ?? this._activeRibbons();
       for (let i = 0; i < MAX_RIBBONS; i++) {
         const entry = this.ribbons[i];
         const active = i < ribbonCount && count >= 2;
@@ -598,6 +612,7 @@ export class WindAbility extends Ability {
   }
 
   onDestroy() {
+    this.ring.visible = false;
     this.tornado.visible = false;
     this.distortionMesh.visible = false;
     for (const entry of this.ribbons) {
@@ -607,6 +622,8 @@ export class WindAbility extends Ability {
   }
 
   dispose() {
+    this.ring.geometry.dispose();
+    this.ring.material.dispose();
     for (const entry of this.ribbons) entry.ribbon.dispose();
     this.material.dispose();
     for (const shell of this.tornadoShells) shell.material.dispose();

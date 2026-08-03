@@ -15,6 +15,8 @@ import { settings } from '../config/settings.js';
 import { LAYER } from '../core/Layers.js';
 import { disposeObject } from '../utils/dispose.js';
 import { SittingPose } from './SittingPose.js';
+import { TrackedPose } from './TrackedPose.js';
+import { authoredMove, moveSample } from './authoredMoves.js';
 
 const CHARACTER_URL = './models/Standing Idle.fbx';
 /** Hand-authored albedo atlas replacing the FBX's unresolvable texture refs. */
@@ -116,7 +118,10 @@ export class CharacterController {
 
     // Bake the seated pose while the rig is still untouched by the mixer.
     this.sitting = new SittingPose(fbx);
-    if (this.sitting.valid) this.forwardAxis.copy(this.sitting.forward);
+    if (this.sitting.valid) {
+      this.forwardAxis.copy(this.sitting.forward);
+      this.trackedPose = new TrackedPose(this.sitting, this.tilt);
+    }
 
     // The idle clip ships inside the same file.
     this.mixer = new AnimationMixer(fbx);
@@ -157,8 +162,8 @@ export class CharacterController {
 
         // FBX gives us Phong/Lambert; move to Standard so IBL and CSM apply.
         // The FBX references its own textures by absolute local path, so they
-        // never resolve — the authored atlas is substituted wholesale, with a
-        // white base colour so the map's tones come through untinted.
+        // never resolve. Tint the authored atlas neutrally to keep Aang's
+        // highlights below the bloom threshold in the Fire Nation arena.
         const standard = new MeshStandardMaterial({
           name: material.name,
           color: 0xffffff,
@@ -171,6 +176,7 @@ export class CharacterController {
           side: material.side
         });
 
+        standard.color.multiplyScalar(0.66);
         this.environment.registerShadowCaster(standard);
         material.dispose();
         converted.set(material, standard);
@@ -254,8 +260,9 @@ export class CharacterController {
     this.setLean(0);
   }
 
-  update(dt) {
+  update(dt, sample = null, wallDt = dt) {
     if (!this.mixer) return;
+    this.trackedPose?.restore();
 
     // Editing the tuning sliders re-bakes the pose; cheap and rare.
     if (this.sitting?.valid && this.sitting.stale) this.sitting.build();
@@ -276,6 +283,16 @@ export class CharacterController {
 
     // Ease the blend so the sit settles instead of arriving at constant speed.
     this.sitting.apply(MathUtils.smoothstep(this._poseWeight, 0, 1), this._poseTime);
+    // His tracked pose is a suggestion; for a moment after a recognized form, the authored move leads instead.
+    const now = performance.now();
+    if (this.move && now > this.move.until) this.move = null;
+    const lead = sample && this.move ? moveSample(this.move, now) : sample;
+    this.trackedPose?.apply(this._poseWeight < 0.05 ? lead : null, wallDt);
+  }
+
+  /** A recognized form (castForms id) plays its authored move, struck with the casting hand (0 = his right). */
+  perform(id, side, now = performance.now()) {
+    this.move = authoredMove(id, side, now) ?? this.move;
   }
 
   get position() {

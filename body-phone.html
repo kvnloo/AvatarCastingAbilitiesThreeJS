@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Body sync phone controller</title>
+  <style>
+    body { color: #ffeac0; background: #171925; font: 1.1rem system-ui; max-width: 28rem; margin: 12vh auto; padding: 1.25rem; }
+    input, button { display: block; box-sizing: border-box; width: 100%; padding: .8rem; margin: .7rem 0; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Phone aim</h1>
+  <p>Hold the phone like a pointer. Recenter in the game while pointing straight ahead.</p>
+  <label>Session code <input id="code" type="password" autocomplete="off" /></label>
+  <button id="stream">Start motion</button>
+  <p id="state" role="status">Not streaming</p>
+  <script type="module" src="./src/force/phone-page.js"></script>
+</body>
+</html>
