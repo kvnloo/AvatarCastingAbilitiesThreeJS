@@ -1,0 +1,29 @@
+.scene-panel {
+  position: fixed; z-index: 21; left: 22px; top: 224px;
+  width: min(320px, calc(100vw - 28px)); padding: 13px;
+  color: #fff5e5; background: #171826ed; border: 1px solid #e8b87565;
+  border-radius: 12px; box-shadow: 0 8px 24px #0005;
+  font: 500 13px/1.35 var(--ui-font);
+}
+.scene-label, .scene-cast { color: #ffcf8a; letter-spacing: .15em; font-size: 10px; font-weight: 750; }
+.scene-panel select, .scene-panel button {
+  font: inherit; color: inherit; min-height: 36px; border: 1px solid #aa9a805e;
+  border-radius: 7px; background: #252638; cursor: pointer;
+}
+.scene-panel select { width: 100%; margin: 6px 0; padding-inline: 8px; font-weight: 700; }
+.scene-modes, .scene-forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.scene-forms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.scene-forms button { text-transform: capitalize; font-size: 11px; }
+.scene-panel button[aria-pressed=true], .scene-panel button.suggested { background: #ffcf8a; color: #261831; font-weight: 750; }
+.scene-panel button:disabled { opacity: .55; cursor: default; }
+.scene-story, .scene-training { margin-top: 9px; }
+.scene-panel p { margin: 4px 0; }
+.scene-panel progress, #scene-precision { width: 100%; accent-color: #ffcf8a; }
+.scene-training label[for] { float: right; }
+.scene-controls { font-size: 11px; color: #ddd0c8; }
+@media (max-width: 620px) {
+  .scene-panel { top: auto; left: 10px; bottom: 142px; width: min(320px, calc(100vw - 20px)); padding: 8px; }
+  .scene-panel button, .scene-panel select { min-height: 40px; }
+  .scene-controls { display: none; }
+  .hud__title { max-width: 48vw; }
+}

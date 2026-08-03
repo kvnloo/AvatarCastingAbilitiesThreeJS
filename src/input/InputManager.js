@@ -4,7 +4,7 @@ import { EventEmitter } from '../utils/EventEmitter.js';
 /**
  * Normalises pointer + keyboard input into a small event vocabulary.
  *
- * Events: `draw:start`, `draw:move`, `draw:end`, `element`, `action`.
+ * Events: `draw:start`, `draw:move`, `draw:end`, `action`. (No element keys: his form picks the element.)
  * Pointer events that begin on top of DOM UI (the editor, the HUD) are ignored
  * so dragging a slider never starts drawing a path.
  */
@@ -69,24 +69,6 @@ export class InputManager extends EventEmitter {
     this.keys.add(event.code);
 
     switch (event.code) {
-      case 'Digit1':
-        this.emit('element', 0);
-        break;
-      case 'Digit2':
-        this.emit('element', 1);
-        break;
-      case 'Digit3':
-        this.emit('element', 2);
-        break;
-      case 'Digit4':
-        this.emit('element', 3);
-        break;
-      case 'KeyQ':
-        this.emit('action', 'prevElement');
-        break;
-      case 'KeyE':
-        this.emit('action', 'nextElement');
-        break;
       case 'KeyH':
         this.emit('action', 'toggleHelp');
         break;
@@ -104,6 +86,15 @@ export class InputManager extends EventEmitter {
         break;
       case 'KeyM':
         this.emit('action', 'toggleMode');
+        break;
+      case 'KeyR':
+        this.emit('action', 'recalibrate');
+        break;
+      case 'KeyB':
+        if (!event.metaKey && !event.ctrlKey && !event.altKey && target?.tagName !== 'SELECT') this.emit('action', 'toggleHandsOnly');
+        break;
+      case 'Space':
+        event.preventDefault(); // held for simulated focus in force mode
         break;
       default:
         break;

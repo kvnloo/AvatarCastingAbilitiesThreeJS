@@ -1,0 +1,52 @@
+.camera-preview {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: min(320px, calc(100vw - 36px));
+  aspect-ratio: 16 / 9;
+  z-index: 19;
+  pointer-events: none;
+  overflow: hidden;
+  border: 1px solid #a9c5dc;
+  border-radius: 10px;
+  background: #10151e;
+  color: #fff;
+  font: 600 16px var(--ui-font, system-ui);
+  box-shadow: 0 5px 20px #0008;
+}
+
+/* Immersive mode hides the HUD; V independently owns camera visibility. */
+/* Ids, not the class: the immersive hide rule (styles.css) has id specificity. */
+[data-immersive="on"] body > :is(#s22-preview, #s25-preview):not([hidden]) { display: block !important; }
+
+/* Mirrored like a selfie view (Kevin 11-30): video and skeleton flip together; labels stay readable. */
+.camera-preview canvas { display: block; width: 100%; height: 100%; transform: scaleX(-1); }
+.camera-preview[data-state="reconnecting"] canvas { visibility: hidden; }
+.camera-preview[data-state="live"] .camera-preview__status { display: none; }
+/* Connected but black (phone lying flat, lens covered): keep the frame and say why. */
+.camera-preview[data-state="dark"] .camera-preview__status { font-size: 13px; color: #ffd27a; text-align: center; }
+
+/* The S25 (second camera) stacks directly above the S22, whatever size the S22 card has. */
+#s25-preview { translate: 0 calc(-100% - 12px); }
+
+.camera-preview__tag {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #10151e;
+}
+
+.camera-preview__tag kbd { margin-left: 3px; color: #a9c5dc; }
+.camera-preview__status { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
+/* Presence cue: tracking paused because the player (or one arm) left the frame. */
+.camera-preview__cue { position: absolute; inset: auto auto 8px 8px; padding: 4px 8px; border-radius: 5px; background: #10151ecc; color: #ffd27a; font-size: 14px; }
+.camera-preview__cue[hidden] { display: none; }
+
+@media (min-width: 650px) {
+  [data-immersive="off"] body > .camera-preview { width: min(320px, calc(50vw - 220px)); }
+}
+
+@media (max-width: 649px) {
+  [data-immersive="off"] body > .camera-preview { bottom: max(155px, env(safe-area-inset-bottom)); width: min(220px, calc(100vw - 36px)); }
+}

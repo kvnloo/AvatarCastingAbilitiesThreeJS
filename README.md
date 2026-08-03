@@ -23,6 +23,23 @@ npm run dev
 
 Then open the URL Vite prints (default <http://127.0.0.1:5173>).
 
+### Hot swap (dev)
+
+Saving a file under `src/` patches the running game instead of reloading the tab, so the
+camera stream, the MediaPipe tracker, the scene and the renderer stay up
+(`server/hot-swap.js` + `src/dev/hotSwap.js`). Class methods land on the live prototypes,
+functions and constants are re-bound in every importer, and plain data objects are merged
+(source edits win, runtime tuning is kept). The tab console logs `[hot-swap] … swapped in N ms`.
+
+- A changed **constructor or field list** can't be patched into live instances. Classes that
+  define `hotRestore(previous)` are rebuilt live (see `Tutorial`); others reload the page once
+  and say why in the console.
+- `src/main.js`, `vite.config.js`, `server/*.js` and `.env.local` still restart or reload.
+  The server reads shared `src/` modules (command schema, sensor checks) through Vite's SSR
+  graph (`server/src-module.js`), so editing those doesn't restart the dev server.
+- Only `src/`, `data/`, `public/`, `server/` and the HTML/config files are watched. Test output,
+  screenshots, capture dumps and docs written elsewhere in the checkout are ignored.
+
 ```bash
 npm run build
 ```

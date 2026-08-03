@@ -643,6 +643,18 @@ export class EarthAbility extends Ability {
 
     const c = settings.earth;
 
+    if (this.move && this.intent.gesture !== 'pull') {
+      const gesture = this.intent.gesture;
+      if (gesture === 'punch' || gesture === 'push') {
+        this.tower.visible = true;
+        this.tower.position.copy(this.position);
+        this.tower.rotation.set(0, Math.atan2(this.tangent.x, this.tangent.z), gesture === 'punch' ? this.age * 12 : 0);
+        if (gesture === 'punch') this.tower.scale.setScalar(0.86 * this.power);
+        else this.tower.scale.set(2.4 * this.power, 1.65, 0.45);
+      }
+      this._emitDust(dt);
+      return;
+    }
     /* --- pave the crust behind the head ------------------------------ */
     while (this.distance >= this._nextPlateDistance && this.u < 1) {
       const u = saturate(this._nextPlateDistance / this.curveLength);
@@ -655,7 +667,7 @@ export class EarthAbility extends Ability {
 
     /* --- boulders heaved up through it ------------------------------- */
     const spacing = Math.max(0.25, c.rockSpacing / Math.max(0.05, c.rockCount));
-    while (this.distance >= this._nextRockDistance && this.u < 1) {
+    while (this.distance >= this._nextRockDistance && this.u < 1 && !this.intent) {
       const u = saturate(this._nextRockDistance / this.curveLength);
       this.curve.getPointAt(u, _pos);
       this.curve.getTangentAt(u, _dir);
@@ -743,8 +755,8 @@ export class EarthAbility extends Ability {
     const time = frame.uTime.value;
 
     /* the tower starts fully buried and climbs out in onFade */
-    this._towerAge = 0;
-    this.tower.visible = true;
+    this._towerAge = !this.move || this.intent.gesture === 'lift' ? 0 : -1;
+    this.tower.visible = this._towerAge === 0;
     this.tower.position.copy(this.position);
     this.tower.position.y = -c.towerHeight;
     this.tower.rotation.set(0, Math.random() * TAU, 0);
@@ -762,7 +774,7 @@ export class EarthAbility extends Ability {
     }
 
     /* boulders shouldered up around the base */
-    const rockCount = Math.min(MAX_ROCKS - 8, Math.round(c.towerRocks));
+    const rockCount = this._towerAge >= 0 ? Math.min(MAX_ROCKS - 8, Math.round(c.towerRocks)) : 0;
     for (let i = 0; i < rockCount; i++) {
       const angle = (i / rockCount) * TAU + randRange(-0.35, 0.35);
       _side.set(Math.cos(angle), 0, Math.sin(angle));
@@ -847,8 +859,7 @@ export class EarthAbility extends Ability {
     this.dust.emit(Math.round(120 * g.particleCount), _emit);
 
     /* the ground shake this element is known for */
-    this.ctx.shake.add(0.55 * c.shakeIntensity * g.explosionIntensity, 1 / Math.max(0.1, c.shakeDuration), 17);
-    this.ctx.flash.trigger(getColor(c.colorRock), c.explosionFlash * g.explosionIntensity * 0.3);
+    if (!this.intent) this.ctx.shake.add(0.55 * c.shakeIntensity * g.explosionIntensity, 1 / Math.max(0.1, c.shakeDuration), 17);
     this.lightBoost = c.lightIntensity * 1.5 * g.explosionIntensity;
   }
 
@@ -899,7 +910,7 @@ export class EarthAbility extends Ability {
       const climb = saturate(p / rise);
       retract = saturate((p - standing) / 1.5);
 
-      const height = c.towerHeight;
+      const height = c.towerHeight * this.power;
       const emerge = Easing.outQuint(climb);
       this.tower.scale.set(c.towerWidth, height, c.towerWidth);
       this.tower.position.y = -height * (1 - emerge) - Easing.inCubic(retract) * height * 1.2;

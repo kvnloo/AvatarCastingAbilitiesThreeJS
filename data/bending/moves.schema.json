@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Avatar bending moves",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$"
+      },
+      "element": {
+        "enum": [
+          "air",
+          "earth",
+          "fire",
+          "water",
+          "energy"
+        ]
+      },
+      "subSkill": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "spoken",
+              "reference-name",
+              "descriptive"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "label",
+          "kind",
+          "aliases"
+        ],
+        "additionalProperties": false
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "minItems": 1
+      },
+      "martialArtBasis": {
+        "type": "object",
+        "properties": {
+          "elementContext": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "style": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "style",
+                  "url",
+                  "scope"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moveAttribution": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https://"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "note",
+                  "urls"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "elementContext",
+          "moveAttribution"
+        ],
+        "additionalProperties": false
+      },
+      "difficulty": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "prerequisites": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$"
+        },
+        "minItems": 0
+      },
+      "poseStatus": {
+        "enum": [
+          "unavailable",
+          "authored",
+          "measured"
+        ]
+      },
+      "stance": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "mechanics": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "feet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hips": {
+              "type": "string",
+              "minLength": 1
+            },
+            "torso": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arms": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hands": {
+              "type": "string",
+              "minLength": 1
+            },
+            "breath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timing": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "feet",
+            "hips",
+            "torso",
+            "arms",
+            "hands",
+            "breath",
+            "timing"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0
+      },
+      "keyPoses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timeMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "angles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "enum": [
+                      "pose",
+                      "leftHand",
+                      "rightHand"
+                    ]
+                  },
+                  "indices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 32
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "degrees": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "model",
+                  "indices",
+                  "degrees"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "label",
+            "timeMs",
+            "angles"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0
+      },
+      "appearances": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "series": {
+              "enum": [
+                "atla",
+                "korra",
+                "netflix",
+                "havens",
+                "film-2010",
+                "film-aang"
+              ]
+            },
+            "season": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "episode": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "characters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "scene": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            "status": {
+              "enum": [
+                "source-supported",
+                "unverified"
+              ]
+            }
+          },
+          "required": [
+            "series",
+            "season",
+            "episode",
+            "title",
+            "characters",
+            "scene",
+            "url",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "id",
+      "element",
+      "subSkill",
+      "name",
+      "sources",
+      "martialArtBasis",
+      "difficulty",
+      "prerequisites",
+      "poseStatus",
+      "stance",
+      "mechanics",
+      "keyPoses",
+      "appearances"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1
+}

@@ -33,10 +33,12 @@ export class Editor {
     this._buildCamera();
     this._buildCharacter();
     this._buildWalk();
+    this._buildForce();
 
     // Element folders start closed — the global block is the common entry point.
     this.gui.folders.forEach((folder) => folder.close());
     this.globalFolder.open();
+    this.toggle();
   }
 
   /* ------------------------------------------------------------------ */
@@ -319,10 +321,6 @@ export class Editor {
         R(embers, c, 'emberLifetime', 0.1, 5, 0.05, 'ember lifetime');
         R(embers, c, 'sparkRate', 0, 200, 1, 'spark rate');
         R(embers, c, 'sparkSpeed', 0, 20, 0.1, 'spark speed');
-        R(embers, c, 'smokeDensity', 0, 2, 0.01, 'smoke density');
-        R(embers, c, 'smokeSpeed', 0, 5, 0.01, 'smoke speed');
-        R(embers, c, 'smokeSize', 0.1, 5, 0.01, 'smoke size');
-        R(embers, c, 'smokeLifetime', 0.2, 8, 0.05, 'smoke lifetime');
 
         const impact = folder.addFolder('Heat & explosion');
         R(impact, c, 'heatDistortion', 0, 4, 0.01, 'heat distortion');
@@ -330,7 +328,6 @@ export class Editor {
         R(impact, c, 'explosionSize', 0.2, 10, 0.05, 'explosion size');
         R(impact, c, 'explosionBrightness', 0, 8, 0.05, 'explosion brightness');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'explosion shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       water: () => {
@@ -400,7 +397,6 @@ export class Editor {
         R(impact, c, 'rippleSize', 0.5, 20, 0.1, 'ripple size');
         R(impact, c, 'rippleSpeed', 0.1, 4, 0.01, 'ripple speed');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       earth: () => {
@@ -456,7 +452,6 @@ export class Editor {
         R(impact, c, 'towerRockRadius', 0.2, 8, 0.05, 'base rock radius');
         R(impact, c, 'shakeIntensity', 0, 4, 0.01, 'shake intensity');
         R(impact, c, 'shakeDuration', 0.1, 4, 0.01, 'shake duration');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       wind: () => {
@@ -503,7 +498,6 @@ export class Editor {
         R(impact, c, 'tornadoLean', 0, 1.5, 0.01, 'funnel lean');
         R(impact, c, 'burstIntensity', 0, 5, 0.01, 'burst intensity');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       }
     };
 
@@ -573,7 +567,6 @@ export class Editor {
     R(folder, p, 'vignette', 0, 1.5, 0.01, 'vignette');
     R(folder, p, 'chromaticAberration', 0, 3, 0.01, 'chromatic aberration');
     R(folder, p, 'grain', 0, 0.2, 0.001, 'film grain');
-    R(folder, p, 'flashStrength', 0, 2, 0.01, 'impact flash');
   }
 
   _buildCamera() {
@@ -674,6 +667,37 @@ export class Editor {
     debris.addColor(c, 'lightColor').name('light colour');
 
     this.walkFolder = folder;
+  }
+
+  _buildForce() {
+    const folder = this.gui.addFolder('◉  Force mode');
+    const c = settings.force;
+    const R = Editor.range;
+
+    folder.add(c, 'eegSource', { Auto: 'auto', 'Hands-only': 'none', Muse: 'muse', NeuroSkill: 'neuroskill', Simulator: 'sim' }).name('Force input');
+    const signal = folder.addFolder('Focus → power');
+    R(signal, c, 'calibrationSeconds', 3, 60, 1, 'calibration (s)');
+    R(signal, c, 'threshold', -1, 3, 0.05, 'lift threshold (z)');
+    R(signal, c, 'range', 0.2, 4, 0.05, 'z to full power');
+    R(signal, c, 'riseTau', 0.05, 3, 0.05, 'rise time');
+    R(signal, c, 'fallTau', 0.05, 5, 0.05, 'fall time');
+    R(signal, c, 'minStillness', 0, 100, 1, 'min head stillness');
+    R(signal, c, 'hrRange', 3, 40, 1, 'HR over rest to full shake');
+    signal.add(c, 'requireOpenPalm').name('camera: open palm only');
+
+    const rocks = folder.addFolder('Stones & trials');
+    R(rocks, c, 'liftHeight', 0.5, 8, 0.05, 'lift height');
+    R(rocks, c, 'stiffness', 1, 60, 0.5, 'stiffness');
+    R(rocks, c, 'damping', 0, 20, 0.1, 'damping');
+    R(rocks, c, 'wobble', 0, 1.5, 0.01, 'stress wobble');
+    R(rocks, c, 'spin', 0, 3, 0.01, 'tumble');
+    R(rocks, c, 'goalHeight', 0.3, 6, 0.05, 'first ring height');
+    R(rocks, c, 'goalStep', 0, 2, 0.05, 'ring step / level');
+    R(rocks, c, 'goalBand', 0.05, 1.5, 0.01, 'ring tolerance');
+    R(rocks, c, 'goalHold', 0.5, 20, 0.5, 'hold time');
+    rocks.addColor(c, 'auraColor').name('aura colour');
+    R(rocks, c, 'lightIntensity', 0, 40, 0.1, 'light intensity');
+    R(rocks, c, 'dustRate', 0, 600, 1, 'dust rate');
   }
 
   dispose() {
