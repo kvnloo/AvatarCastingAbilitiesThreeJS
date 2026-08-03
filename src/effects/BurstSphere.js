@@ -125,6 +125,8 @@ const BURST_FRAGMENT = /* glsl */ `
     if (alpha < 0.004) discard;
 
     color *= uIntensity * uGlobalGlow * mix(0.7, 1.0, uShaderIntensity);
+    // Let highlights bloom without turning an entire impact shell white.
+    color /= max(1.0, max(color.r, max(color.g, color.b)) / 1.4);
     gl_FragColor = vec4(color, alpha);
   }
 `;

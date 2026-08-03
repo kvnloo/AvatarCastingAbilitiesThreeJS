@@ -83,7 +83,6 @@ export class PostProcessing {
     this.composer.addPass(this.outputPass);
 
     this.gradePass = new ShaderPass(GradeShader);
-    this.gradePass.uniforms.uFlashColor.value = new Color(1, 1, 1);
     this.gradePass.renderToScreen = true;
     this.composer.addPass(this.gradePass);
 
@@ -143,7 +142,7 @@ export class PostProcessing {
   }
 
   /** Push editor values into the passes. Called once per frame. */
-  sync(elapsed, flash) {
+  sync(elapsed) {
     const post = settings.post;
 
     this.bloomPass.strength = post.bloomStrength;
@@ -161,10 +160,9 @@ export class PostProcessing {
     u.uLift.value = post.lift;
     u.uGain.value = post.gain;
     u.uGrain.value = post.enabled ? post.grain : 0;
-    u.uFlashStrength.value = flash.strength;
-    u.uFlashColor.value.copy(flash.color);
+    this.gl.toneMappingExposure = post.exposure;
 
-    this.distortionPass.uniforms.uScale.value = post.enabled ? 0.045 : 0;
+    this.distortionPass.uniforms.uScale.value = post.enabled ? 0.055 : 0;
     this.distortionPass.enabled = post.enabled;
   }
 

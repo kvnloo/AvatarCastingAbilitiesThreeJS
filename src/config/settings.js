@@ -87,6 +87,16 @@ export const settings = {
   },
 
   /* ------------------------------------------------------------------ */
+  /* Camera body tracking — live-tunable through the control bridge      */
+  /* ------------------------------------------------------------------ */
+  tracking: {
+    smoothing: 1.0, // × one-euro smoothing on tracked joints (higher = steadier, more lag)
+    gestureThreshold: 1.0, // × motion a pose gesture needs before it casts
+    gestureCooldown: 1.0, // × pause after a pose cast
+    follow: 0.85 // 0..1 how far a confidently tracked bone leans from the character's own animation toward his pose
+  },
+
+  /* ------------------------------------------------------------------ */
   /* Character — idle clip vs. the procedural meditation sit             */
   /* ------------------------------------------------------------------ */
   character: {
@@ -154,6 +164,42 @@ export const settings = {
     lightRadius: 7,
     lightColor: '#bfe8ff',
     landShake: 0.35 // camera kick on landing and dismount
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Force mode — lift rocks by focusing (see force/)                    */
+  /* ------------------------------------------------------------------ */
+  force: {
+    /* --- signal → power (force/FocusModel.js) --- */
+    eegSource: 'auto', // fresh Muse EEG when available, otherwise hands only
+    calibrationSeconds: 15, // resting baseline recorded at the start of a session
+    threshold: 0.6, // z-score above your baseline where lifting starts
+    range: 1.6, // z-score span from "starts to lift" to full power
+    riseTau: 0.7,
+    fallTau: 1.4,
+    minStillness: 35, // head moving more than this = samples ignored
+    hrRange: 15, // bpm above resting that fully shakes the rock
+    requireOpenPalm: true, // with the camera on, only an open palm channels power
+
+    /* --- the rocks --- */
+    liftHeight: 3.2, // metres at full power
+    stiffness: 18, // spring pulling the held rock to its height
+    damping: 5.5,
+    wobble: 0.35, // metres of shake when calm reaches 0
+    spin: 0.35, // slow tumble while floating, rad/s
+
+    /* --- trials --- */
+    goalHeight: 1.4, // first trial: hold the rock in the ring
+    goalStep: 0.45, // each passed trial raises the ring
+    goalBand: 0.35, // ± metres that counts as "in the ring"
+    goalHold: 4, // seconds to hold
+
+    /* --- look --- */
+    auraColor: '#8fd8ff',
+    lightIntensity: 7,
+    lightRadius: 6,
+    dustRate: 160,
+    landShake: 0.4
   },
 
   /* ------------------------------------------------------------------ */
@@ -227,14 +273,13 @@ export const settings = {
     bloomRadius: 0.72,
     bloomThreshold: 0.72,
     vignette: 0.52,
-    chromaticAberration: 0.4,
+    chromaticAberration: 0.15,
     contrast: 1.12,
     saturation: 1.08,
     temperature: 0.02, // + warm / - cool
     lift: -0.008,
     gain: 1.0,
-    grain: 0.045,
-    flashStrength: 1.0 // multiplier for ability screen flashes
+    grain: 0,
   },
 
   /* ================================================================== */
@@ -326,16 +371,11 @@ export const settings = {
     emberSize: 0.075,
     emberSpeed: 4.55,
     emberLifetime: 2.75,
-    // Smoke
-    smokeDensity: 1.05,
-    smokeSpeed: 1.28,
-    smokeSize: 0.76,
-    smokeLifetime: 4.75,
     // Sparks
     sparkRate: 200,
     sparkSpeed: 7.0,
     // Distortion
-    heatDistortion: 0.0,
+    heatDistortion: 0.35,
     distortionRadius: 1.6,
     // Light
     lightIntensity: 13,
@@ -345,7 +385,6 @@ export const settings = {
     explosionSize: 3.0,
     explosionBrightness: 2.2,
     explosionShake: 1.0,
-    explosionFlash: 0.55
   },
 
   /* ================================================================== */
@@ -390,7 +429,7 @@ export const settings = {
     foamSharpness: 2.5,
     shred: 0.8, // how hard the thin rim tears into strands
     shredDepth: 0.02, // thickness below which it starts tearing, in metres
-    refraction: 0.1,
+    refraction: 0.38,
     glow: 0.8,
     opacity: 1.0,
     colorDeep: '#052a45',
@@ -428,7 +467,6 @@ export const settings = {
     foamSpread: 5.0, // radius of the foam left on the ground
     foamLingering: 3.4, // how long that foam takes to drain away
     explosionShake: 0.6,
-    explosionFlash: 0.12
   },
 
   /* ================================================================== */
@@ -488,7 +526,6 @@ export const settings = {
     towerRockRadius: 2.0,
     shakeIntensity: 1.5,
     shakeDuration: 1.38,
-    explosionFlash: 0.15
   },
 
   /* ================================================================== */
@@ -519,7 +556,7 @@ export const settings = {
     haze: 0.22,
     noiseStrength: 0.71,
     noiseFrequency: 0.9,
-    distortion: 0.08,
+    distortion: 0.35,
     fresnel: 1.36,
     opacity: 0.6,
     glow: 0.95,
@@ -550,7 +587,6 @@ export const settings = {
     tornadoLean: 0.55,
     burstIntensity: 1.5,
     explosionShake: 0.42,
-    explosionFlash: 0.2
   }
 };
 
@@ -558,12 +594,13 @@ export const settings = {
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind'];
 
 /** Interaction modes, in toggle order (key M). */
-export const MODES = ['casting', 'walk'];
+export const MODES = ['casting', 'walk', 'force'];
 
 /** Presentation metadata for the HUD's mode switch. */
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
-  walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' }
+  walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
+  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' }
 };
 
 /** Presentation metadata for the HUD. */

@@ -1,0 +1,53 @@
+/**
+ * Generated bending sounds, one per element-phase slot (dream-loop audio lane).
+ * Plain data: a hot-swap merges new entries into the running game, and
+ * AudioEngine loads a slot's new file on its next play. Slots missing here
+ * fall back to the recorded excerpts in public/audio/<element>.m4a.
+ * Each entry: { file: 'audio/sfx/<slot>-<ver>.ogg', score }.
+ */
+export const sfx = {
+  "earth-aftermath": {
+    "file": "audio/sfx/earth-aftermath-20261201-142331.ogg",
+    "score": 0.35
+  },
+  "earth-charge": {
+    "file": "audio/sfx/earth-charge-20261201-143120.ogg",
+    "score": 0.5205
+  },
+  "earth-impact": {
+    "file": "audio/sfx/earth-impact-20261201-135905.ogg",
+    "score": 0.7687
+  },
+  "fire-aftermath": {
+    "file": "audio/sfx/fire-aftermath-20261201-142705.ogg",
+    "score": 0.7039
+  },
+  "fire-charge": {
+    "file": "audio/sfx/fire-charge-20261201-135805.ogg",
+    "score": 0.4308
+  },
+  "fire-impact": {
+    "file": "audio/sfx/fire-impact-20261201-140021.ogg",
+    "score": 0.4751
+  },
+  "fire-release": {
+    "file": "audio/sfx/fire-release-20261201-135928.ogg",
+    "score": 0.3543
+  },
+  "water-impact": {
+    "file": "audio/sfx/water-impact-20261201-141817.ogg",
+    "score": 0.6758
+  },
+  "wind-aftermath": {
+    "file": "audio/sfx/wind-aftermath-20261201-142127.ogg",
+    "score": 0.5262
+  },
+  "wind-charge": {
+    "file": "audio/sfx/wind-charge-20261201-142613.ogg",
+    "score": 0.5704
+  },
+  "wind-impact": {
+    "file": "audio/sfx/wind-impact-20261201-143328.ogg",
+    "score": 0.503
+  }
+};

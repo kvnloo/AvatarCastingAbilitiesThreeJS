@@ -1,0 +1,24 @@
+#game-tools { position:fixed; top:12px; right:12px; z-index:45; display:flex; gap:8px; }
+#game-tools button { min-height:40px; padding:6px 12px; border:1px solid #526782; border-radius:9px; color:#eff7ff; background:#15263bd9; font:700 .88rem var(--ui-font); cursor:pointer; }
+[data-immersive="on"] body > #game-tools:not([hidden]) { display:flex !important; cursor:auto; }
+[data-immersive="on"] body > #body-scan:not([hidden]) { display:block !important; cursor:auto; }
+
+/* Body scan: a card and a stand-here frame over the live view. */
+.body-scan[hidden] { display:none !important; }
+.body-scan { position:fixed; inset:0; z-index:40; pointer-events:none; color:#edf5ff; font:15px/1.4 var(--ui-font); }
+.scan-card { pointer-events:auto; position:absolute; top:12px; left:50%; transform:translateX(-50%); width:min(420px, calc(100vw - 24px));
+  padding:12px 16px; border-radius:14px; border:1px solid #35475d; border-top:2px solid #ffd27a; background:#0d1726d9; }
+.scan-card header { display:flex; justify-content:space-between; align-items:center; }
+.scan-card button { min-height:34px; padding:4px 12px; border:1px solid #526782; border-radius:8px; color:#eff7ff; background:#203249; font:700 .8rem var(--ui-font); cursor:pointer; }
+.scan-card ol { display:flex; gap:12px; margin:8px 0; padding:0; list-style:none; font-size:.78rem; color:#8fa3ba; }
+.scan-card li[data-state=now] { color:#ffd27a; font-weight:800; }
+.scan-card li[data-state=done] { color:#91f2bb; }
+.scan-card li[data-state=done]::before { content:'✓ '; }
+.scan-cue { margin:4px 0; font-size:1.25rem; font-weight:800; }
+.scan-bar { height:6px; border-radius:3px; background:#ffffff22; overflow:hidden; }
+.scan-bar i { display:block; height:100%; width:0; background:#ffd27a; transition:width .1s linear; }
+.body-scan[data-step=done] .scan-bar i { background:#87efaf; }
+.scan-result { margin:6px 0 0; font-size:.8rem; color:#c1d5e6; }
+.scan-result:empty { display:none; }
+.scan-frame { position:absolute; left:50%; top:16%; bottom:6%; aspect-ratio:9 / 20; transform:translateX(-50%); border:2px dashed #ffd27a88; border-radius:40% 40% 12px 12px / 18% 18% 12px 12px; }
+.body-scan[data-step=done] .scan-frame { display:none; }
