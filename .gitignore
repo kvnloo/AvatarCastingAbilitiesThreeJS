@@ -134,3 +134,13 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Green-screen integration fixtures: local only, never committed (footage lives on scratch)
+/fixtures/greenscreen/
+/greenscreen-out/
+/scripts/greenscreen/**/*.mp4
+/scripts/greenscreen/**/*.jpg
+/scripts/greenscreen/**/*.png
+/scripts/greenscreen/manifest.json
+/scripts/greenscreen/frames/
+/scripts/greenscreen/clips/

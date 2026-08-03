@@ -17,6 +17,7 @@ export class CameraShake {
     this.frequency = 22;
     this._time = 0;
     this._offset = new Vector3();
+    this._kick = new Vector3();
   }
 
   /**
@@ -35,11 +36,17 @@ export class CameraShake {
     this.trauma = Math.min(1, this.trauma + amount * settings.global.cameraShake * dt * 3);
   }
 
+  impulse(direction, power) {
+    if (!this.reducedMotion) this._kick.addScaledVector(direction, -0.12 * power * settings.global.cameraShake);
+  }
+
   update(dt) {
+    if (this.reducedMotion) return this.reset();
+    this._kick.multiplyScalar(Math.exp(-dt * 12));
     this._time += dt;
 
     if (this.trauma <= 0.0001) {
-      this.rig.shakeOffset.set(0, 0, 0);
+      this.rig.shakeOffset.copy(this._kick).clampLength(0, 0.2);
       this.rig.shakeRoll = 0;
       return;
     }
@@ -54,13 +61,14 @@ export class CameraShake {
     const nz = Math.sin(t * 0.83 + 2.9) * 0.6 + Math.sin(t * 3.11 + 5.1) * 0.4;
 
     this._offset.set(nx, ny * 0.7, nz).multiplyScalar(shake * 0.55);
-    this.rig.shakeOffset.copy(this._offset);
+    this.rig.shakeOffset.copy(this._offset).add(this._kick).clampLength(0, 0.2);
     this.rig.shakeRoll = nz * shake * 0.035;
 
     this.trauma = Math.max(0, this.trauma - this.decay * dt);
   }
 
   reset() {
+    this._kick.set(0, 0, 0);
     this.trauma = 0;
     this.rig.shakeOffset.set(0, 0, 0);
     this.rig.shakeRoll = 0;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200">
+  <defs>
+    <linearGradient id="vane" x1=".4" y1="0" x2=".6" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fffdf1"/><stop offset=".5" stop-color="#f1d9a8"/><stop offset="1" stop-color="#ad84c5"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#vane)" stroke="#fff4dc" stroke-width="2" d="M53 156 C83 119 101 64 180 41 L170 52 C221 20 335 11 461 45 C421 52 398 80 367 95 L371 84 Q343 109 302 120 L308 108 Q276 134 239 138 L247 125 Q212 150 172 151 L181 137 C128 171 86 150 53 156Z"/>
+  <path fill="#fff6df" opacity=".64" d="M53 156 C100 94 175 33 289 30 Q378 22 461 45 C331 41 224 63 140 103 Z"/>
+  <g fill="none" stroke="#816884" stroke-width="2" stroke-linecap="round" opacity=".54">
+    <path d="M102 126 Q113 98 146 65 M136 108 Q147 78 185 54 M169 94 Q189 63 226 45 M211 79 Q233 52 276 39 M254 67 Q280 46 322 35 M295 58 Q328 41 367 38 M339 52 Q374 43 409 43"/>
+    <path d="M104 125 Q133 144 167 140 M132 110 Q160 126 204 128 M167 94 Q203 109 247 115 M205 81 Q240 96 281 102 M242 70 Q287 87 323 90 M283 60 Q325 72 362 76 M326 53 Q363 61 395 60"/>
+  </g>
+  <path fill="none" stroke="#865e55" stroke-width="8" stroke-linecap="round" d="M20 179 C159 83 288 53 448 46"/>
+  <path fill="none" stroke="#fff0bd" stroke-width="4" stroke-linecap="round" d="M20 177 C159 81 288 51 448 45"/>
+</svg>

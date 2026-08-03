@@ -1,0 +1,60 @@
+/* In-game tutorial: a HUD card and the ghost canvas over the live game view (camera, avatar, world stay visible). */
+[data-immersive="on"] body > #bending-tutorial:not([hidden]) { display:block !important; cursor:auto; }
+#game-tools button[aria-pressed=true] { background:#ffd27a; color:#1b2433; border-color:transparent; }
+#hud .hud__modes { max-width:calc(100vw - 12px); overflow-x:auto; }
+#hud .mode-card { flex:none; }
+
+.bending-tutorial[hidden], .bending-tutorial [hidden] { display:none !important; }
+.bending-tutorial { position:fixed; inset:0; z-index:36; pointer-events:none; color:#edf5ff; font:14px/1.4 var(--ui-font); color-scheme:dark; --lesson-accent:#83e3ff; }
+.tut-card { pointer-events:auto; position:absolute; top:12px; left:12px; width:min(340px, calc(100vw - 24px)); max-height:calc(100vh - 24px); overflow:auto;
+  padding:12px 14px; border-radius:14px; border:1px solid #35475d; border-top:2px solid var(--lesson-accent); background:#0d1726c7; backdrop-filter:blur(6px); }
+.tut-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tut-card h2 { margin:6px 0 4px; font-size:1.25rem; line-height:1.15; }
+.tut-card h3 { margin:6px 0 2px; font-size:1.02rem; line-height:1.25; }
+.tut-card p { margin:4px 0; }
+.lesson-kicker { color:var(--lesson-accent); text-transform:uppercase; letter-spacing:.1em; font-size:.68rem; font-weight:800; }
+.lesson-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 0; }
+.bending-tutorial :is(button,select) { min-height:34px; padding:4px 10px; border:1px solid #526782; border-radius:8px; color:#eff7ff; background:#203249; font:700 .8rem var(--ui-font); cursor:pointer; }
+.bending-tutorial button:hover { background:#314d68; }
+.bending-tutorial button:disabled { opacity:.45; cursor:default; }
+.bending-tutorial button[aria-pressed=true] { background:var(--lesson-accent); color:#0c2634; }
+.bending-tutorial :is(button,select,input,a,summary):focus-visible { outline:2px solid var(--lesson-accent); outline-offset:2px; }
+.lesson-select { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:6px; margin-top:8px; }
+.lesson-select select { width:100%; }
+.tut-ghost-controls output { min-width:3ch; text-align:center; font-weight:800; font-variant-numeric:tabular-nums; }
+.tut-ghost-controls [data-t=record][aria-pressed=true] { background:#ff8b88; color:#2a0b0b; }
+.lesson-summary { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; margin-top:6px; }
+.lesson-summary b { color:#c5eaff; font-size:.72rem; }
+.lesson-summary b[data-mastered=true] { color:#91f2bb; }
+.lesson-cue { color:#c1d5e6; font-size:.85rem; }
+.lesson-feedback { padding:7px 9px; border-left:2px solid var(--lesson-accent); background:#1b2b3acc; border-radius:0 7px 7px 0; }
+.lesson-joints { color:#ffb2a9; font-size:.78rem; }
+.lesson-joints:empty, .lesson-score:empty { display:none; }
+.lesson-score { margin:4px 0; font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; color:#c5eaff; }
+.lesson-score[data-level=high] { color:#87efaf; } .lesson-score[data-level=mid] { color:#f9cb7a; } .lesson-score[data-level=low] { color:#ff8b88; }
+.lesson-settings { border-top:1px solid #455a71; margin-top:8px; padding:4px 0; }
+.lesson-settings summary, .lesson-codex summary { cursor:pointer; font-weight:750; padding:6px 0; }
+.lesson-switch { display:inline-flex; align-items:center; gap:6px; min-height:32px; }
+.lesson-settings input { accent-color:var(--lesson-accent); }
+.lesson-range { display:grid; grid-template-columns:1fr auto; font-weight:750; }
+.lesson-range output { color:var(--lesson-accent); font-variant-numeric:tabular-nums; }
+.lesson-range input { grid-column:1 / -1; width:100%; margin:0; height:26px; }
+.lesson-settings small, .lesson-settings p { font-size:.76rem; color:#c0d0e4; }
+.lesson-codex { margin-top:8px; }
+.lesson-codex h2 { margin:0; font-size:1rem; }
+.lesson-codex small, .lesson-codex a { color:var(--lesson-accent); }
+.lesson-codex details details { padding-left:12px; border-left:1px solid #42556a; }
+.lesson-codex li { margin:4px 0; font-size:.8rem; }
+
+.tut-ghost { position:absolute; right:12px; top:64px; bottom:12px; width:min(30vw, 420px); margin:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; justify-items:center; gap:4px; pointer-events:none; }
+.tut-ghost canvas { width:100%; height:100%; min-height:0; object-fit:contain; filter:drop-shadow(0 0 10px #06101c); }
+.tut-ghost figcaption { font-size:.72rem; font-weight:700; padding:3px 8px; border-radius:6px; background:#07101cb0; }
+.tut-ghost .ok { color:#87efaf; font-style:normal; } .tut-ghost .bad { color:#ff8b88; font-style:normal; }
+/* Forms are taught by the spirit Aang in the world; the corner canvas is only for the rock orbit. */
+.bending-tutorial[data-view=spirit] .tut-ghost :is(canvas, figcaption) { display:none; }
+.tut-detected { font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:99px; background:#3a1518d0; color:#ffb2a9; }
+.tut-detected[data-on=true] { background:#10351fd0; color:#91f2bb; }
+@media (max-width:700px) {
+  .tut-card { max-height:48vh; }
+  .tut-ghost { top:auto; height:42vh; width:46vw; }
+}

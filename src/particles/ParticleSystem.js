@@ -105,7 +105,7 @@ export class ParticleSystem {
     }
     // Everything starts dead (spawn time far in the past, zero life).
     this.data.life.fill(0);
-    geometry.instanceCount = capacity;
+    geometry.instanceCount = 0;
     geometry.boundingSphere = new Sphere(new Vector3(), 1e4);
     this.geometry = geometry;
 
@@ -200,6 +200,7 @@ export class ParticleSystem {
   emit(count, p) {
     if (count <= 0) return;
     count = Math.min(count, this.capacity);
+    this.geometry.instanceCount = Math.min(this.capacity, this.geometry.instanceCount + count);
 
     const {
       position,
@@ -346,6 +347,7 @@ export class ParticleSystem {
   }
 
   reset() {
+    this.geometry.instanceCount = 0;
     this.data.life.fill(0);
     this.data.spawn.fill(-1e4);
     for (const key of Object.keys(FLOATS)) this.attributes[key].needsUpdate = true;

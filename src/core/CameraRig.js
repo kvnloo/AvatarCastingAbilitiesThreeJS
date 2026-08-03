@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3, MathUtils, MOUSE, TOUCH } from 'three';
+import { PerspectiveCamera, Vector3, Quaternion, MathUtils, MOUSE, TOUCH } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { settings } from '../config/settings.js';
 import { clamp, damp } from '../utils/math.js';
@@ -6,6 +6,7 @@ import { LAYER } from './Layers.js';
 
 const _dir = new Vector3();
 const _desiredTarget = new Vector3();
+const _neutral = new Quaternion();
 
 /**
  * Third-person orbit rig.
@@ -46,6 +47,8 @@ export class CameraRig {
     this.focusWeight = 0;
     this.shakeOffset = new Vector3();
     this.shakeRoll = 0;
+    this.headPose = new Quaternion();
+    this.headShift = new Vector3();
 
     this.controls.target.set(0, settings.camera.targetHeight, 0);
     this.controls.update();
@@ -86,7 +89,7 @@ export class CameraRig {
     this.focusWeight = Math.max(this.focusWeight, weight);
   }
 
-  update(dt) {
+  update(dt, head) {
     const cam = settings.camera;
 
     if (this.camera.fov !== cam.fov) {
@@ -110,6 +113,7 @@ export class CameraRig {
 
     this.focusWeight = damp(this.focusWeight, 0, 0.08, dt);
 
+    this.camera.position.sub(this.headShift);
     this.controls.update();
 
     // Enforce the orbit distance (zoom and the editor slider both land here).
@@ -124,6 +128,15 @@ export class CameraRig {
       this.camera.position.add(this.shakeOffset);
       this.camera.rotateZ(this.shakeRoll);
     }
+    this.headPose.copy(head ?? _neutral);
+    const angle = this.headPose.angleTo(_neutral);
+    if (angle > 0.55) this.headPose.rotateTowards(_neutral, angle - 0.55);
+    this.headShift.set(0, 0, -1).applyQuaternion(this.headPose);
+    this.headShift.z = 0;
+    this.headShift.multiplyScalar(0.6).applyQuaternion(this.camera.quaternion);
+    this.camera.position.add(this.headShift);
+    this.camera.quaternion.multiply(this.headPose);
+    this.camera.updateMatrixWorld();
   }
 
   resize(width, height) {

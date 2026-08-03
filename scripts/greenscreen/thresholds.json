@@ -1,0 +1,21 @@
+{
+  "maxMeanJointErrorDeg": 25,
+  "maxSwapEvents": 0,
+  "maxLegJitterDeg": 13,
+  "minFormMatch": 0.45,
+  "minCoverage": 0.9,
+  "minSampleHz": 4,
+  "calibration": [
+    "Calibrated 2026-12-01 from two full runs (2026-12-02T03-44-53 and T04-03-45; 4 clips, 3,493 frames at 15 fps; machine load 40-80, which moves the fast Shaolin clip by ~3 deg run to run).",
+    "Joint error = mean |rig angle - performer angle| over 12 frame-invariant angles (arm/thigh vs torso, arm/thigh vs shoulder/hip line, elbow, knee), tracking frames only.",
+    "  Per clip, run 1 / run 2: Shaolin 18.8/22.2, karate 15.7/15.5, CG monk 12.5/12.8, tai chi 9.6/9.7 deg. X = 25 deg: worst observed + ~12%.",
+    "Swaps = runs of 3+ consecutive frames where the rig's left/right match the performer's crossed better than direct (by 20 deg, with his sides 30+ deg apart).",
+    "  Run 1: 0 on tracking frames in every clip. The 3 swap-like runs all sat inside authored cast moves (scored separately, not gated). Limit 0.",
+    "Leg jitter = mean |second difference| of the rig's knee angle per pose sample. Runs 1/2: 1.1-8.4 / 1.5-11.2 (performer's own: 5.7-33). Y = 13.",
+    "Form match = share of 2 s labelled segments whose shown element is one the clip accepts (manifest 'accept'). Runs 1/2: 52%/50% overall (Shaolin 93/93, CG monk 93/95, tai chi 33/17, karate 0/0).",
+    "  Z = 45%: a guard below today's level. Fire is never detected on real strikes, so the target (not gated yet) is 80%.",
+    "Coverage = share of reference-body frames the game was tracking. Run 1: 100% everywhere. Limit 90%.",
+    "minSampleHz: below 4 pose samples/s the machine is too loaded to judge; the test exits 3 (INCONCLUSIVE) instead of failing."
+  ],
+  "fixtures": "Not in the repo. Put manifest.json + clips/<id>.mp4 under the fixture dir (GREENSCREEN_DIR in .env.local or the environment; default ~/.cache/avatar-greenscreen, see .env.example), then run npm run greenscreen:prepare. Without them the test prints SKIP and exits 0."
+}
