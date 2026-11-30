@@ -30,7 +30,8 @@ export class HeartRateSource {
       const ch = await service.getCharacteristic('heart_rate_measurement');
       ch.addEventListener('characteristicvaluechanged', (e) => {
         this.bpm = parseHeartRate(e.target.value);
-        this._queue.push(this.bpm);
+        if (this.bpm > 0 && this.bpm <= 300) this._queue.push([this.bpm, performance.now()]);
+        if (this._queue.length > 32) this._queue.shift();
       });
       await ch.startNotifications();
       this.status = this.device.name || 'live';
@@ -40,7 +41,7 @@ export class HeartRateSource {
   }
 
   update(_dt, emit) {
-    for (const bpm of this._queue) emit(bpm);
+    for (const [bpm, at] of this._queue) emit(bpm, at);
     this._queue.length = 0;
   }
 

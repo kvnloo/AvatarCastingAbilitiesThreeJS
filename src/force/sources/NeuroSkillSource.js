@@ -46,12 +46,14 @@ export class NeuroSkillSource {
       const p = msg.payload;
       this._lastSample = performance.now();
       this.status = 'live';
-      this._queue.push({
+      if (!Number.isFinite(p.focus ?? p.engagement)) return;
+      this._queue.push({ at: this._lastSample, data: {
         focus: p.focus ?? p.engagement,
         stillness: p.stillness,
         hr: p.hr,
         relaxation: p.relaxation
-      });
+      } });
+      if (this._queue.length > 32) this._queue.shift();
     };
     ws.onclose = () => this._retry();
     ws.onerror = () => ws.close();
@@ -68,7 +70,7 @@ export class NeuroSkillSource {
     if (this.status === 'live' && performance.now() - this._lastSample > 3000) {
       this.status = 'waiting for headset';
     }
-    for (const sample of this._queue) emit(sample);
+    for (const { data, at } of this._queue) emit(data, at);
     this._queue.length = 0;
   }
 

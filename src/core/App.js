@@ -1,4 +1,4 @@
-import { Vector3, MathUtils } from 'three';
+import { Vector3, MathUtils, CatmullRomCurve3 } from 'three';
 
 import { Renderer } from './Renderer.js';
 import { Time } from './Time.js';
@@ -130,6 +130,7 @@ export class App {
       flash: this.flash,
       input: this.input,
       character: this.character,
+      cast: (gesture, aim) => this.castGesture(gesture, aim),
       toast: (message) => this.hud.showToast(message)
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
@@ -216,6 +217,20 @@ export class App {
     if (!element) return;
     this.abilities.select(element);
     this.hud.setElement(element);
+  }
+
+  castGesture(gesture, aim) {
+    if (this.paused) return;
+    const origin = this.character.position.clone().add(new Vector3(0, 1.2, 0));
+    const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
+    const near = origin.clone().addScaledVector(direction, 0.8);
+    const far = origin.clone().addScaledVector(direction, gesture === 'punch' ? 4.5 : 7);
+    far.y = Math.max(0.35, far.y);
+    if (gesture === 'lift') far.y += 4;
+    const points = gesture === 'pull' ? [far, near] : [near, far];
+    const curve = new CatmullRomCurve3(points);
+    this.abilities.cast(curve);
+    this.hud.showToast(`${gesture} · ${this.abilities.selected}`);
   }
 
   /**
@@ -335,7 +350,7 @@ export class App {
     this.rig.setAnchor(this.character.position.x, 0, this.character.position.z);
     this.shake.update(raw);
     this.flash.update(raw);
-    this.rig.update(raw);
+    this.rig.update(raw, this.force.active ? this.force.body.head : null);
 
     this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
     this.contactShadows.render(this.scene);

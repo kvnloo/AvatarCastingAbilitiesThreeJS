@@ -23,10 +23,19 @@ export class ForceHUD {
           <button data-a="heart">Connect strap</button></div>
         <div>Camera <b data-f="camera"></b>
           <button data-a="camera">Toggle</button></div>
+        <div>Muse IMU <b data-f="imu"></b>
+          <button data-a="imu">Toggle</button></div>
+        <div>Phone <b data-f="phone"></b>
+          <button data-a="phone">Connect</button></div>
         <div>Readiness <b data-f="readiness">—</b>
           <input data-a="readiness" type="number" min="0" max="100" placeholder="Oura" /></div>
       </div>
-      <div class="force-panel__hint"><kbd>Space</kbd> focus (sim) &nbsp; <kbd>R</kbd> recalibrate &nbsp; point at a stone</div>
+      <div class="force-panel__rows">
+        <div>Body sync <b data-f="body"></b><button data-a="demo">Demo</button></div>
+        <div><button data-a="center">Recenter</button> <button data-a="record">Record</button>
+          <button data-a="replay">Replay</button><input type="file" data-a="file" accept=".json,application/json" hidden /></div>
+      </div>
+      <div class="force-panel__hint"><kbd>Space</kbd> focus (sim) · <kbd>R</kbd> recalibrate · raise both palms to recenter</div>
     `;
     root.appendChild(this.el);
     this.f = Object.fromEntries([...this.el.querySelectorAll('[data-f]')].map((n) => [n.dataset.f, n]));
@@ -37,7 +46,40 @@ export class ForceHUD {
       settings.force.eegSource = settings.force.eegSource === 'muse' ? 'sim' : 'muse';
     });
     on('heart', 'click', () => trainer.connectHeart());
-    on('camera', 'click', () => trainer.toggleCamera());
+    const { body } = trainer;
+    on('camera', 'click', () => body.toggleCamera());
+    on('imu', 'click', () => body.toggleMuse());
+    on('phone', 'click', () => {
+      if (body.replay) return;
+      if (body.phone.ws) body.connectPhone('');
+      else body.connectPhone(window.prompt('Enter the body-sync session code used on the phone.')?.trim());
+    });
+    on('demo', 'click', () => body.toggleDemo());
+    on('center', 'click', () => body.recenter());
+    on('record', 'click', () => {
+      if (body.replay) return;
+      if (!body.bus.recording) return body.bus.startRecording(performance.now());
+      const url = URL.createObjectURL(new Blob([JSON.stringify(body.bus.stopRecording())], { type: 'application/json' }));
+      Object.assign(document.createElement('a'), { href: url, download: 'body-sync.json' }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    const file = this.el.querySelector('[data-a="file"]');
+    on('replay', 'click', () => {
+      if (body.replay) body.stop();
+      else if (!body.bus.recording) file.click();
+    });
+    on('file', 'change', async () => {
+      const picked = file.files[0];
+      file.value = '';
+      if (!picked) return;
+      try {
+        if (picked.size > 32 * 1024 * 1024) throw new Error('Recording too large');
+        const recording = JSON.parse(await picked.text());
+        if (trainer.active && !body.bus.recording) trainer.play(recording);
+      } catch {
+        trainer.ctx.toast('Could not read body-sync recording');
+      }
+    });
     on('readiness', 'change', (e) => {
       const v = e.target.value === '' ? null : Number(e.target.value);
       trainer.setReadiness(v);
@@ -73,7 +115,18 @@ export class ForceHUD {
     this.el.querySelector('[data-a="eeg"]').textContent = r.eegKind === 'muse' ? 'Use sim' : 'Use Muse';
     this.f.heart.textContent = r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
     this.f.camera.textContent = r.palm ? `${r.camera} · ${r.palm}` : r.camera;
-    this.f.readiness.textContent = r.readiness ?? '—';
+    this.f.imu.textContent = r.imu;
+    this.f.phone.textContent = r.phone;
+    this.f.readiness.textContent = r.readinessStatus;
+    const { body } = this.trainer;
+    const source = body.replay ? (body.replay.ended ? 'replay ended' : 'replay') : body.demo ? 'demo' : '';
+    this.f.body.textContent = [source, r.gesture].filter(Boolean).join(' · ') || 'ready';
+    for (const [action, text] of Object.entries({
+      demo: body.demo ? 'Stop demo' : 'Demo',
+      record: body.bus.recording ? 'Save JSON' : 'Record',
+      phone: body.phone.ws ? 'Disconnect' : 'Connect',
+      replay: body.replay ? 'Stop replay' : 'Replay'
+    })) this.el.querySelector(`[data-a="${action}"]`).textContent = text;
   }
 }
 
@@ -89,7 +142,7 @@ function statusLine(r) {
     return `Calibrating — breathe, stay still · ${Math.round(r.calibration * 100)}%`;
   }
   if (r.artifact) return 'Too much movement — be still';
-  if (r.palm === 'closed' || r.palm === 'no hand') return 'Reach out with an open palm';
+
   if (r.power > 0.6) return 'You are one with the Force';
   if (r.power > 0.1) return 'It moves…';
   return 'Focus.';

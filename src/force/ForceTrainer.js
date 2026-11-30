@@ -12,7 +12,7 @@ import { FocusModel, FocusPhase } from './FocusModel.js';
 import { SimSource } from './sources/SimSource.js';
 import { NeuroSkillSource } from './sources/NeuroSkillSource.js';
 import { HeartRateSource } from './sources/HeartRateSource.js';
-import { HandSource } from './sources/HandSource.js';
+import { BodySensors } from './BodySensors.js';
 
 /**
  * Training stones. The avatar turns to face −Z in force mode, so the stones sit
@@ -45,7 +45,9 @@ export class ForceTrainer {
     this.active = false;
     this.model = new FocusModel(settings.force);
     this.heart = new HeartRateSource();
-    this.hand = new HandSource();
+    this.body = new BodySensors();
+    this.simEeg = new SimSource(() => this.ctx.input.keys.has('Space'));
+    this.readiness = null;
     this.eeg = null;
     this._eegKind = null;
     this.level = 1;
@@ -113,7 +115,7 @@ export class ForceTrainer {
       this.eeg?.dispose();
       this.eeg = null;
       this._eegKind = null;
-      this.hand.stop();
+      this.body.stop();
     }
   }
 
@@ -126,15 +128,18 @@ export class ForceTrainer {
     return this.heart.connect();
   }
 
-  toggleCamera() {
-    if (this.hand.status === 'off' || this.hand.status === 'failed' || this.hand.status === 'camera blocked') {
-      return this.hand.start();
-    }
-    this.hand.stop();
+  setReadiness(score) {
+    this.readiness = Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : null;
+    if (!this.body.replay) this.body.bus.push('readiness', this.readiness, this.readiness === null ? 'sim' : 'live');
   }
 
-  setReadiness(score) {
-    this.model.setReadiness(score);
+  play(recording) {
+    this.body.play(recording);
+    this.eeg?.dispose();
+    this.eeg = null;
+    this._eegKind = null;
+    this.model = new FocusModel(settings.force);
+    this.reset();
   }
 
   reset() {
@@ -148,8 +153,8 @@ export class ForceTrainer {
     const kind = settings.force.eegSource === 'muse' ? 'muse' : 'sim';
     if (kind === this._eegKind) return;
     this.eeg?.dispose();
-    this.eeg =
-      kind === 'muse' ? new NeuroSkillSource() : new SimSource(() => this.ctx.input.keys.has('Space'));
+    this.eeg = kind === 'muse' ? new NeuroSkillSource() : null;
+    this.body.bus.clear('eeg');
     this._eegKind = kind;
     this.model.recalibrate();
   }
@@ -161,7 +166,7 @@ export class ForceTrainer {
    * Switching also needs a clear margin (hysteresis).
    */
   _pickTarget() {
-    const aim = this.hand.present && this.hand.aim ? this.hand.aim : this.ctx.input.pointer;
+    const aim = this.body.aim(this.ctx.input.pointer);
     const dist = this.rocks.map((rock) => {
       _ndc.set(rock.x, rock.rest, rock.z).project(this.ctx.camera);
       return Math.hypot(_ndc.x - aim.x, _ndc.y - aim.y);
@@ -175,12 +180,30 @@ export class ForceTrainer {
   update(dt, elapsed) {
     if (!this.active) return;
     const cfg = settings.force;
-    const t = performance.now() / 1000;
+    const now = performance.now();
+    const t = now / 1000;
 
-    this._syncEegSource();
-    this.eeg.update(dt, (sample) => this.model.pushEeg(sample, t));
-    this.heart.update(dt, (bpm) => this.model.pushHeartRate(bpm, t, 'whoop'));
-    this.hand.update();
+    const { bus, replay } = this.body;
+    if (!replay) {
+      this._syncEegSource();
+      this.eeg?.update(dt, (data, at) => bus.push('eeg', data, 'live', at));
+      this.simEeg.update(dt, (data) => {
+        if (bus.get('eeg', now)?.mode !== 'live') bus.push('eeg', data, 'sim', now);
+      });
+      this.heart.update(dt, (bpm, at) => bus.push('heart', bpm, 'live', at));
+      if (!bus.get('heart', now)) bus.push('heart', 65, 'sim', now);
+      if (!bus.get('readiness', now)) bus.push('readiness', this.readiness, this.readiness === null ? 'sim' : 'live', now);
+    }
+    this.body.update(now, this.ctx.input.pointer, (sample) => {
+      const seconds = sample.at / 1000;
+      if (sample.source === 'eeg') {
+        if (this._focusMode !== sample.origin) this.model.recalibrate();
+        this._focusMode = sample.origin;
+        this.model.pushEeg(sample.data, seconds);
+      }
+      if (sample.source === 'heart' && sample.origin !== 'sim') this.model.pushHeartRate(sample.data, seconds, 'whoop');
+      if (sample.source === 'readiness') this.model.setReadiness(sample.data);
+    }, this.ctx.cast);
     // Biosignals live in wall-clock time; the sim clock may be slowed or clamped.
     const wallDt = Math.min(0.5, t - (this._lastT ?? t));
     this._lastT = t;
@@ -188,7 +211,9 @@ export class ForceTrainer {
     this._pickTarget();
 
     // With the camera on, the Force flows through an open palm only.
-    const gate = this.hand.status === 'live' && cfg.requireOpenPalm ? (this.hand.open ? 1 : 0) : 1;
+    const hands = this.body.hands;
+    const tracked = this.body.bus.get('hands', now)?.origin === 'live';
+    const gate = tracked && cfg.requireOpenPalm ? Number(hands.some((h) => h.open)) : 1;
     const lift = this.model.lift * gate;
     const shake = 1 - this.model.calm;
 
@@ -301,6 +326,8 @@ export class ForceTrainer {
   /** Snapshot for the HUD. */
   get readout() {
     const m = this.model;
+    const body = this.body;
+    const hands = body.hands;
     return {
       phase: m.phase,
       calibration: m.calibrationProgress,
@@ -311,11 +338,15 @@ export class ForceTrainer {
       heartRate: m.heartRate,
       readiness: m.readiness,
       artifact: m.artifact,
-      eeg: this._eegKind === 'sim' ? 'hold Space' : (this.eeg?.status ?? 'off'),
+      eeg: body.describe('eeg', this.eeg?.status ?? 'hold Space'),
       eegKind: this._eegKind,
-      heart: this.heart.status,
-      camera: this.hand.status,
-      palm: this.hand.status === 'live' ? (this.hand.present ? (this.hand.open ? 'open' : 'closed') : 'no hand') : null,
+      heart: body.describe('heart', this.heart.status),
+      camera: body.describe('hands', body.hand.status),
+      imu: body.describe('muse', body.muse.status),
+      phone: body.describe('phone', body.phoneSample?.mode === 'live' ? 'live' : body.phone.status),
+      readinessStatus: body.describe('readiness', String(m.readiness ?? '—')),
+      palm: hands.length ? `${hands.length} hand${hands.length === 2 ? 's' : ''} · ${hands.some((h) => h.open) ? 'open' : 'closed'}` : null,
+      gesture: body.lastGesture,
       level: this.level,
       hold: this.holdTime / settings.force.goalHold
     };
