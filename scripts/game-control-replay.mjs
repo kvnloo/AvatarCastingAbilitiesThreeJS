@@ -25,8 +25,17 @@ try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') console.error(message.text());
+  });
+  let outdated = false;
+  page.on('response', (res) => { if (res.status() === 504 && res.statusText() === 'Outdated Optimize Dep') outdated = true; });
   await page.goto(url);
-  await page.waitForFunction(() => !!window.app, null, { timeout: 45000 });
+  if (outdated) await page.reload();
+  await page.waitForFunction(() => !!window.app, null, { timeout: 60000, polling: 250 }).catch(async (error) => {
+    console.error('Game boot:', await page.locator('#loader-status').textContent(), errors);
+    throw error;
+  });
   await delay(300);
   const cdp = await page.context().newCDPSession(page);
   const frames = [];

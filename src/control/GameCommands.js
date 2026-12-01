@@ -81,7 +81,7 @@ export class GameCommands {
         app.editor.refresh();
         return { preset: command.preset, distance: settings.camera.distance };
       case 'immersive':
-        return this.immersive.set(command.on);
+        return this.immersive.set(command.on, { remote: true });
       case 'set_difficulty':
         force.difficulty = command.level;
         force.holdTime = 0;
