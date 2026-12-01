@@ -92,7 +92,8 @@ export const settings = {
   tracking: {
     smoothing: 1.0, // × one-euro smoothing on tracked joints (higher = steadier, more lag)
     gestureThreshold: 1.0, // × motion a pose gesture needs before it casts
-    gestureCooldown: 1.0 // × pause after a pose cast
+    gestureCooldown: 1.0, // × pause after a pose cast
+    follow: 0.85 // 0..1 how far a confidently tracked bone leans from the character's own animation toward his pose
   },
 
   /* ------------------------------------------------------------------ */

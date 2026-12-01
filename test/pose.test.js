@@ -78,7 +78,8 @@ test('rig drives the right arm from avatar-space landmarks 11/13/15 and returns 
   const bones = new Map([['RightArm', arm], ['RightForeArm', forearm], ['RightHand', hand]]);
   const rest = new Map([...bones.values()].map((bone) => [bone, { quaternion: bone.quaternion.clone() }]));
   const rig = new TrackedPose({ bones, rest, axes: { left: new Vector3(1,0,0), up: new Vector3(0,1,0), forward: new Vector3(0,0,1) } }, tilt);
-  const raised = pose(20, {13:[0.18,-0.72,0],15:[0.18,-0.94,0]});
+  // Full follow: the arm goes all the way to the suggestion (the default leaves some of the idle clip in).
+  const raised = { ...pose(20, {13:[0.18,-0.72,0],15:[0.18,-0.94,0]}), follow: 1 };
   for (let i = 0; i < 30; i++) { rig.restore(); rig.apply(raised, 1/60); }
   assert.ok(rig.hand(0).y > 1.95);
   for (let i = 0; i < 30; i++) { rig.restore(); rig.apply(null, 1/60); }

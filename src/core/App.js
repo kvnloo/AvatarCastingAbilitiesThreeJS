@@ -504,6 +504,7 @@ export class App {
       const cue = bending.element === element ? bending : undefined;
       const anchor = element === 'earth' || cue?.path ? undefined : this.character.trackedPose?.hand(side);
       this.castGesture(gesture, aim, { speed, anchor, form: cue }, element);
+      this.character.perform(bending.id, side);
     }
     this.poseHud.update(poseEnabled && casting, sample, this.pose.status);
 

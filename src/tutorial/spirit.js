@@ -53,7 +53,7 @@ export function spiritSample(points, at) {
     world: points.map(([x, y, z]) => ({ x, y, z, visibility: 1 })),
     image: points.map(() => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }))
   };
-  return { at, smoothing: SMOOTHING, ...toAvatarSpace(player) };
+  return { at, smoothing: SMOOTHING, follow: 1, ...toAvatarSpace(player) };
 }
 
 const vertexShader = /* glsl */ `

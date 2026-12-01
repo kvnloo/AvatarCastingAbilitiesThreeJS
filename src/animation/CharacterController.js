@@ -16,6 +16,7 @@ import { LAYER } from '../core/Layers.js';
 import { disposeObject } from '../utils/dispose.js';
 import { SittingPose } from './SittingPose.js';
 import { TrackedPose } from './TrackedPose.js';
+import { authoredMove, moveSample } from './authoredMoves.js';
 
 const CHARACTER_URL = './models/Standing Idle.fbx';
 /** Hand-authored albedo atlas replacing the FBX's unresolvable texture refs. */
@@ -282,7 +283,16 @@ export class CharacterController {
 
     // Ease the blend so the sit settles instead of arriving at constant speed.
     this.sitting.apply(MathUtils.smoothstep(this._poseWeight, 0, 1), this._poseTime);
-    this.trackedPose?.apply(this._poseWeight < 0.05 ? sample : null, wallDt);
+    // His tracked pose is a suggestion; for a moment after a recognized form, the authored move leads instead.
+    const now = performance.now();
+    if (this.move && now > this.move.until) this.move = null;
+    const lead = sample && this.move ? moveSample(this.move, now) : sample;
+    this.trackedPose?.apply(this._poseWeight < 0.05 ? lead : null, wallDt);
+  }
+
+  /** A recognized form (castForms id) plays its authored move, struck with the casting hand (0 = his right). */
+  perform(id, side, now = performance.now()) {
+    this.move = authoredMove(id, side, now) ?? this.move;
   }
 
   get position() {
