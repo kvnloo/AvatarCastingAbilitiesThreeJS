@@ -359,14 +359,15 @@ export class App {
     this.flash.update(raw);
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
 
-    this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
-    this.contactShadows.render(this.scene);
-
-    /* ---- render ---- */
-    // Exactly one cascade shadow update per frame (see Renderer).
     gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed, this.flash);
-    this.post.render();
+    if (this._mode === 'hp') {
+      gl.render(this.scene, this.camera);
+    } else {
+      this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
+      this.contactShadows.render(this.scene);
+      this.post.sync(this.elapsed, this.flash);
+      this.post.render();
+    }
 
     this.forceHud.update();
     this.hud.update(raw, () => ({

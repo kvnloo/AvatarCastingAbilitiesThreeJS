@@ -115,7 +115,7 @@ test('synthetic replay keeps the same syllables and score without waiting for ar
     const verdict = recognize(original, bank);
     assert.deepEqual(recognize(trimmed, bank), verdict);
     assert.ok(trimmed.length < padded.length);
-    if (verdict.voicedEndMs !== undefined) assert.ok(trimmed.length / 16 <= verdict.voicedEndMs + 180);
+    if (verdict.voicedEndMs !== undefined) assert.ok(trimmed.length / 16 <= verdict.voicedEndMs + 60);
   }
   const silent = new Float32Array(16000);
   assert.equal(recognize(replayPcm(silent), bank).status, 'no-speech');

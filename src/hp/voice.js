@@ -45,7 +45,7 @@ export const ENDPOINT_TAIL_MS = 180;
 export function replayPcm(pcm) {
   const { frames, last } = speechFrames(pcm);
   if (last < 0) return pcm;
-  return pcm.subarray(0, frames[last].start + WINDOW + ENDPOINT_TAIL_MS * (RATE / 1000));
+  return pcm.subarray(0, frames[last].start + WINDOW + 3 * HOP);
 }
 
 export function features(pcm) {

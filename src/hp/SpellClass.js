@@ -274,7 +274,7 @@ export class SpellClass {
     this.finish();
     if (result.cast) {
       this.matches++;
-      this.effects.cast(spells.indexOf(this.spell), a.samples.at(-1)?.data.tip ?? [0.5, 0.5], this.camera);
+      this.effects.cast();
       this.say(`${this.spell.name}! ${scores}${this.replayAudio || this.replayData ? ' · Replay' : ''}`, 'pass');
       if (!this.free) this.ui.lesson.textContent = 'Lesson complete · repeat or choose another spell';
     } else if (result.advance) {
@@ -376,7 +376,7 @@ export class SpellClass {
       this.place(this.ui.ghost);
       if (this.demoAt) { this.demoAt = null; this.refreshGuide(); }
     }
-    this.effects.update(dt, elapsed, this.character.position);
+    this.effects.update(dt, elapsed, this.character.position, this.camera);
   }
 
   place(element, point) {

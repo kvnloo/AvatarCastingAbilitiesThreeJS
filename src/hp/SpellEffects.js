@@ -1,171 +1,199 @@
 import * as T from 'three';
 import featherUrl from './feather.svg?url';
 
-const ZERO = new T.Vector3();
-const CENTER = new T.Vector3(0, 1.14, 0);
-const castColors = [0xffdc88, 0xe4d4aa, 0xc7a9ff, 0xffc278, 0xff454f, 0xff4c61, 0xa6b4ff, 0xff792b, 0x56dfff, 0xc8efff];
-const material = (color) => new T.MeshStandardMaterial({ color, roughness: 0.65 });
+const { lerp, smoothstep } = T.MathUtils;
+const up = new T.Vector3(0, 1, 0);
+const sphere = new T.SphereGeometry(1, 16, 10);
+const box = new T.BoxGeometry(1, 1, 1);
+const rod = new T.CylinderGeometry(0.65, 1, 1, 10);
+const pos = (x, y, z) => new T.Vector3(x, y, z);
+const basic = (color, opts) => new T.MeshBasicMaterial({ color, ...opts });
+const surface = (color) => new T.MeshStandardMaterial({ color, roughness: 0.72 });
 
 export class SpellEffects {
   root = new T.Group();
   prop = new T.Group();
-  flare = new T.PointLight(0xffd48e, 0, 9);
-  position = new T.Vector3();
-  endpoint = new T.Vector3();
-  origin = new T.Vector3();
   elapsed = Infinity;
   lit = false;
   burning = false;
+  right = new T.Vector3();
+  front = new T.Vector3();
+  direction = new T.Vector3();
+  target = pos(0, 0.82, 0);
+  origin = pos(3.05, 1.33, -0.2);
 
   constructor(scene) {
     scene.add(this.root);
-    this.root.add(this.prop, this.flare);
-    this.base = this.mesh(new T.CylinderGeometry(0.95, 1.12, 0.27, 8), 0x2a2449, this.root);
-    this.rune = this.mesh(new T.TorusGeometry(0.94, 0.022, 6, 40), 0xd4a75f, this.root);
-    this.rune.rotation.x = Math.PI / 2;
-    this.rune.position.y = 0.15;
-    this.rune.material.emissive.setHex(0x74521f);
-    this.ring = new T.Mesh(new T.TorusGeometry(1, 0.025, 6, 56), new T.MeshBasicMaterial({ transparent: true, depthWrite: false }));
-    this.dome = new T.Mesh(new T.SphereGeometry(0.92, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0x99bbff, wireframe: true, transparent: true, depthWrite: false }));
-    this.dome.position.y = 0.2;
-    this.root.add(this.ring, this.dome);
-    this.orb = this.mesh(new T.IcosahedronGeometry(0.18, 2), 0xfff4bf, this.root);
-    this.orb.material.emissive.setHex(0xeac474);
-    this.geometry = new T.BufferGeometry();
-    this.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(144 * 3), 3));
-    this.dust = new T.Points(this.geometry, new T.PointsMaterial({ size: 0.09, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
-    this.dust.frustumCulled = false;
-    this.root.add(this.dust);
+    this.root.add(this.prop);
+    this.make(this.root, new T.CylinderGeometry(0.98, 1.11, 0.22, 12), surface(0x433559), [0, 0, 0]);
+    const rim = this.make(this.root, new T.TorusGeometry(0.96, 0.028, 6, 48), basic(0xf6bf63), [0, 0.115, 0]);
+    rim.rotation.x = Math.PI / 2;
+    this.rod = this.make(this.root, rod, surface(0xdba764), [3.25, 1.19, -0.2], [0.046, 0.61, 0.046]);
+    this.rod.rotation.z = 0.95;
+    this.tip = this.make(this.root, sphere, basic(0xffe79c), this.origin.toArray(), [0.10, 0.10, 0.10]);
+    this.light = new T.PointLight(0xffdb86, 0, 9, 1.5);
+    this.light.position.copy(this.origin);
+    this.root.add(this.light);
+    this.bolt = this.make(this.root, rod, basic(0xff1c4f), [0, 0, 0]);
+    this.boltTip = this.make(this.root, sphere, basic(0xffb3bb), [0, 0, 0], [0.095, 0.095, 0.095]);
+    this.hit = this.make(this.root, new T.TorusGeometry(1, 0.055, 8, 40), basic(0xff427e, { transparent: true, depthWrite: false }), [0, 0.9, 0]);
+    const dome = new T.SphereGeometry(1.19, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    this.shield = this.make(this.root, dome, basic(0x569aff, { transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide }), [0, 0.15, 0]);
+    this.make(this.shield, dome, basic(0xa9dfff, { wireframe: true, transparent: true, opacity: 0.44, depthWrite: false }), [0, 0, 0]);
+    this.fire = new T.Group();
+    this.water = new T.Group();
+    this.root.add(this.fire, this.water);
+    for (let i = 0; i < 17; i++) {
+      const flame = this.make(this.fire, new T.ConeGeometry(1, 2, 9), basic([0xf54c14, 0xffa127, 0xffeb80][i % 3]), [0, 0, 0]);
+      flame.rotation.z = Math.sin(i * 2.4) * 0.27;
+      this.make(this.water, sphere, basic([0x268cff, 0x72d5ff, 0xd4f9ff][i % 3]), [0, 0, 0]);
+    }
+    this.featherMap = new T.TextureLoader().load(featherUrl);
+    this.featherMap.colorSpace = T.SRGBColorSpace;
     this.root.visible = false;
   }
 
-  mesh(geometry, color, parent) {
-    const mesh = new T.Mesh(geometry, material(color)); parent.add(mesh); return mesh;
+  make(parent, geometry, material, position, scale = [1, 1, 1]) {
+    const mesh = new T.Mesh(geometry, material);
+    mesh.position.fromArray(position);
+    mesh.scale.fromArray(scale);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  release(root) {
+    const geometries = new Set();
+    const materials = new Set();
+    root.traverse((o) => {
+      if (o.geometry && ![sphere, box, rod].includes(o.geometry)) geometries.add(o.geometry);
+      if (o.material) materials.add(o.material);
+    });
+    geometries.forEach((g) => g.dispose());
+    materials.forEach((m) => m.dispose());
   }
 
   select(id) {
     this.id = id;
     this.elapsed = Infinity;
-    this.prop.position.set(0, 0.38, 0);
+    this.release(this.prop);
+    this.prop.clear();
+    this.prop.position.set(0, 0.14, 0);
     this.prop.rotation.set(0, 0, 0);
-    for (const mesh of [...this.prop.children]) {
-      this.prop.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose();
-    }
-    this.disarmed = null;
+    this.prop.scale.setScalar(1);
+    const part = (g, color, position, scale) => this.make(this.prop, g, surface(color), position, scale);
     if (id === 'wingardium-leviosa') {
-      this.featherMap ??= new T.TextureLoader().load(featherUrl);
-      this.featherMap.colorSpace = T.SRGBColorSpace;
-      this.prop.add(new T.Mesh(new T.PlaneGeometry(1.83, 0.76), new T.MeshBasicMaterial({
-        map: this.featherMap, alphaTest: 0.4, side: T.DoubleSide, toneMapped: false,
-      })));
+      this.make(this.prop, new T.PlaneGeometry(2.55, 1.12), basic(0xffffff, { map: this.featherMap, alphaTest: 0.4, side: T.DoubleSide, toneMapped: false }), [0, 0, 0]);
     } else if (id === 'accio') {
-      const box = this.mesh(new T.BoxGeometry(0.66, 0.57, 0.56), 0xb67b4a, this.prop);
-      const slat = this.mesh(new T.BoxGeometry(0.72, 0.10, 0.60), 0xdbc98c, this.prop);
-      slat.position.y = 0.19; box.rotation.y = 0.06;
+      part(box, 0xb7763c, [0, 0.43, 0], [0.97, 0.84, 0.76]);
+      for (const x of [-0.35, 0.35]) part(box, 0xf0ce8d, [x, 0.43, 0], [0.12, 0.9, 0.81]);
+      part(box, 0x543325, [0, 0.43, 0.388], [0.84, 0.12, 0.035]);
     } else if (id === 'expelliarmus' || id === 'stupefy') {
-      this.mesh(new T.CylinderGeometry(0.26, 0.35, 0.64, 6), 0x843e4d, this.prop);
-      this.mesh(new T.IcosahedronGeometry(0.19, 1), 0xe9c8ae, this.prop).position.y = 0.49;
-      this.disarmed = this.mesh(new T.CylinderGeometry(0.025, 0.04, 0.55, 7), 0xffac68, this.prop);
+      part(rod, 0xb56946, [0, 0.62, 0], [0.32, 0.82, 0.32]);
+      part(sphere, 0xffc995, [0, 1.16, 0], [0.21, 0.23, 0.2]);
+      part(rod, 0xa56b43, [0.29, 0.79, 0], [0.085, 0.55, 0.085]).rotation.z = 1;
+      this.disarmed = part(rod, 0xf9ce74, [0.52, 0.87, 0.08], [0.038, 0.6, 0.038]);
     } else if (id === 'incendio' || id === 'aguamenti') {
-      this.mesh(new T.CylinderGeometry(0.42, 0.23, 0.30, 12), 0x995935, this.prop);
-      this.mesh(new T.TorusGeometry(0.41, 0.045, 6, 24), 0xe9b876, this.prop).rotation.x = Math.PI / 2;
+      part(new T.CylinderGeometry(0.56, 0.37, 0.34, 14), 0x93533e, [0, 0.17, 0], [1, 1, 1]);
+      part(new T.TorusGeometry(0.53, 0.055, 8, 28), 0xeac47e, [0, 0.35, 0], [1, 1, 1]).rotation.x = Math.PI / 2;
+    } else if (id === 'expecto-patronum') {
+      const silver = basic(0xc6edff);
+      const hare = (at, scale) => this.make(this.prop, sphere, silver, at, scale);
+      hare([0, 0.47, 0], [0.49, 0.36, 0.27]);
+      hare([0.42, 0.73, 0], [0.25, 0.24, 0.19]);
+      hare([0.25, 1.03, -0.11], [0.092, 0.38, 0.064]).rotation.z = 0.34;
+      hare([0.39, 1.06, 0.12], [0.085, 0.40, 0.068]).rotation.z = 0.19;
+      hare([-0.43, 0.58, 0], [0.18, 0.17, 0.17]);
+      hare([-0.16, 0.23, 0.18], [0.35, 0.16, 0.18]);
+      hare([0.39, 0.27, 0.12], [0.24, 0.09, 0.12]);
+      this.make(this.prop, sphere, basic(0x26496e), [0.52, 0.79, 0.15], [0.042, 0.042, 0.042]);
     } else {
-      this.mesh(new T.OctahedronGeometry(0.4), 0x6964a5, this.prop).material.emissive.setHex(0x281b52);
+      part(new T.OctahedronGeometry(0.46), 0xe5c393, [0, 0.57, 0], [1, 1.18, 1]);
     }
   }
 
-  cast(index, tip, camera) {
+  cast() {
     this.elapsed = 0;
-    const { id } = this;
-    if (id === 'lumos') this.lit = true;
-    if (id === 'nox') this.lit = false;
-    if (id === 'aguamenti') this.burning = false;
-    if (id === 'incendio') this.burning = true;
-    this.origin.set(2 * tip[0] - 1, 1 - 2 * tip[1], 0.55).unproject(camera);
-    const ray = this.origin.sub(camera.position).normalize();
-    this.origin.copy(camera.position).addScaledVector(ray, camera.position.distanceTo(this.root.position) - 0.9).sub(this.root.position);
-    this.dust.material.color.setHex(castColors[index]);
-    this.ring.material.color.setHex(castColors[index]);
+    if (this.id === 'lumos') this.lit = true;
+    if (this.id === 'nox') this.lit = false;
+    if (this.id === 'incendio') this.burning = true;
+    if (this.id === 'aguamenti') this.burning = false;
   }
 
-  update(dt, time, player) {
-    this.root.position.set(player.x - 0.82, 0.04, player.z + 1.50);
+  update(dt, time, player, camera) {
     this.elapsed += dt;
-    const e = Math.max(0, this.elapsed - 0.20), id = this.id;
-    const charging = this.elapsed < 0.20;
-    const active = e < 2.0;
-    const flame = this.burning && (id === 'incendio' || id === 'aguamenti');
+    const t = this.elapsed, id = this.id;
+    this.right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+    this.front.crossVectors(this.right, up);
+    this.root.position.copy(player).setY(0.06).addScaledVector(this.right, -2.65).addScaledVector(this.front, 0.9);
+    this.root.rotation.y = Math.atan2(-this.right.z, this.right.x);
+    this.rod.visible = this.lit || ['lumos', 'nox', 'expelliarmus', 'stupefy', 'aguamenti'].includes(id);
+    this.tip.visible = this.lit && (id !== 'lumos' || t > 0.09);
+    this.light.intensity = this.tip.visible ? 26 : 0;
+    this.fire.visible = this.burning && ['incendio', 'aguamenti'].includes(id);
+    this.water.visible = id === 'aguamenti' && t < 2.3;
+    this.shield.visible = id === 'protego' && t < 2.35;
+    if (this.shield.visible) this.shield.scale.setScalar(0.8 + 0.2 * smoothstep(t, 0, 0.24));
+    const block = id === 'protego';
+    const projectile = block || id === 'expelliarmus' || id === 'stupefy';
+    const travel = block ? 0.82 : 0.44;
+    const impact = t - travel;
+    this.bolt.visible = this.boltTip.visible = projectile && t < travel;
+    if (this.bolt.visible) {
+      this.target.set(block ? -0.98 : 0, block ? 0.82 : 1.01, 0.08);
+      this.boltTip.position.copy(this.origin);
+      if (block) this.boltTip.position.set(-3.7, 1.32, 0.1);
+      this.boltTip.position.lerp(this.target, t / travel);
+      this.direction.copy(this.target).sub(this.boltTip.position).normalize();
+      this.bolt.quaternion.setFromUnitVectors(up, this.direction);
+      this.bolt.scale.set(0.094, 0.72, 0.094);
+      this.bolt.position.copy(this.boltTip.position).addScaledVector(this.direction, -0.30);
+    }
+    this.hit.visible = projectile && impact >= 0 && impact < 0.72;
+    if (this.hit.visible) {
+      this.hit.position.set(block ? -0.91 : 0, block ? 0.86 : 1.03, 0.45);
+      this.hit.material.color.setHex(block ? 0xadeaff : 0xff3267);
+      this.hit.material.opacity = 1 - impact / 0.72;
+      this.hit.scale.setScalar(0.15 + impact * 1.85);
+    }
     if (id === 'wingardium-leviosa') {
-      const t = Math.min(e, 4.2);
-      const lift = Math.sin(Math.PI * t / 4.2) ** 2;
-      this.prop.position.set(0.24 * lift * Math.sin(t * 2.1), 0.55 + lift * (1.50 + 0.12 * Math.sin(t * 5.4)), 0);
-      this.prop.rotation.set(-0.20 + lift * 0.23 * Math.sin(t * 1.8), 0.17 + lift * 0.54 * Math.sin(t * 1.55), -0.15 + lift * 0.30 * Math.sin(t * 2.4));
+      const lift = smoothstep(t, 0, 1.05) * (1 - smoothstep(t, 3.45, 4.55));
+      this.prop.position.set(lift * 0.28 * Math.sin(t < 4.55 ? t * 2 : 0), 0.42 + lift * (1.73 + 0.11 * Math.sin(time * 4)), 0.2);
+      this.prop.rotation.set(-0.26 + lift * 0.27 * Math.sin(time * 1.7), lift * 0.52 * Math.sin(time * 1.4), 0.27 + lift * 0.24 * Math.sin(time * 2.1));
+    } else if (id === 'accio') {
+      const pull = Number.isFinite(t) ? smoothstep(t, 0.13, 1.04) : 0;
+      this.prop.position.set(2.7 * pull, 0.14 + Math.sin(Math.PI * pull) * 0.82, -0.15 * pull);
+      this.prop.rotation.y = pull * 0.65;
+    } else if (id === 'expelliarmus') {
+      const p = Number.isFinite(t) ? Math.min(1, Math.max(0, impact / 1.12)) : 0;
+      this.disarmed.position.set(0.52 - 2.05 * p, 0.87 - 0.92 * p + Math.sin(Math.PI * p) * 1.27, 0.08 + p * 0.82);
+      this.disarmed.rotation.z = 0.92 + p * 11.5;
+    } else if (id === 'stupefy') {
+      const fall = Number.isFinite(t) ? smoothstep(impact, 0.02, 0.6) : 0;
+      this.prop.rotation.z = 1.51 * fall;
+      this.prop.position.y = 0.14 + 0.16 * fall;
+    } else if (id === 'expecto-patronum') {
+      this.prop.visible = t < 3.6;
+      const glide = smoothstep(t, 0, 3.6);
+      this.prop.position.set(1.65 - 3.35 * glide, 0.53 + 0.38 * Math.sin(Math.min(t, 3.6) * 5.4) ** 2, 0.04);
+      this.prop.scale.setScalar(1.34 * smoothstep(t, 0, 0.34) * (1 - smoothstep(t, 2.96, 3.6)));
     }
-    if (id === 'accio') this.prop.position.z = active ? Math.sin(Math.PI * Math.min(1, e / 2) ** 0.58) * 2.3 : 0;
-    if (id === 'expelliarmus' && this.disarmed) {
-      const p = Math.min(1, e / 0.9);
-      this.disarmed.position.set(0.34 + p * 1.7, 0.28 + Math.sin(p * Math.PI) * 0.95 - p * 0.65, p * 0.5);
-      this.disarmed.rotation.z = -1 + p * 13;
-      if (!Number.isFinite(e)) this.disarmed.position.set(0.34, 0.28, 0);
-    }
-    if (id === 'stupefy') {
-      this.prop.rotation.z = active ? -0.48 * Math.sin(Math.PI * e / 2) : 0;
-      this.prop.rotation.y = active ? 0 : time * 0.7;
-    }
-    this.dome.visible = id === 'protego' && active && !charging;
-    this.dome.material.opacity = active ? Math.min(0.58, (2 - e) * 0.7) : 0;
-    this.ring.visible = active && !charging && ['stupefy', 'protego', 'nox', 'aguamenti'].includes(id);
-    if (this.ring.visible) {
-      this.ring.position.set(0, id === 'protego' ? 0.68 : 0.22, 0);
-      this.ring.rotation.set(id === 'protego' ? 0 : Math.PI / 2, 0, 0);
-      this.ring.scale.setScalar(id === 'nox' ? Math.max(0.05, 0.88 - e * 2) : 0.15 + e * 1.05);
-      this.ring.material.opacity = Math.max(0, 1 - e * (id === 'nox' ? 2 : 0.65));
-    }
-    this.orb.visible = charging || this.lit || (active && ['protego', 'stupefy'].includes(id));
-    if (this.orb.visible) {
-      this.orb.position.copy(charging || this.lit ? this.origin : this.endpoint.set(0, 1.07, 3.4 - Math.min(e, 0.7) * 4.3));
-      this.orb.scale.setScalar(charging ? 0.30 + 3 * this.elapsed : this.lit ? 0.85 : Math.max(0.15, 1 - e * 0.48));
-    }
-    this.flare.position.copy(this.lit ? this.origin : CENTER);
-    this.flare.intensity = this.lit ? 9 : charging ? 7 : active ? 4 * (2 - e) : flame ? 4 : 0;
-    this.dust.visible = (active && !charging) || flame;
-    if (!this.dust.visible) return;
-    const points = this.geometry.attributes.position;
-    const pulse = Math.min(e / 2, 1);
-    const start = this.origin;
-    this.dust.material.opacity = flame ? 0.8 : (1 - pulse) * 0.92;
-    this.dust.material.size = id === 'stupefy' ? 0.16 : id === 'expelliarmus' ? 0.044 : 0.09;
-    for (let i = 0; i < points.count; i++) {
-      const q = i / points.count, a = i * 2.39996, s = Math.sin(a), c = Math.cos(a);
-      let x, y, z;
-      if (flame && (id === 'incendio' && (!active || i >= 64) || id === 'aguamenti')) {
-        const h = (q + time * (0.6 + q * 0.3)) % 1;
-        x = s * (0.28 - h * 0.22); y = 0.55 + h * 0.98; z = c * (0.29 - h * 0.24);
-      } else if (id === 'expecto-patronum') {
-        // A silver hare silhouette assembled from the mist, then carried forward.
-        const part = i % 4;
-        x = q * 1.1 - 0.52; y = 0.85 + s * 0.28; z = 0.24 * c - pulse * 1.1;
-        if (part === 0) { x = 0.44 + s * 0.17; y = 1.14 + c * 0.16; }
-        if (part === 1 || part === 2) { x = 0.39 + (part === 1 ? -0.08 : 0.06) + q * 0.085; y = 1.22 + q * 0.45; }
-      } else if (id === 'aguamenti' || id === 'expelliarmus' || id === 'incendio') {
-        const u = (q + e * (id === 'expelliarmus' ? 3 : 0.9)) % 1;
-        x = start.x * (1 - u) + s * 0.095; z = start.z * (1 - u) + c * 0.15;
-        y = start.y * (1 - u) + u * 0.45 + Math.sin(u * Math.PI) * (id === 'aguamenti' ? 0.82 : id === 'incendio' ? 0.31 : 0.14);
-      } else if (id === 'wingardium-leviosa' || id === 'accio') {
-        x = start.x * (1 - q) + 0.035 * s; y = T.MathUtils.lerp(start.y, this.prop.position.y, q) + 0.11 * Math.sin(q * 15 - e * 7); z = T.MathUtils.lerp(start.z, this.prop.position.z, q);
-      } else {
-        const r = (id === 'nox' ? Math.max(0, 0.7 - e * 1.7) : 0.10 + e * (id === 'stupefy' ? 1.4 : 0.62)) * q;
-        const center = ['lumos', 'nox'].includes(id) ? start : ZERO;
-        x = center.x + r * c; y = center.y + (center === ZERO ? 0.58 : 0) + r * Math.sin(a * 0.7) * 0.57; z = center.z + r * s;
-      }
-      points.setXYZ(i, x, y, z);
-    }
-    points.needsUpdate = true;
+    if (id !== 'expecto-patronum') this.prop.visible = true;
+    if (this.fire.visible) this.fire.children.forEach((m, i) => {
+      const h = (i * 0.618 + time * 1.26) % 1;
+      const a = i * 2.39996;
+      m.position.set(Math.cos(a) * (0.40 - h * 0.27), 0.49 + h * 1.32, Math.sin(a) * (0.38 - h * 0.27));
+      m.scale.set(0.22 * (1 - h), 0.21 + 0.31 * (1 - h), 0.23 * (1 - h));
+    });
+    if (this.water.visible) this.water.children.forEach((m, i) => {
+      const f = (i / 17 + t * 2.3) % 1;
+      m.position.set(lerp(this.origin.x, 0, f), lerp(this.origin.y, 0.48, f) + Math.sin(Math.PI * f) * 0.73, (f * f) * 0.12 * Math.sin(i * 2.4));
+      m.scale.set(0.17, 0.065 + f * 0.058, 0.075 + f * 0.045);
+    });
   }
 
   dispose() {
-    this.featherMap?.dispose();
-    this.root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    this.featherMap.dispose();
+    this.release(this.root);
     this.root.removeFromParent();
   }
 }
