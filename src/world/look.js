@@ -14,6 +14,9 @@ export const look = {
   env: 0.3,
   fogNear: 20,
   fogFar: 67,
+  roughness: 0.83,
+  metalness: 0,
+  glow: 0.85,
   post: {
     exposure: 1.05,
     bloomStrength: 0.7,

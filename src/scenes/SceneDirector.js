@@ -129,6 +129,11 @@ export class SceneDirector {
     env.scene.environmentIntensity = look.env;
     settings.environment.sunElevation = look.sunElevation;
     Object.assign(settings.post, look.post);
+    for (const m of this.arena.materials.values()) {
+      m.roughness = look.roughness;
+      m.metalness = look.metalness;
+      if (m.emissive.getHex()) m.emissiveIntensity = look.glow;
+    }
   }
 
   perform(role, move) {
