@@ -26,4 +26,4 @@ For the Chrome clip, start `npm run dev -- --port 5179 --strictPort`. Run `node 
 
 For all ten spells, set `HP_SYNTHETIC_DIR` to a scratch directory. Run `node scripts/build-hp-voice.mjs` first, then the recording script with the same environment variable. This generates synthetic WAVs without changing the reference bank. The clip's wand paths also come from fixtures.
 
-File replay estimates the last voiced frame and keeps at most 180 ms of trailing silence. Its timing receipt separates end-to-submission time from worker inference and reports end-to-verdict time. Replay does not test live microphone endpointing or TV transport.
+File replay keeps at most 60 ms after the estimated last voiced frame. Live microphone capture waits for 120 ms of quiet after the last voiced frame. Replay times the worker verdict, not the live microphone path or the TV.

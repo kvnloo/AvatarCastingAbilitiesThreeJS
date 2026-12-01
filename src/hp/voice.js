@@ -40,7 +40,7 @@ function speechFrames(pcm) {
   return { frames, peak, first, last };
 }
 
-export const ENDPOINT_TAIL_MS = 180;
+export const ENDPOINT_TAIL_MS = 120;
 
 export function replayPcm(pcm) {
   const { frames, last } = speechFrames(pcm);
