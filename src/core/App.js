@@ -40,6 +40,7 @@ import { PoseSource } from '../pose/PoseSource.js';
 import { PoseHUD } from '../pose/PoseHUD.js';
 import { PoseGestures } from '../pose/PoseGestures.js';
 import { Tutorial } from '../tutorial/Tutorial.js';
+import { SpiritAang } from '../tutorial/spirit.js';
 import { BodyScanView } from '../calibration/BodyScanView.js';
 import { loadProfile, saveProfile } from '../calibration/bodyScan.js';
 
@@ -484,6 +485,9 @@ export class App {
     this.abilities.update(dt);
     this.force.update(dt, this.elapsed, this._mode !== 'walk');
     this.tutorial.update(performance.now(), controlling, this.pose.status);
+    // The spirit Aang beside him performs the tutorial's form (created once his Aang has loaded).
+    if (!this.spirit && this.character.trackedPose) this.scene.add((this.spirit = new SpiritAang(this.character)).root);
+    this.spirit?.update(raw, this.tutorial.guide(performance.now()));
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -530,6 +534,7 @@ export class App {
     this.lights.dispose();
     this.walk.dispose();
     this.tutorial.dispose();
+    this.spirit?.dispose();
     this.force.dispose();
     this.character.dispose();
     this.ground.dispose();

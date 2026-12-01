@@ -64,7 +64,8 @@ export class TrackedPose {
     if (sample.at === this.at) return this.points;
     if (this.at === null || sample.at - this.at > 500) for (const axes of this.filters) for (const f of axes) f.reset();
     this.resetReturning(sample.presence);
-    this.applySmoothing(settings.tracking.smoothing);
+    // A sample may say how noisy it is: the tutorial's spirit Aang plays a clean authored form.
+    this.applySmoothing(sample.smoothing ?? settings.tracking.smoothing);
     this.at = sample.at;
     this.points = fitToProfile(sample.world.map((p, i) => {
       const [fx, fy, fz] = this.filters[i];

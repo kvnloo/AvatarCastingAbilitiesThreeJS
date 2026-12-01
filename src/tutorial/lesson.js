@@ -36,6 +36,8 @@ const stanceCues = {
 const bodyIds = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 const angleTriples = [[11, 13, 15], [12, 14, 16], [23, 25, 27], [24, 26, 28]];
 const segments = [[23, 11], [24, 12], [11, 13], [12, 14], [13, 15], [14, 16]];
+/** Joint similarity (1 - error/45°) at or above this counts as matched: within 15°. */
+export const MATCHED = 2 / 3;
 export const JOINTS = {11:'Left shoulder',12:'Right shoulder',13:'Left elbow',14:'Right elbow',15:'Left wrist',16:'Right wrist',25:'Left knee',26:'Right knee',27:'Left foot',28:'Right foot'};
 
 function bend(a, b, angle) {

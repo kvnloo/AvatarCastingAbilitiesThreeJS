@@ -10,7 +10,7 @@ const BONES = [[11, 13, 'upperArm'], [13, 15, 'forearm'], [12, 14, 'upperArm'], 
   [23, 25, 'thigh'], [25, 27, 'shin'], [24, 26, 'thigh'], [26, 28, 'shin']];
 export const TEMPOS = [0.5, 0.75, 1, 1.25, 1.5];
 export const REP_KEY = 'bending.ghost.reps.v1';
-const HOLD = 350, RETURN = 1800;
+const HOLD = 600, RETURN = 1800; // HOLD: the pause on each key pose (at 1×)
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const unit = (a) => { const n = Math.hypot(...a) || 1; return a.map((v) => v / n); };

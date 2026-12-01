@@ -50,6 +50,8 @@
 .tut-ghost canvas { width:100%; height:100%; min-height:0; object-fit:contain; filter:drop-shadow(0 0 10px #06101c); }
 .tut-ghost figcaption { font-size:.72rem; font-weight:700; padding:3px 8px; border-radius:6px; background:#07101cb0; }
 .tut-ghost .ok { color:#87efaf; font-style:normal; } .tut-ghost .bad { color:#ff8b88; font-style:normal; }
+/* Forms are taught by the spirit Aang in the world; the corner canvas is only for the rock orbit. */
+.bending-tutorial[data-view=spirit] .tut-ghost :is(canvas, figcaption) { display:none; }
 .tut-detected { font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:99px; background:#3a1518d0; color:#ffb2a9; }
 .tut-detected[data-on=true] { background:#10351fd0; color:#91f2bb; }
 @media (max-width:700px) {

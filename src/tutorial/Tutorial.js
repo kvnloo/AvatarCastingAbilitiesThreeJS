@@ -5,7 +5,7 @@ import { introForms } from '../../data/bending/intro-forms.js';
 import { playerSample } from './playerSample.js';
 import { settings } from '../config/settings.js';
 import { FocusPhase } from '../force/FocusModel.js';
-import { MASTERY_REPS, JOINTS, makeLessons, makeIntroLessons, matchScore, lessonRules, freshRep, scorePose, advanceRep, practiceSample } from './lesson.js';
+import { MASTERY_REPS, JOINTS, MATCHED, makeLessons, makeIntroLessons, matchScore, lessonRules, freshRep, scorePose, advanceRep, practiceSample } from './lesson.js';
 import { ORBIT, freshOrbit, advanceOrbit, orbitCues, orbitFeedback } from './rockOrbit.js';
 import { ROCK_ORBIT_ID, rockOrbitLesson, stageStep, simulatedOrbitHands, drawOrbit } from './rockOrbitView.js';
 import { TEMPOS, bodyRatios, formTrack, ghostPose, scaleKeyframe, normalizePose, makeRep, loadReps, keepBest } from './ghost.js';
@@ -20,9 +20,6 @@ const accents = { intro:'#ffd27a', water:'#83e3ff', earth:'#dfbd84', fire:'#ffa7
 const elementLabels = { intro: 'Four nations intro' };
 const series = { atla:'Avatar: The Last Airbender', korra:'The Legend of Korra', havens:'Seven Havens', netflix:'Netflix Avatar', 'film-2010':'The Last Airbender (2010)', 'film-aang':'Avatar: Aang' };
 const storageKey = 'bending.tutorial.progress.v1';
-const edges = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
-const limbs = [[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]];
-const MATCHED = 2 / 3; // joint similarity (1 - error/45°) at or above this is green: within 15°
 const REP_MIN_FRAMES = 12;
 
 const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
@@ -34,51 +31,10 @@ function loadProgress() {
 }
 
 /**
- * The overlay canvas: a translucent figure of him (his scanned proportions) doing the form, and
- * his live skeleton on top in the same space (hips pinned, torso length 1), joints green where
- * they match the ghost and red where to adjust, with a dashed pull toward the ghost's joint.
- */
-function drawGhost(canvas, ghost, live, joints) {
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  const s = h * .27, ox = w / 2, oy = h * .46;
-  const xy = p => [ox - p[0] * s, oy + p[1] * s];
-  const floor = oy + Math.max(ghost[27][1], ghost[28][1], 1.5) * s + 6;
-  ctx.strokeStyle = '#ffffff30'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(ox, floor, s * .9, s * .12, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.fillStyle = '#9fe0ff38';
-  ctx.beginPath(); for (const i of [11, 12, 24, 23]) ctx.lineTo(...xy(ghost[i])); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#9fe0ff5c'; ctx.lineWidth = s * .2;
-  for (const [a, b] of limbs) { ctx.beginPath(); ctx.moveTo(...xy(ghost[a])); ctx.lineTo(...xy(ghost[b])); ctx.stroke(); }
-  const neck = xy([(ghost[11][0] + ghost[12][0]) / 2, -1.1, 0]), head = xy(ghost[0]);
-  ctx.beginPath(); ctx.moveTo(...neck); ctx.lineTo(head[0], head[1] + s * .12); ctx.stroke();
-  ctx.fillStyle = '#9fe0ff4a'; ctx.beginPath(); ctx.arc(head[0], head[1], s * .2, 0, Math.PI * 2); ctx.fill();
-  if (!live) return;
-  const seen = i => live[i]?.[3] >= .55;
-  ctx.strokeStyle = '#f2f8ffdd'; ctx.lineWidth = 4;
-  for (const [a, b] of edges) {
-    if (!seen(a) || !seen(b)) continue;
-    ctx.beginPath(); ctx.moveTo(...xy(live[a])); ctx.lineTo(...xy(live[b])); ctx.stroke();
-  }
-  for (const key of Object.keys(JOINTS)) {
-    const i = Number(key);
-    if (!seen(i) || joints[i] === undefined) continue;
-    const ok = joints[i] >= MATCHED;
-    if (!ok) {
-      ctx.setLineDash([6, 5]); ctx.strokeStyle = '#f9cb7aaa'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(...xy(live[i])); ctx.lineTo(...xy(ghost[i])); ctx.stroke(); ctx.setLineDash([]);
-    }
-    ctx.fillStyle = ok ? '#87efaf' : '#ff8b88';
-    ctx.beginPath(); ctx.arc(...xy(live[i]), 7, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-/**
- * In-game tutorial: a HUD card (lesson, step cue, score, feedback, ghost controls) and the moving
- * ghost canvas, both laid over the live game view. Lesson, rep, orbit and scoring logic come
- * from lesson.js / rockOrbit.js unchanged.
+ * In-game tutorial: a HUD card (lesson, step cue, score, feedback, spirit controls) over the live
+ * game view. The form itself is shown in the world by the spirit Aang (spirit.js), which App drives
+ * from guide(); the corner canvas is only used by the rock-orbit lesson. Lesson, rep, orbit and
+ * scoring logic come from lesson.js / rockOrbit.js unchanged.
  */
 export class Tutorial {
   constructor(root, { force, character, reduced, celebrate, profile, toggle }) {
@@ -92,7 +48,7 @@ export class Tutorial {
     this.reps = loadReps(localStorage);
     this.element = elements[0];
     this.input = 'camera';
-    this.tempo = 1;
+    this.tempo = 0.75; // teaching pace: slower than the form's own timing
     this.el = document.createElement('section');
     this.el.id = 'bending-tutorial';
     this.el.className = 'bending-tutorial';
@@ -112,7 +68,7 @@ export class Tutorial {
         <div class="lesson-actions tut-ghost-controls"><button data-t="slower" aria-label="Slower">−</button><output data-t="tempo"></output><button data-t="faster" aria-label="Faster">+</button>
           <label class="lesson-switch"><input type="checkbox" data-t="loop" checked> Loop</label>
           <button data-t="record" aria-pressed="false">● Record my rep</button>
-          <select data-t="ghost-source" aria-label="Ghost source"><option value="form">Ghost: the form</option><option value="rep">Ghost: my best rep</option></select></div>
+          <select data-t="ghost-source" aria-label="Spirit source"><option value="form">Spirit: the form</option><option value="rep">Spirit: my best rep</option></select></div>
         <details class="lesson-settings"><summary>Practice settings</summary>
           <label class="lesson-switch"><input type="checkbox" data-t="assist" checked> Training wheels</label>
           <label class="lesson-range">Precision <output data-t="precision-value"></output><input type="range" min="0" max="100" value="40" data-t="precision"></label>
@@ -191,6 +147,7 @@ export class Tutorial {
   select(id) {
     this.lesson = lessons.get(id);
     this.n.move.value = id;
+    this.el.dataset.view = this.lesson.orbit ? 'orbit' : 'spirit';
     text(this.n.name, this.lesson.name.label);
     text(this.n.chapter, `${elementLabels[this.element] ?? title(this.element)} · Lesson ${order[this.element].indexOf(id) + 1} of ${order[this.element].length}`);
     const basis = this.lesson.martialArtBasis.elementContext?.style;
@@ -281,6 +238,12 @@ export class Tutorial {
 
   restartGhost(now = performance.now()) { this.ghostStart = now; }
 
+  /** What the spirit Aang performs now (the ghost track) and how well he matches it per joint; null when no form is shown. */
+  guide(now) {
+    if (!this.visible || this.lesson.orbit || !this.lesson.steps.length) return null;
+    return { points: this.ghostNow(now), joints: this.score?.joints ?? null };
+  }
+
   ghostNow(now) {
     const track = this.track();
     if (!track) return null;
@@ -312,7 +275,7 @@ export class Tutorial {
     const kept = keepBest(localStorage, this.reps, rep);
     if (kept) this.n['ghost-source'].value = 'rep';
     this.noticeAt = now;
-    this.notice = kept ? `Saved your rep (match ${rep.score}). The ghost now replays it.`
+    this.notice = kept ? `Saved your rep (match ${rep.score}). The spirit now replays it.`
       : `Kept your best rep (match ${this.reps.get(rep.formId).score}); this one scored ${rep.score}.`;
     this.restartGhost(now);
   }
@@ -455,8 +418,6 @@ export class Tutorial {
     const ghost = this.ghostNow(now);
     // You vs the ghost, per joint: bone directions and joint angles, so proportions don't count against him.
     this.score = sample && ghost ? matchScore(sample, { points: ghost }) : null;
-    const live = sample && normalizePose(sample.world)?.map((p, i) => [...p, sample.world[i][3]]);
-    drawGhost(this.n.mirror, ghost, live, this.score?.joints ?? {});
     if (this.recording && sample && sample.at !== this.recording.lastAt) {
       this.recording.lastAt = sample.at;
       this.recording.frames.push({ at: sample.at, points: normalizePose(sample.world) });
@@ -469,14 +430,14 @@ export class Tutorial {
       : 'Match – · step into the frame');
     this.n.score.dataset.level = !this.score ? 'low' : this.score.score >= 80 ? 'high' : this.score.score >= 55 ? 'mid' : 'low';
     if (this.notice && now - this.noticeAt > 4000) this.notice = null;
-    const feedback = this.recording ? `Recording · do the form with the ghost (${this.recording.frames.length} frames)`
+    const feedback = this.recording ? `Recording · do the form with the spirit (${this.recording.frames.length} frames)`
       : this.notice ? this.notice
       : this.rep.phase === 'complete' ? 'Clean rep! Restart to practice again, or go to the next lesson.'
       : this.rep.phase === 'focus' ? 'Bank the required focus before starting the form.'
       : this.rep.phase === 'retry' ? 'Missed the timing window. Return to the first pose and try again.'
       : !this.result?.tracked ? this.mark || this.poseStatus || 'Step back until the camera sees your head, hands and feet.'
       : !sample?.leftHand || !sample?.rightHand ? 'Show both hands to the camera.'
-      : this.result.pass ? 'Matched. Hold steady.' : this.assist ? 'Snap hint: follow the dashed lines to the ghost.' : 'Adjust the red joints to match the ghost.';
+      : this.result.pass ? 'Matched. Hold steady.' : this.assist ? 'Mirror the blue spirit beside you. Its orange limbs are the ones to fix.' : 'Fix the spirit\'s orange limbs to match it.';
     text(this.n.feedback, feedback);
     const errors = Object.entries(this.score?.joints ?? {}).filter(([i, v]) => JOINTS[i] && v < MATCHED).sort((a, b) => a[1] - b[1]);
     text(this.n.joints, errors.length ? `Adjust · ${errors.slice(0, 3).map(([key]) => JOINTS[key]).join(' · ')}` : '');
