@@ -287,6 +287,7 @@ export class App {
 
     this.loading.setProgress(0.5, 'Loading character…');
     await this.character.load(assets);
+    this.dojo.loadAvatar(this.character);
 
     this.loading.setProgress(0.85, 'Compiling shaders…');
     // Compile everything up front so the first cast never stutters.

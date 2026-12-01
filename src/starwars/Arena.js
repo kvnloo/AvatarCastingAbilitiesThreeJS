@@ -58,6 +58,8 @@ export function buildArena() {
   const tether = mesh(cylinder,cargo);
   const gripRing = mesh(new TorusGeometry(.51,.024,8,36),cargo); gripRing.rotation.x = Math.PI/2;
   const light = new PointLight('#67baff', 0, 4); group.add(light);
+  const key = new PointLight('#d4e8ff', 12, 6); key.position.set(2,3,2); group.add(key);
+  const fill = new PointLight('#ffd39b', 4, 5); fill.position.set(-1,2.6,-1); group.add(fill);
   flash.visible = bolt.visible = returnTip.visible = signal.visible = cargoArrow.visible = tether.visible = gripRing.visible = false;
   return { group, remotes, crate, reticle, hilt, collar, core, bladeRim, halo, ghost, flash, bolt, returnTip, signal, light, cargoArrow, tether, gripRing };
 }

@@ -8,6 +8,7 @@ import { dojoReplay } from './Replay.js';
 import { form, MOVE, SwingClassifier, sweptHit, ForceCast, impulse, DroidBeats } from './Rules.js';
 import { buildArena, segment } from './Arena.js';
 import { dojoHUD } from './DojoHUD.js';
+import { DojoAvatar } from './DojoAvatar.js';
 import { LESSON, firstLesson, lessonKey, lessonReps } from './Lessons.js';
 import { settings } from '../config/settings.js';
 
@@ -76,6 +77,10 @@ export class Dojo {
     }
   }
 
+  loadAvatar(character) {
+    this.avatar = new DojoAvatar(character,this.arena.group);
+  }
+
   reset(lesson = firstLesson(this.progress)) {
     this.resetInput();
     this.lesson = lesson;
@@ -106,6 +111,7 @@ export class Dojo {
   }
 
   resetInput() {
+    this.avatar?.reset();
     this.swings = new SwingClassifier(); this.pose = null; this.lastWii = null;
     this.motion = null; this.rotation.identity(); this.bias.set(0,0,0); this.biasCount = 0;
     this.clip = null; this.previous = null; this.attackEnds = 0; this.victims = new Set();
@@ -191,12 +197,13 @@ export class Dojo {
   }
 
   cameraPose() {
-    this.camera.position.set(0,-97.55,5.4);
-    this.camera.lookAt(0,-98.6,-1.5);
+    this.camera.position.set(.95,-97.42,5.15);
+    this.camera.lookAt(0,-98.78,-1.5);
     this.camera.updateMatrixWorld();
   }
 
   startMove(id) {
+    this.avatar?.play(id,this.time);
     this.clip = { id, at:this.time, from:this.pose?.dir.clone() ?? REST.clone() };
     this.message = MOVE[id].label;
     if (['left','right','overhead'].includes(id)) {
@@ -269,7 +276,10 @@ export class Dojo {
   cancelCast(reason) {
     const {source,type,target} = this.cast.state;
     this.forceNeutral = source;
-    if (type === 'grab') this.cargoEffect = {at:this.time, point:target.mesh.position.clone(), dir:new Vector3(0,-1,0), verb:'drop'};
+    if (type === 'grab') {
+      this.avatar?.play('drop',this.time);
+      this.cargoEffect = {at:this.time, point:target.mesh.position.clone(), dir:new Vector3(0,-1,0), verb:'drop'};
+    }
     this.cast.reset();
     this.handStart = null;
     this.message = `${reason} · Force canceled`;
@@ -298,6 +308,7 @@ export class Dojo {
     if (this.guard && !before) {
       this.guardAt = this.time;
       if (!this.motion) this.startMove('guard');
+      else this.avatar?.play('guard',this.time);
     }
     if (!this.guard && this.clip?.id === 'guard') this.clip = null;
   }
@@ -332,6 +343,7 @@ export class Dojo {
       this.cast.begin(type,source,this.pick(rules),this.time*1000);
       if (this.cast.state) {
         this.cast.state.aim = this.aim.source;
+        if (type === 'grab') this.avatar?.play('grab',this.time);
         this.message = type === 'grab' ? 'Cargo held · release to drop' : 'Charging Force';
       } else this.message = 'Aim at the cargo before charging';
     }
@@ -340,6 +352,7 @@ export class Dojo {
 
   performForce({ target,verb,power }) {
     impulse(target,verb,this.grip,power);
+    this.avatar?.play(verb,this.time);
     this.message = {push:'Force push',pull:'Force pull',throw:'Force throw',drop:'Cargo dropped'}[verb];
     this.credit(verb);
     this.cargoEffect = { at:this.time,point:target.mesh.position.clone(),dir:verb === 'drop' ? new Vector3(0,-1,0) : target.velocity.clone().normalize(),verb };
@@ -551,6 +564,7 @@ export class Dojo {
   render(rules) {
     const { hilt,collar,core,bladeRim,halo,ghost,flash,bolt,returnTip,signal,reticle,light,cargoArrow,tether,gripRing } = this.arena;
     const { dir,base,tip } = this.pose ?? { dir:REST,base:this.grip,tip:this.grip.clone().addScaledVector(REST,2.15) };
+    this.avatar?.update({time:this.time,left:this.left,guard:this.guard,grab:this.cast.state?.type === 'grab',tracked:!!this.motion,blade:{dir,base}});
     segment(hilt,base.clone().addScaledVector(dir,-.33),base,.075);
     segment(collar,base.clone().addScaledVector(dir,-.1),base,.088);
     segment(core,base,tip,.016); segment(bladeRim,base,tip,.032); segment(halo,base,tip,.074);
@@ -590,7 +604,7 @@ export class Dojo {
     tether.visible = gripRing.visible = this.cast.state?.type === 'grab';
     if (tether.visible) {
       gripRing.position.copy(cargo); gripRing.position.y -= .31;
-      segment(tether,this.grip,cargo,.013);
+      segment(tether,this.avatar?.offHand ?? this.grip,cargo,.013);
     }
     const cue = this.cargoEffect;
     const cargoAge = cue ? this.time-cue.at : Infinity;
@@ -606,6 +620,7 @@ export class Dojo {
 
   dispose() {
     this.setActive(false);
+    this.avatar?.dispose();
     this.listeners.abort(); this.hud.panel.remove(); this.arena.group.removeFromParent();
     this.arena.group.traverse(({geometry}) => geometry?.dispose());
     for (const sound of Object.values(this.audio)) sound.pause();
