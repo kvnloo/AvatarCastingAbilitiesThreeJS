@@ -428,7 +428,8 @@ export class WaterAbility extends Ability {
     const c = settings.water;
     const g = settings.global;
     const time = frame.uTime.value;
-    const scale = Math.min(3, c.splashSize * g.explosionIntensity);
+    const recall = this.intent?.gesture === 'pull';
+    const scale = Math.min(recall ? 1.1 : 3, c.splashSize * g.explosionIntensity);
     const countScale = g.particleCount;
 
     const deep = getColor(c.colorDeep);
@@ -441,9 +442,9 @@ export class WaterAbility extends Ability {
     this.ctx.bursts.spawn(BurstMode.WATER, _pos, {
       radius: scale * 0.18,
       endRadius: scale,
-      life: 0.5,
-      intensity: Math.min(1, c.splashIntensity * g.glow),
-      opacity: 0.7,
+      life: recall ? 0.3 : 0.5,
+      intensity: Math.min(recall ? 0.48 : 1, c.splashIntensity * g.glow),
+      opacity: recall ? 0.42 : 0.7,
       fresnel: c.fresnel * g.fresnel,
       displace: 0.42,
       squash: 0.65,
@@ -454,7 +455,7 @@ export class WaterAbility extends Ability {
 
     /* foam washing outward over wet stone, then two rings and the slap */
     this.ctx.decals.spawn(DecalType.FOAM, this.position, {
-      radius: c.foamSpread * 0.5 * g.explosionIntensity,
+      radius: c.foamSpread * (recall ? 0.26 : 0.5) * g.explosionIntensity,
       life: c.foamLingering,
       intensity: 1.0,
       height: 0.015,
