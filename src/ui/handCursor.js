@@ -15,6 +15,7 @@ export class HandCursor {
     this.lastAt = -1;
     this.el = document.createElement('div');
     this.el.className = 'hand-cursor';
+    this.el.id = 'hand-cursor';
     this.el.setAttribute('aria-hidden', 'true');
     this.el.innerHTML = '<svg viewBox="0 0 44 44"><circle class="ring" cx="22" cy="22" r="18"/><circle class="dot" cx="22" cy="22" r="5"/></svg>';
     const style = document.createElement('style');
@@ -26,8 +27,11 @@ export class HandCursor {
         stroke-dasharray:113.1;stroke-dashoffset:var(--dwell,113.1);transform:rotate(-90deg);transform-origin:center}
       .hand-cursor.click .dot{fill:#fff;r:9}.hand-target{outline:3px solid #ffb35c!important;outline-offset:2px}
       .hand-armed-toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483000;pointer-events:none;
-        background:rgba(20,22,28,.85);color:#ffd9a0;font:600 14px system-ui;padding:6px 14px;border-radius:99px}`;
+        background:rgba(20,22,28,.85);color:#ffd9a0;font:600 14px system-ui;padding:6px 14px;border-radius:99px}
+      /* immersive mode hides every other body child; the cursor and its toast stay */
+      [data-immersive="on"] body > #hand-cursor.on, [data-immersive="on"] body > #hand-toast { display: block !important; }`;
     document.head.append(style);
+    this.style = style;
     document.body.append(this.el);
     this.target = null;
   }
@@ -38,7 +42,16 @@ export class HandCursor {
     return this;
   }
 
-  stop() { cancelAnimationFrame(this.raf); this.el.remove(); }
+  stop() { cancelAnimationFrame(this.raf); this.el.remove(); this.style?.remove(); }
+
+  /** hot-swap: take over a running cursor (its pointer state and loop). */
+  hotRestore(previous) {
+    this.pointer = previous.pointer;
+    this.source = previous.source;
+    const running = previous.raf != null;
+    previous.stop();
+    if (running) this.start();
+  }
 
   /** One hand frame (exposed so a recorded fixture can drive it). */
   feed(hands, at) {
@@ -91,6 +104,7 @@ export class HandCursor {
   toast(text) {
     const t = document.createElement('div');
     t.className = 'hand-armed-toast';
+    t.id = 'hand-toast';
     t.textContent = text;
     document.body.append(t);
     setTimeout(() => t.remove(), 1800);
