@@ -2,6 +2,7 @@ import { SensorBus, SensorReplay } from './SensorBus.js';
 import { BodyFusion, GestureClassifier, handPose } from './BodyFusion.js';
 import { bodyDemo } from './BodySim.js';
 import { HandSource } from './sources/HandSource.js';
+import { CameraSource } from './sources/CameraSource.js';
 import { MuseImuSource } from './sources/MuseImuSource.js';
 import { PhoneGyroSource } from './sources/PhoneGyroSource.js';
 
@@ -10,6 +11,7 @@ export class BodySensors {
   fusion = new BodyFusion();
   classifier = new GestureClassifier();
   hand = new HandSource();
+  camera = new CameraSource();
   muse = new MuseImuSource();
   phone = new PhoneGyroSource();
   demo = false;
@@ -42,7 +44,7 @@ export class BodySensors {
     if (this.replay) return;
     this.bus.clear('hands');
     if (this.hand.session) this.hand.stop();
-    else return this.hand.start((data, at) => this.bus.push('hands', data, 'live', at));
+    else return this.hand.start((data, at) => this.bus.push('hands', data, 'live', at), this.camera);
   }
 
   toggleMuse() {
