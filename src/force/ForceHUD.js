@@ -46,11 +46,19 @@ export class ForceHUD {
     this.bars = Object.fromEntries([...this.el.querySelectorAll('[data-bar]')].map((n) => [n.dataset.bar, n]));
 
     const on = (a, type, fn) => this.el.querySelector(`[data-a="${a}"]`).addEventListener(type, fn);
-    on('eeg', 'click', () => {
-      settings.force.eegSource = settings.force.eegSource === 'muse' ? 'sim' : 'muse';
-    });
+
     on('heart', 'click', () => trainer.connectHeart());
     const { body } = trainer;
+    on('eeg', 'click', () => {
+      if (body.replay) return;
+      const source = settings.force.eegSource;
+      if (source === 'neuroskill' || (source === 'muse' && body.muse.session)) {
+        settings.force.eegSource = 'sim';
+      } else {
+        settings.force.eegSource = 'muse';
+        if (!body.muse.session) body.toggleMuse();
+      }
+    });
     on('camera', 'click', () => body.toggleCamera());
     on('imu', 'click', () => body.toggleMuse());
     const form = this.el.querySelector('[data-a="phone-form"]');
@@ -126,8 +134,8 @@ export class ForceHUD {
     this.bars.power.style.width = `${(r.power * 100).toFixed(1)}%`;
     this.bars.calm.style.width = `${(r.calm * 100).toFixed(1)}%`;
     this.bars.hold.style.width = `${(Math.min(1, r.hold) * 100).toFixed(1)}%`;
-    this.f.eeg.textContent = `${r.eegKind === 'muse' ? 'Muse' : 'sim'} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
-    this.el.querySelector('[data-a="eeg"]').textContent = r.eegKind === 'muse' ? 'Use sim' : 'Use Muse';
+    const eegName = r.eegKind === 'muse' ? 'Muse' : r.eegKind === 'neuroskill' ? 'NeuroSkill' : 'sim';
+    this.f.eeg.textContent = `${eegName} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
     this.f.heart.textContent = r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
     this.f.camera.textContent = r.palm ? `${r.camera} · ${r.palm}` : r.camera;
     this.f.imu.textContent = r.imu;
@@ -137,6 +145,8 @@ export class ForceHUD {
     const source = body.replay ? (body.replay.ended ? 'replay ended' : 'replay') : body.demo ? 'demo' : '';
     this.f.body.textContent = [source, r.gesture].filter(Boolean).join(' · ') || 'ready';
     for (const [action, text] of Object.entries({
+      eeg: r.eegKind === 'neuroskill' || (r.eegKind === 'muse' && body.muse.session)
+        ? 'Use sim' : r.eegKind === 'muse' ? 'Pair Muse' : 'Use Muse',
       demo: body.demo ? 'Stop demo' : 'Demo',
       record: body.bus.recording ? 'Save JSON' : 'Record',
       phone: body.phone.ws ? 'Disconnect' : 'Connect',
@@ -151,7 +161,7 @@ function meter(label, key) {
 
 function statusLine(r) {
   if (r.phase === FocusPhase.NO_SIGNAL) {
-    return r.eegKind === 'muse' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
+    return r.eegKind === 'muse' || r.eegKind === 'neuroskill' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
   }
   if (r.phase === FocusPhase.CALIBRATING) {
     return `Calibrating — breathe, stay still · ${Math.round(r.calibration * 100)}%`;

@@ -119,7 +119,9 @@ test('Muse Gen2 big-endian and Athena multiplexed little-endian motion decode in
   athena.setUint8(42, 0x47);
   athena.setInt16(47, 16384, true);
   athena.setInt16(55, -100, true);
-  const [accel, gyro] = [...decodeAthena(athena)];
+  const [eeg, accel, gyro] = [...decodeAthena(athena)];
+  assert.equal(eeg.kind, 'eeg');
+  assert.equal(eeg.values.length, 4);
   assert.equal(accel.values[0][1], 1);
   assert.equal(gyro.values[0][0], 0.74768);
   assert.equal(museProtocol('Muse', new Set(['273e0013-4c4d-454d-96be-f03bac821358'])), 'Athena');

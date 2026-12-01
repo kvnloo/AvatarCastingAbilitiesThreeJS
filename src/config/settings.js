@@ -161,7 +161,7 @@ export const settings = {
   /* ------------------------------------------------------------------ */
   force: {
     /* --- signal → power (force/FocusModel.js) --- */
-    eegSource: 'sim', // 'sim' (hold Space) or 'muse' (NeuroSkill daemon)
+    eegSource: 'sim', // 'sim' (hold Space), 'muse' (Bluetooth), or 'neuroskill' (daemon)
     calibrationSeconds: 15, // resting baseline recorded at the start of a session
     threshold: 0.6, // z-score above your baseline where lifting starts
     range: 1.6, // z-score span from "starts to lift" to full power

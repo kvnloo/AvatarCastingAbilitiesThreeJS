@@ -674,7 +674,7 @@ export class Editor {
     const c = settings.force;
     const R = Editor.range;
 
-    folder.add(c, 'eegSource', ['sim', 'muse']).name('EEG source');
+    folder.add(c, 'eegSource', { Simulator: 'sim', Muse: 'muse', NeuroSkill: 'neuroskill' }).name('EEG source');
     const signal = folder.addFolder('Focus → power');
     R(signal, c, 'calibrationSeconds', 3, 60, 1, 'calibration (s)');
     R(signal, c, 'threshold', -1, 3, 0.05, 'lift threshold (z)');

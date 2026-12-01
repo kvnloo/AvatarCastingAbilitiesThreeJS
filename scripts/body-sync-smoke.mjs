@@ -38,8 +38,12 @@ try {
     await new Promise((ok) => fixture.listen(0, '127.0.0.1', ok));
     process.env.BODY_MJPEG_URL = `http://127.0.0.1:${fixture.address().port}/video`;
   } else delete process.env.BODY_MJPEG_URL;
-  const { createServer } = await import('vite');
-  vite = await createServer({ server: { port: 0, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
+  const viteErrors = [];
+  const { createLogger, createServer } = await import('vite');
+  const logger = createLogger('warn');
+  const error = logger.error;
+  logger.error = (...args) => { viteErrors.push(args[0]); error(...args); };
+  vite = await createServer({ customLogger: logger, server: { port: 0, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
   await vite.listen();
   const profile = await mkdtemp(join(tmpdir(), 'body-sync-chrome-'));
   const renderer = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
@@ -124,8 +128,53 @@ try {
     await screenshot('force-mjpeg');
     await evalPage(`document.querySelector('[data-a="camera"]').click(); true`);
   }
+  await evalPage(`(async () => {
+    app.force.body.stop();
+    const { settings } = await import('/src/config/settings.js');
+    settings.force.eegSource = 'sim';
+    const characteristic = (id) => Object.assign(new EventTarget(), {
+      uuid: '273e' + id + '-4c4d-454d-96be-f03bac821358',
+      async startNotifications() {}, async writeValue() {}
+    });
+    const wire = characteristic('0013');
+    const gatt = {
+      disconnect() {},
+      async connect() { return { getPrimaryService: async () => ({ getCharacteristics: async () => [characteristic('0001'), wire] }) }; }
+    };
+    let pairs = 0;
+    Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => {
+      pairs++;
+      return Object.assign(new EventTarget(), { name: 'Muse S Athena replay', gatt });
+    } } });
+    window.museReplay = { wire, pairs: () => pairs, settings };
+    document.querySelector('[data-a="eeg"]').click();
+  })()`);
+  await poll(() => evalPage("app.force.body.muse.eegStatus.includes('waiting for EEG')"));
+  const eegCapture = await readFile(new URL('../test/fixtures/athena-fw3.1.19-p1041.hex', import.meta.url), 'utf8');
+  const muse = await evalPage(`(async () => {
+    for (const packet of ${JSON.stringify(eegCapture.trim().split('\n'))}) {
+      museReplay.wire.value = new DataView(Uint8Array.from(packet.match(/../g), (pair) => parseInt(pair, 16)).buffer);
+      museReplay.wire.dispatchEvent(new Event('characteristicvaluechanged'));
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return { pairs: museReplay.pairs(), source: app.force.readout.eegKind, focus: app.force.model.focus,
+      input: app.force.body.bus.latest.get('eeg')?.origin, imu: app.force.body.muse.status,
+      hud: document.querySelector('[data-f="eeg"]').textContent };
+  })()`);
+  assert.equal(muse.pairs, 1);
+  assert.equal(muse.source, 'muse');
+  assert.equal(muse.input, 'live', JSON.stringify(muse));
+  assert.ok(muse.imu.includes('Athena') && Number.isFinite(muse.focus), JSON.stringify(muse));
+  if ((await (await fetch(`${origin}/neuro/availability`)).json()).available === false) {
+    await evalPage("museReplay.settings.force.eegSource = 'neuroskill'; true");
+    await poll(() => evalPage("document.querySelector('[data-f=eeg]').textContent.includes('not installed')"));
+    await delay(3250);
+    assert.equal(await evalPage("app.force.eeg.status"), 'not installed');
+  }
+  assert.ok(!viteErrors.some((line) => /ws proxy|EPIPE/.test(line)), viteErrors.join('\n'));
   assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
-  const result = { origin, demo, replay, camera, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
+  const result = { origin, demo, replay, camera, muse, neuroSkill: await evalPage('app.force.eeg?.status'),
+    viteErrors, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
   await writeFile(join(output, 'browser-report.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
 } finally {
