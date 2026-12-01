@@ -447,9 +447,10 @@ export class WindAbility extends Ability {
     _pos.copy(this.position).setY(this.position.y + 1.0);
     this.ctx.bursts.spawn(BurstMode.AIR, _pos, {
       radius: 0.4,
-      endRadius: c.tornadoRadius * 2.4 * c.burstIntensity * g.explosionIntensity,
-      life: 0.7,
-      intensity: c.burstIntensity * g.glow,
+      endRadius: Math.min(3.2, c.tornadoRadius * 1.6 * c.burstIntensity * g.explosionIntensity),
+      life: 0.38,
+      intensity: Math.min(0.9, c.burstIntensity * g.glow),
+      opacity: 0.48,
       fresnel: c.fresnel * g.fresnel,
       displace: 0.25,
       colorA: outer,
@@ -458,7 +459,7 @@ export class WindAbility extends Ability {
     });
 
     this.ctx.decals.spawn(DecalType.SHOCKWAVE, this.position, {
-      radius: c.tornadoRadius * 2.6 * g.explosionIntensity,
+      radius: Math.min(5, c.tornadoRadius * 2.6 * g.explosionIntensity),
       life: 0.7,
       width: 0.06,
       intensity: 1.0,
@@ -502,7 +503,6 @@ export class WindAbility extends Ability {
     this.dust.emit(Math.round(220 * g.particleCount), _emit);
 
     if (!this.intent) this.ctx.shake.add(0.3 * c.explosionShake * g.explosionIntensity, 2.0, 24);
-    this.ctx.flash.trigger(inner, c.explosionFlash * g.explosionIntensity * 0.3);
     this.lightBoost = c.lightIntensity * 1.6 * g.explosionIntensity;
   }
 

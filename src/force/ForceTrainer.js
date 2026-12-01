@@ -39,7 +39,7 @@ const _pos = new Vector3();
  * Owns no render loop of its own; App calls `update(dt, elapsed)` once a frame.
  */
 export class ForceTrainer {
-  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, flash, input, character, toast } */
+  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, input, character, toast } */
   constructor(ctx) {
     this.ctx = ctx;
     this.active = false;
@@ -303,7 +303,6 @@ export class ForceTrainer {
       this.level += 1;
       const aura = getColor(cfg.auraColor);
       this.ctx.bursts.spawn(BurstMode.AIR, rock.mesh.position, { radius: 0.3, endRadius: 3.5, life: 0.9, colorA: aura, colorB: aura, colorC: aura });
-      this.ctx.flash.trigger(aura, 0.35);
       this.ctx.toast(`Trial passed — level ${this.level}`);
     }
   }

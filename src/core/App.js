@@ -22,7 +22,6 @@ import { LightPool } from '../effects/LightPool.js';
 import { DecalSystem } from '../effects/GroundDecals.js';
 import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
-import { ScreenFlash } from '../effects/ScreenFlash.js';
 
 import { castIntent, castPath } from '../abilities/moves.js';
 import { AudioEngine } from '../audio/AudioEngine.js';
@@ -81,7 +80,6 @@ export class App {
     this.decals = new DecalSystem(this.scene);
     this.bursts = new BurstSystem(this.scene);
     this.shake = new CameraShake(this.rig);
-    this.flash = new ScreenFlash();
 
     this.abilities = new AbilityManager({
       scene: this.scene,
@@ -92,7 +90,6 @@ export class App {
       decals: this.decals,
       bursts: this.bursts,
       shake: this.shake,
-      flash: this.flash,
       onPhase: (ability) => this.castPhase(ability)
     });
 
@@ -136,7 +133,6 @@ export class App {
       decals: this.decals,
       bursts: this.bursts,
       shake: this.shake,
-      flash: this.flash,
       input: this.input,
       character: this.character,
       cast: (gesture, aim, motion) => this.castGesture(gesture, aim, motion),
@@ -296,7 +292,6 @@ export class App {
     this.bursts.clear();
     this.lights.reset();
     this.shake.reset();
-    this.flash.reset();
     this.hitStopUntil = 0;
     this.pathDrawer.trail.hide();
   }
@@ -323,7 +318,7 @@ export class App {
     this.camera.layers.enableAll();
     try {
       await this.renderer.gl.compileAsync(this.scene, this.camera);
-      this.post.sync(0, this.flash);
+      this.post.sync(0);
       this.camera.layers.mask = mask;
       this.post.render();
     } finally {
@@ -398,7 +393,6 @@ export class App {
     if (focus) this.rig.lookAt(focus.position, MathUtils.clamp(1 - focus.u * 0.4, 0, 1));
     this.rig.setAnchor(this.character.position.x, 0, this.character.position.z);
     this.shake.update(raw);
-    this.flash.update(raw);
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
 
     this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
@@ -407,7 +401,7 @@ export class App {
     /* ---- render ---- */
     // Exactly one cascade shadow update per frame (see Renderer).
     gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed, this.flash);
+    this.post.sync(this.elapsed);
     this.post.render();
 
     this.forceHud.update();

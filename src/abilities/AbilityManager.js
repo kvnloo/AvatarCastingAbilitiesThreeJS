@@ -25,7 +25,7 @@ const MAX_CONCURRENT = 8;
 export class AbilityManager {
   /**
    * @param {object} context shared systems handed to every ability:
-   *   { scene, camera, environment, particles, lights, decals, bursts, shake, flash }
+   *   { scene, camera, environment, particles, lights, decals, bursts, shake }
    */
   constructor(context) {
     this.ctx = context;
