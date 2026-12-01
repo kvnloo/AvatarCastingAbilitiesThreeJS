@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Studio Review</title>
+</head>
+<body>
+  <header>
+    <a href="/">Bending Sandbox</a>
+    <h1>Studio Review</h1>
+    <button id="fullscreen">Full screen</button>
+    <button id="camera" aria-pressed="false">Start S22</button>
+    <button id="float" disabled>Float camera</button>
+  </header>
+  <nav aria-label="Review type">
+    <label>View <select id="mode"><option value="compare">Compare</option><option value="image">Dream images</option><option value="sheet">Compare sheets</option><option value="approval">Approvals</option></select></label>
+    <label>Item <select id="item"></select></label>
+  </nav>
+  <main>
+    <section id="stage" aria-label="Image review" hidden>
+      <img id="before" alt="">
+      <img id="after" alt="" hidden>
+      <div id="line" hidden aria-hidden="true"><span>↔</span></div>
+      <input id="divider" aria-label="Compare divider" type="range" min="0" max="100" value="50" hidden>
+      <span id="hand" hidden aria-hidden="true"></span>
+      <span id="left-label" class="label" hidden></span><span id="right-label" class="label" hidden></span>
+    </section>
+    <article id="approval" hidden></article>
+    <p id="empty" role="status">Loading review items…</p>
+  </main>
+  <footer id="status" role="status"></footer>
+  <script type="module" src="/src/dashboard/main.js"></script>
+</body>
+</html>

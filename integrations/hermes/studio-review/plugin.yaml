@@ -1,0 +1,3 @@
+name: studio-review
+version: "0.1.0"
+description: Read-only pending approval copies for the Mac Studio dashboard.

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
 import { gameControlServer } from './server/game-control.js';
 import { hotSwap, watchIgnored } from './server/hot-swap.js';
+import { studioReviewServer } from './server/studio-review.js';
 
 /**
  * Dev-only bridges for Force mode. Both run server-side so secrets never reach
@@ -63,7 +64,7 @@ export default defineConfig({
   base: './',
   define: { __BODY_CAMERAS__: JSON.stringify(Object.keys(cameras)) },
   // hotSwap: saves patch the running game (camera, tracker and scene stay up) instead of reloading the tab.
-  plugins: [hotSwap(), bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
+  plugins: [hotSwap(), bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN }), studioReviewServer({ root: process.env.STUDIO_REVIEW_DIR })],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -92,7 +93,7 @@ export default defineConfig({
     }
   },
   build: {
-    rollupOptions: { input: ['index.html', 'body-phone.html'] },
+    rollupOptions: { input: ['index.html', 'body-phone.html', 'dashboard.html'] },
     target: 'es2022',
     sourcemap: true,
     chunkSizeWarningLimit: 2000

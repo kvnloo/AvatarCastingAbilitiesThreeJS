@@ -12,6 +12,11 @@ export class HandSource {
   preview(emit) {
     this.#preview = emit;
     void this.#startTracker();
+    return () => {
+      if (this.#preview !== emit) return;
+      this.#preview = null;
+      if (!this.session) this.stop();
+    };
   }
 
   start(emit) {
@@ -92,6 +97,8 @@ export class HandSource {
   #fail(status) {
     this.#tracker?.abort();
     this.#tracker = null;
+    this.#preview?.([], performance.now());
+    this.#emit?.([], performance.now());
     this.stop(status);
   }
 

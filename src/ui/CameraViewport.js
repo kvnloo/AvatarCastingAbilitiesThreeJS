@@ -8,13 +8,14 @@ const paths = [
   [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [17, 0]
 ];
 
-export function mountCameraViewport(hand, pose) {
+export function mountCameraViewport(hand, pose, { dashboard = false } = {}) {
   const view = document.createElement('aside');
   view.id = 's22-preview';
   view.dataset.state = 'reconnecting';
-  view.setAttribute('aria-label', 'S22 camera preview, V to toggle');
+  view.setAttribute('aria-label', dashboard ? 'S22 camera preview' : 'S22 camera preview, V to toggle');
+  if (dashboard) view.className = 'dashboard-camera';
   view.innerHTML = `<canvas width="320" height="180" aria-hidden="true"></canvas>
-    <span class="s22-preview__tag">S22 <kbd>V</kbd></span>
+    <span class="s22-preview__tag">S22${dashboard ? '' : ' <kbd>V</kbd>'}</span>
     <span class="s22-preview__status" role="status">Camera reconnecting</span>
     <span class="s22-preview__cue" role="status" hidden></span>`;
   document.body.append(view);
@@ -82,7 +83,7 @@ export function mountCameraViewport(hand, pose) {
     }
     if (view.dataset.state !== 'live') view.dataset.state = 'live';
   };
-  hand.preview((hands, at) => {
+  const unsubscribe = hand.preview((hands, at) => {
     sample = { hands, at };
     paint();
   });
@@ -103,10 +104,11 @@ export function mountCameraViewport(hand, pose) {
     } else paint();
   }, signal);
 
-  addEventListener('keydown', (event) => {
+  if (!dashboard) addEventListener('keydown', (event) => {
     if (event.code !== 'KeyV' || event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
       event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     view.hidden = !view.hidden;
     if (!view.hidden) paint();
   }, { signal });
+  return { view, destroy() { unsubscribe(); lifetime.abort(); view.remove(); } };
 }
