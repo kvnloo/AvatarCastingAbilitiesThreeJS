@@ -35,8 +35,8 @@ export const sfx = {
     "score": 0.5262
   },
   "wind-charge": {
-    "file": "audio/sfx/wind-charge-20261201-142137.ogg",
-    "score": 0.4002
+    "file": "audio/sfx/wind-charge-20261201-142613.ogg",
+    "score": 0.5704
   },
   "wind-impact": {
     "file": "audio/sfx/wind-impact-20261201-135922.ogg",
