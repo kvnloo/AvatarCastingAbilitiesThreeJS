@@ -235,9 +235,9 @@ export class FireAbility extends Ability {
       return;
     }
 
-    const radius = c.flameWidth * widthScale;
+    const radius = c.flameWidth * widthScale * (this.move?.width ?? 1) * this.power;
     const headSize = c.headSize;
-    const wakeSpread = c.wakeSpread;
+    const wakeSpread = c.wakeSpread * (this.intent ? 1.35 - 0.7 * this.intent.focus : 1);
     const headRadius = radius * headSize;
     // How far outside the nominal tube the shred *and* the silhouette bulge can
     // push density. Read live: both are editable while a cast is in flight.
@@ -497,7 +497,7 @@ export class FireAbility extends Ability {
     this.smoke.emit(Math.round(70 * countScale), _emit);
 
     /* camera + screen */
-    this.ctx.shake.add(0.42 * c.explosionShake * g.explosionIntensity, 1.9, 26);
+    if (!this.intent) this.ctx.shake.add(0.42 * c.explosionShake * g.explosionIntensity, 1.9, 26);
     this.ctx.flash.trigger(mid, c.explosionFlash * g.explosionIntensity * 0.5);
     this.lightBoost = c.lightIntensity * 2.4 * g.explosionIntensity;
   }

@@ -6,9 +6,10 @@ import { LAYER } from '../core/Layers.js';
 
 export const AbilityPhase = Object.freeze({
   IDLE: 'idle',
-  TRAVEL: 'travel',
+  CHARGE: 'charge',
+  RELEASE: 'release',
   IMPACT: 'impact',
-  FADE: 'fade',
+  AFTERMATH: 'aftermath',
   DONE: 'done'
 });
 
@@ -133,7 +134,11 @@ export class Ability {
    * Begin a cast along `curve`.
    * @param {THREE.CatmullRomCurve3} curve
    */
-  spawn(curve) {
+  spawn(curve, intent = null) {
+    this.intent = intent;
+    this.power = intent?.power ?? 1;
+    this.move = intent?.move;
+    this.lightBoost = 0;
     this.curve = curve;
     this.curveLength = Math.max(0.001, curve.getLength());
 
@@ -143,7 +148,7 @@ export class Ability {
     this.impactTime = 0;
     this.fadeTime = 0;
     this.trailCount = 0;
-    this.phase = AbilityPhase.TRAVEL;
+    this.phase = intent ? AbilityPhase.CHARGE : AbilityPhase.RELEASE;
 
     this._samplePath(0, this.position);
     curve.getTangentAt(0, this.tangent);
@@ -156,6 +161,10 @@ export class Ability {
 
     this.group.visible = true;
     this.onSpawn();
+    if (intent) {
+      this.position.copy(intent.anchor ?? this.position);
+      this.ctx.onPhase?.(this);
+    }
   }
 
   /**
@@ -164,7 +173,7 @@ export class Ability {
    * rate or how unevenly the player drew the path.
    */
   followPath(dt) {
-    const speed = this.config.speed * settings.global.speed;
+    const speed = this.config.speed * settings.global.speed * (this.move?.speed ?? 1) * this.power;
 
     // Ease in from a standstill and settle slightly before the impact so the
     // motion has weight instead of switching on and off.
@@ -219,7 +228,7 @@ export class Ability {
   _samplePath(u, out) {
     const t = saturate(u);
     this.curve.getPointAt(t, out);
-    const height = this.pathHeight(t);
+    const height = this.move ? 0 : this.pathHeight(t);
     if (height !== 0) out.y += height;
     return out;
   }
@@ -229,6 +238,7 @@ export class Ability {
    * where it is actually going while it climbs and levels off.
    */
   _tiltTangent(u) {
+    if (this.move) return;
     const e = 0.01;
     const slope =
       (this.pathHeight(saturate(u + e)) - this.pathHeight(saturate(u - e))) /
@@ -249,7 +259,7 @@ export class Ability {
    * Length is per element (`streamLength` / `ribbonLength`).
    */
   _updateTrailWindow(lengthOverride) {
-    const window = lengthOverride ?? this.trailLength;
+    const window = lengthOverride ?? this.move?.tail ?? this.trailLength;
     const uSpan = Math.min(1, window / this.curveLength);
     const uStart = Math.max(0, this.u - uSpan);
     const count = this.trailPoints.length;
@@ -267,23 +277,28 @@ export class Ability {
   }
 
   update(dt) {
-    if (!this.isActive) return;
+    if (!this.isActive || dt <= 0) return;
     this.age += dt;
 
     switch (this.phase) {
-      case AbilityPhase.TRAVEL: {
+      case AbilityPhase.CHARGE:
+        this._updateLight(dt, Math.min(1, this.age / 0.16) * 0.85);
+        if (this.age >= 0.16) {
+          this.phase = AbilityPhase.RELEASE;
+          this.age = 0;
+          this._samplePath(0, this.position);
+          this.ctx.onPhase?.(this);
+        }
+        break;
+      case AbilityPhase.RELEASE: {
         const reachedEnd = this.followPath(dt);
         this.onTravel(dt);
         this._updateLight(dt, 1);
-        if (reachedEnd) {
+        if (reachedEnd || this.age > this.config.lifetime * settings.global.lifetime * 4) {
           this.phase = AbilityPhase.IMPACT;
           this.impactTime = 0;
           this.onImpact();
-        }
-        // A path that outlives its element still has to end eventually.
-        if (this.age > this.config.lifetime * settings.global.lifetime * 4) {
-          this.phase = AbilityPhase.IMPACT;
-          this.onImpact();
+          if (this.intent) this.ctx.onPhase?.(this);
         }
         break;
       }
@@ -294,13 +309,14 @@ export class Ability {
         this.onFade(dt, t);
         this._updateLight(dt, 1 - Easing.inQuad(t) * 0.35);
         if (t >= 1) {
-          this.phase = AbilityPhase.FADE;
+          this.phase = AbilityPhase.AFTERMATH;
+          if (this.intent) this.ctx.onPhase?.(this);
           this.fadeTime = 0;
         }
         break;
       }
 
-      case AbilityPhase.FADE: {
+      case AbilityPhase.AFTERMATH: {
         this.fadeTime += dt;
         const t = saturate(this.fadeTime / this.fadeDuration);
         this.onFade(dt, 1 + t);
@@ -319,12 +335,12 @@ export class Ability {
     const cfg = this.config;
     this.lightColor.copy(getColor(cfg.lightColor));
     // Flicker keeps the light from reading as a static lamp.
-    const flicker = 0.85 + 0.15 * Math.sin(this.age * 34) * Math.sin(this.age * 11.3);
+    const flicker = 0.85 + 0.15 * Math.sin(this.age * (24 + 20 * (this.intent?.warmth ?? 0.5))) * Math.sin(this.age * 11.3);
     this.ctx.lights.set(
       this.light,
       this.position,
       this.lightColor,
-      cfg.lightIntensity * scale * flicker + this.lightBoost,
+      cfg.lightIntensity * scale * flicker * this.power + this.lightBoost,
       cfg.lightRadius * (1 + this.lightBoost * 0.02),
       dt
     );

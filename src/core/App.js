@@ -1,4 +1,4 @@
-import { Vector3, MathUtils, CatmullRomCurve3 } from 'three';
+import { Vector3, MathUtils } from 'three';
 
 import { Renderer } from './Renderer.js';
 import { Time } from './Time.js';
@@ -24,6 +24,11 @@ import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
 import { ScreenFlash } from '../effects/ScreenFlash.js';
 
+import { castIntent, castPath } from '../abilities/moves.js';
+import { AudioEngine } from '../audio/AudioEngine.js';
+import { BurstMode } from '../effects/BurstSphere.js';
+import { DecalType } from '../effects/GroundDecals.js';
+import { getColor } from '../utils/color.js';
 import { AbilityManager } from '../abilities/AbilityManager.js';
 import { ForceTrainer } from '../force/ForceTrainer.js';
 import { ForceHUD } from '../force/ForceHUD.js';
@@ -49,6 +54,9 @@ export class App {
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
+    this.hitStopUntil = 0;
+    this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.audio = new AudioEngine();
     this._raf = 0;
 
     /* ---- core ---- */
@@ -84,7 +92,8 @@ export class App {
       decals: this.decals,
       bursts: this.bursts,
       shake: this.shake,
-      flash: this.flash
+      flash: this.flash,
+      onPhase: (ability) => this.castPhase(ability)
     });
 
     /* ---- character ---- */
@@ -130,7 +139,8 @@ export class App {
       flash: this.flash,
       input: this.input,
       character: this.character,
-      cast: (gesture, aim) => this.castGesture(gesture, aim),
+      cast: (gesture, aim, motion) => this.castGesture(gesture, aim, motion),
+      onLand: (power) => this.audio.play('earth', 'impact', power),
       toast: (message) => this.hud.showToast(message)
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
@@ -169,6 +179,9 @@ export class App {
       }
     });
 
+    this.hud.onSound = async () => {
+      this.hud.setSound(await this.audio.toggle());
+    };
     this.hud.onSelect = (element) => this.selectElement(element);
     this.hud.onMode = (mode) => this.setMode(mode);
   }
@@ -219,18 +232,38 @@ export class App {
     this.hud.setElement(element);
   }
 
-  castGesture(gesture, aim) {
-    if (this.paused) return;
-    const origin = this.character.position.clone().add(new Vector3(0, 1.2, 0));
+  castGesture(gesture, aim, motion = {}) {
+    if (this.paused || this._mode === 'walk') return;
+    const element = this.abilities.selected;
+    const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
-    const near = origin.clone().addScaledVector(direction, 0.8);
-    const far = origin.clone().addScaledVector(direction, gesture === 'punch' ? 4.5 : 7);
-    far.y = Math.max(0.35, far.y);
-    if (gesture === 'lift') far.y += 4;
-    const points = gesture === 'pull' ? [far, near] : [near, far];
-    const curve = new CatmullRomCurve3(points);
-    this.abilities.cast(curve);
-    this.hud.showToast(`${gesture} · ${this.abilities.selected}`);
+    const anchor = motion.hand ? this.handAnchor(motion.hand) : origin;
+    const intent = castIntent(element, gesture, { ...motion, anchor, pan: aim.x });
+    if (!intent) return;
+    return this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
+  }
+
+  handAnchor(hand) {
+    const origin = this.character.position;
+    const offset = new Vector3(hand.x * 0.9, 0.95 + hand.y * 0.65, 0.25);
+    offset.applyAxisAngle(new Vector3(0, 1, 0), this.camera.rotation.y);
+    return offset.add(origin);
+  }
+
+  castPhase({ element, phase, intent, position, tangent, power, config }) {
+    this.hud.showCast(intent.move.name, phase);
+    this.audio.play(element, phase, power, intent.pan, intent.focus, intent.gesture);
+    if (phase === 'charge') {
+      const color = getColor(config.lightColor);
+      this.bursts.spawn(BurstMode.AIR, position, {
+        radius: 0.18, endRadius: 0.38, life: 0.24, opacity: 0.65, colorA: color, colorB: color, colorC: color
+      });
+    }
+    if (phase === 'impact' && !this.motion.matches) {
+      const hold = { fire: 60, water: 40, earth: 80, wind: 32 }[element];
+      if (power >= 0.7) this.hitStopUntil = Math.max(this.hitStopUntil, performance.now() + hold * power);
+      this.shake.impulse(tangent, power);
+    }
   }
 
   /**
@@ -248,7 +281,7 @@ export class App {
 
     if (next !== 'walk') this.walk.cancel();
     this.force.setActive(next === 'force');
-    this.forceHud.show(next === 'force');
+    this.forceHud.show(next !== 'walk', next === 'force');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
@@ -264,6 +297,7 @@ export class App {
     this.lights.reset();
     this.shake.reset();
     this.flash.reset();
+    this.hitStopUntil = 0;
     this.pathDrawer.trail.hide();
   }
 
@@ -282,8 +316,21 @@ export class App {
     await this.character.load(assets);
 
     this.loading.setProgress(0.85, 'Compiling shaders…');
-    // Compile everything up front so the first cast never stutters.
-    await this.renderer.gl.compileAsync(this.scene, this.camera);
+    const origin = new Vector3();
+    for (const mode of Object.values(BurstMode)) this.bursts.spawn(mode, origin);
+    for (const type of Object.values(DecalType)) this.decals.spawn(type, origin);
+    const mask = this.camera.layers.mask;
+    this.camera.layers.enableAll();
+    try {
+      await this.renderer.gl.compileAsync(this.scene, this.camera);
+      this.post.sync(0, this.flash);
+      this.camera.layers.mask = mask;
+      this.post.render();
+    } finally {
+      this.camera.layers.mask = mask;
+      this.decals.clear();
+      this.bursts.clear();
+    }
 
     this.loading.setProgress(1, 'Ready');
     this.loading.hide();
@@ -311,7 +358,9 @@ export class App {
     gl.info.reset();
 
     const raw = this.time.tick();
-    const dt = this.paused ? 0 : raw * settings.global.timeScale;
+    this.shake.reducedMotion = this.motion.matches;
+    const hold = !this.motion.matches && performance.now() < this.hitStopUntil;
+    const dt = this.paused ? 0 : raw * settings.global.timeScale * (hold ? 0.04 : 1);
     this.elapsed += dt;
 
     /* ---- shared uniforms ---- */
@@ -338,7 +387,7 @@ export class App {
 
     this.pathDrawer.update(raw); // the preview keeps animating while paused
     this.abilities.update(dt);
-    this.force.update(dt, this.elapsed);
+    this.force.update(dt, this.elapsed, this._mode !== 'walk');
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -374,6 +423,7 @@ export class App {
   dispose() {
     this.stop();
     this.input.dispose();
+    this.audio.dispose();
     this.pathDrawer.dispose();
     this.abilities.dispose();
     this.particles.dispose();

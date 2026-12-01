@@ -1,8 +1,5 @@
 import { MjpegCameraSource } from './MjpegCameraSource.js';
 
-const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm';
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-
 export class HandSource {
   status = 'off';
   session = null;
@@ -14,31 +11,36 @@ export class HandSource {
     this.session = session;
     this.status = 'loading hand model';
     try {
-      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-      const files = await FilesetResolver.forVisionTasks(WASM);
+      const worker = new Worker(`${import.meta.env.BASE_URL}hand-worker.js`);
+      signal.addEventListener('abort', () => worker.terminate(), { once: true });
+      await new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        worker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve();
+        worker.onerror = (event) => reject(new Error(event.message));
+        worker.postMessage({});
+      });
       signal.throwIfAborted();
-      const options = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 };
-      let model;
-      try {
-        model = await HandLandmarker.createFromOptions(files, options);
-      } catch {
-        options.baseOptions.delegate = 'CPU';
-        model = await HandLandmarker.createFromOptions(files, options);
-      }
-      if (signal.aborted) {
-        model.close();
-        return;
-      }
-      signal.addEventListener('abort', () => model.close(), { once: true });
       let last = -Infinity;
-      const detect = (input, at) => {
-        if (at - last < 28) return;
+      let busy = false;
+      worker.onerror = () => this.stop('tracking worker failed');
+      worker.onmessage = ({ data }) => {
+        busy = false;
+        if (signal.aborted) return;
+        if (data.error) this.stop('tracking failed');
+        else emit(data.hands, data.at);
+      };
+      const detect = async (input, at) => {
+        if (busy || at - last < 28 || signal.aborted) return;
         last = at;
-        const result = model.detectForVideo(input, at);
-        emit(result.landmarks.map((hand, i) => ({
-          side: result.handedness[i][0].categoryName,
-          points: hand.map(({ x, y, z }) => [x, y, z])
-        })), at);
+        busy = true;
+        try {
+          const bitmap = await createImageBitmap(input);
+          if (signal.aborted) bitmap.close();
+          else worker.postMessage({ bitmap, at }, [bitmap]);
+        } catch (err) {
+          busy = false;
+          if (!signal.aborted) this.stop('camera frame unavailable');
+        }
       };
       try {
         this.status = 'waiting for MJPEG';

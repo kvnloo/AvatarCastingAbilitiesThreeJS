@@ -81,8 +81,10 @@ export class GestureClassifier {
   history = new Map();
   last = -Infinity;
   recentered = false;
+  motion = null;
 
   update(hands, at) {
+    this.motion = null;
     const twoPalms = hands.length === 2 && hands.every((hand) => hand.open && hand.y > 0.55);
     if (twoPalms) {
       this.history.clear();
@@ -109,6 +111,11 @@ export class GestureClassifier {
       else if (hand.open && start.open && hand.y - start.y > 0.22) gesture = 'lift';
       else if (hand.open && start.open && depth > 1.23) gesture = 'push';
       else if (hand.open && start.open && depth < 0.79) gesture = 'pull';
+      if (gesture) {
+        const travel = gesture === 'lift' ? Math.abs(hand.y - start.y) : Math.abs(Math.log(depth));
+        this.motion = { hand, speed: travel / ((at - start.at) / 1000) };
+        break;
+      }
     }
     if (gesture) {
       this.last = at;

@@ -254,7 +254,7 @@ export class WaterAbility extends Ability {
       return;
     }
 
-    const radius = c.radius * widthScale;
+    const radius = c.radius * widthScale * (this.move?.width ?? 1) * this.power;
     const headSize = c.headSize;
     const headRadius = radius * headSize;
     const tailPad = radius * TAIL_RADIUS * 1.25;
@@ -289,7 +289,8 @@ export class WaterAbility extends Ability {
 
     // The cross-section is stretched upward and the waves push past the tube, so
     // the hull has to be wider than the body is round.
-    const cover = 1.2 * Math.max(1, c.crest) * (1 + c.waveAmplitude);
+    u.uCrest.value *= this.move?.crest ?? 1;
+    const cover = 1.2 * Math.max(1, u.uCrest.value) * (1 + c.waveAmplitude);
 
     this.ribbon.build(hull, {
       count: count + 2,
@@ -562,7 +563,7 @@ export class WaterAbility extends Ability {
     _emit.spin = 0.6;
     this.mist.emit(Math.round(80 * countScale), _emit);
 
-    this.ctx.shake.add(0.28 * c.explosionShake * g.explosionIntensity, 2.4, 20);
+    if (!this.intent) this.ctx.shake.add(0.28 * c.explosionShake * g.explosionIntensity, 2.4, 20);
     this.ctx.flash.trigger(shallow, c.explosionFlash * g.explosionIntensity * 0.35);
     this.lightBoost = c.lightIntensity * 1.4 * g.explosionIntensity;
   }

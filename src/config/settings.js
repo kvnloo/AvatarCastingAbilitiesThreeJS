@@ -263,13 +263,13 @@ export const settings = {
     bloomRadius: 0.72,
     bloomThreshold: 0.72,
     vignette: 0.52,
-    chromaticAberration: 0.4,
+    chromaticAberration: 0.15,
     contrast: 1.12,
     saturation: 1.08,
     temperature: 0.02, // + warm / - cool
     lift: -0.008,
     gain: 1.0,
-    grain: 0.045,
+    grain: 0,
     flashStrength: 1.0 // multiplier for ability screen flashes
   },
 
@@ -371,7 +371,7 @@ export const settings = {
     sparkRate: 200,
     sparkSpeed: 7.0,
     // Distortion
-    heatDistortion: 0.0,
+    heatDistortion: 0.35,
     distortionRadius: 1.6,
     // Light
     lightIntensity: 13,
@@ -426,7 +426,7 @@ export const settings = {
     foamSharpness: 2.5,
     shred: 0.8, // how hard the thin rim tears into strands
     shredDepth: 0.02, // thickness below which it starts tearing, in metres
-    refraction: 0.1,
+    refraction: 0.38,
     glow: 0.8,
     opacity: 1.0,
     colorDeep: '#052a45',
@@ -555,7 +555,7 @@ export const settings = {
     haze: 0.22,
     noiseStrength: 0.71,
     noiseFrequency: 0.9,
-    distortion: 0.08,
+    distortion: 0.35,
     fresnel: 1.36,
     opacity: 0.6,
     glow: 0.95,
