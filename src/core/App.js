@@ -25,7 +25,7 @@ import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
 
 import { castIntent, castPath } from '../abilities/moves.js';
-import { AudioEngine } from '../audio/AudioEngine.js';
+import { fights } from '../scenes/fights.js';
 import { BurstMode } from '../effects/BurstSphere.js';
 import { DecalType } from '../effects/GroundDecals.js';
 import { getColor } from '../utils/color.js';
@@ -52,14 +52,14 @@ const HDR_URL = './hdri/spruit_sunrise.hdr';
  * but order the per-frame updates. No subsystem reaches back into App.
  */
 export class App {
-  constructor(canvas) {
+  constructor(canvas, audio) {
     this.canvas = canvas;
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
     this.hitStopUntil = 0;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.audio = new AudioEngine();
+    this.audio = audio;
     this._raf = 0;
 
     /* ---- core ---- */
@@ -148,6 +148,7 @@ export class App {
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
     this.scenes = new SceneDirector(this);
+    this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
 
     this._bindEvents();
     this._mode = null;
@@ -318,6 +319,14 @@ export class App {
   }
 
   /* ------------------------------------------------------------------ */
+
+  get sceneId() {
+    return this.scenes.fight?.id ?? null;
+  }
+
+  loadScene(id) {
+    return this.sceneLoaders.get(id)?.() ?? false;
+  }
 
   load_scene(id, mode = 'explore') {
     return this.scenes.load(id, mode);
