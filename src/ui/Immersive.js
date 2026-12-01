@@ -14,7 +14,7 @@ export class Immersive {
       if (!event.isTrusted || !navigator.userActivation?.isActive || event.repeat) return;
       unlockAudio();
       if (!this.enabled || this.active || this.entering || event.key === 'Escape' ||
-          event.target.closest?.('#touch-tutorial, .bending-tutorial, #game-tools, #body-scan')) return;
+          event.target.closest?.('#bending-tutorial, #game-tools, #body-scan')) return;
       if (event.type === 'keydown') {
         event.preventDefault();
         event.stopImmediatePropagation();

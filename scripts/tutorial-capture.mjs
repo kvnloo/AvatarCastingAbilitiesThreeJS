@@ -40,7 +40,7 @@ try {
   const desktop = await context({ viewport:{width:1280,height:800}, recordVideo:{dir:out,size:{width:1280,height:800}} });
   const { page, errors } = await boot(desktop);
   await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:'Tutorial',exact:true}).click();
+  await page.locator('#tutorial-toggle').click();
   await get(page,'codex-button').click();
   await page.getByText('Push and Pull ·', { exact:false }).click();
   assert.ok(await page.getByRole('link',{name:/The Waterbending Scroll/}).isVisible());
@@ -71,18 +71,18 @@ try {
   await page.getByText(/Simulated mastered/).waitFor({timeout:45000});
   await page.screenshot({path:`${out}/tutorial-mastered.png`});
   await page.waitForTimeout(1900);
-  const state = await page.evaluate(() => ({ mode:app._mode, mentorBones:app.tutorial.mentor.bones?.length, progress: JSON.parse(localStorage.getItem('bending.tutorial.progress.v1')) }));
-  assert.equal(state.mode,'tutorial');
-  assert.equal(state.mentorBones,8);
+  const state = await page.evaluate(() => ({ mode:app._mode, overlay:app.tutorial.visible, progress: JSON.parse(localStorage.getItem('bending.tutorial.progress.v1')) }));
+  assert.equal(state.mode,'casting', 'the tutorial overlays the game mode');
+  assert.equal(state.overlay,true);
   assert.deepEqual(state.progress, {'sim:water-push-pull':3});
-  await get(page,'exit').click();
-  await page.getByRole('button',{name:'Tutorial',exact:true}).click();
+  await get(page,'hide').click();
+  await page.locator('#tutorial-toggle').click();
   assert.match(await get(page,'reps').textContent(), /Assisted 0/);
   await get(page,'sim').click();
   assert.match(await get(page,'reps').textContent(), /Simulated mastered/);
   await page.reload();
   await page.waitForFunction(() => !!window.app);
-  await page.getByRole('button',{name:'Tutorial',exact:true}).click();
+  await page.locator('#tutorial-toggle').click();
   await get(page,'sim').click();
   assert.match(await get(page,'reps').textContent(), /Simulated mastered/);
   assert.deepEqual(errors, []);
@@ -92,12 +92,12 @@ try {
 
   const phone = await context({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, deviceScaleFactor:2});
   const mobile = await boot(phone);
-  await mobile.page.locator('#touch-tutorial').tap();
+  await mobile.page.locator('#tutorial-toggle').tap();
   await get(mobile.page,'element').selectOption('earth');
-  assert.equal(await get(mobile.page,'name').textContent(),'Horse Stance');
+  assert.equal(await get(mobile.page,'name').textContent(),'Rock orbit · Force lift');
   assert.equal(await mobile.page.evaluate(() => document.querySelector('.bending-tutorial').scrollWidth),390);
   await mobile.page.screenshot({path:`${out}/tutorial-phone.png`});
   assert.deepEqual(mobile.errors,[]);
   await phone.close();
-  console.log(JSON.stringify({ desktop:state, phone:'390px touch entry, Earth lesson, no horizontal overflow', assets:'local dist routed in browser; no second listener' }));
+  console.log(JSON.stringify({ desktop:state, phone:'390px touch toggle, Earth lesson, no horizontal overflow', assets:'local dist routed in browser; no second listener' }));
 } finally { await browser.close(); }

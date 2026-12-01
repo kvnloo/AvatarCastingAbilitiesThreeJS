@@ -34,18 +34,18 @@ export class GameCommands {
     const t = this.app.tutorial;
     if (!t.lesson) return null;
     return {
-      active: !t.el.hidden, element: t.element, lesson: t.lesson.id,
+      active: t.visible, element: t.element, lesson: t.lesson.id,
       lessons: [...t.n.move.options].map((option) => option.value),
       step: t.rep.step + 1, steps: t.lesson.steps.length, phase: t.rep.phase,
-      precision: t.precision, assist: t.assist, input: t.input ?? null
+      precision: t.precision, assist: t.assist, input: t.input,
+      ghost: { tempo: t.tempo, loop: t.n.loop.checked, source: t.n['ghost-source'].value, recording: Boolean(t.recording) }
     };
   }
 
   tutorial({ action, element, lesson, step, precision, assist }) {
     const app = this.app;
     const t = app.tutorial;
-    if (action === 'show') app.setMode('tutorial');
-    else if (action === 'hide') { if (settings.mode === 'tutorial') app.setMode('casting'); }
+    if (action === 'show' || action === 'hide') app.toggleTutorial(action === 'show');
     else if (action === 'next') t.n.next.click();
     else if (action === 'reset') t.reset();
     else if (action === 'select') {

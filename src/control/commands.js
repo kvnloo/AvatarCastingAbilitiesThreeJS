@@ -13,7 +13,7 @@ const layouts = {
   get_state: {},
   set_element: { element: oneOf('fire', 'water', 'earth', 'wind', 'air') },
   cast: { 'move?': id, 'gesture?': oneOf(...gestures), 'aim?': aim },
-  set_mode: { mode: oneOf('cast', 'walk', 'force', 'dojo', 'hp', 'tutorial') },
+  set_mode: { mode: oneOf('cast', 'walk', 'force', 'dojo', 'hp') },
   load_scene: { id },
   spawn: { target: id },
   despawn: { target: id },
