@@ -1,4 +1,5 @@
 import { s22Feed } from '../force/sources/CameraFeed.js';
+import { BodyPresence, LIMBS } from './presence.js';
 
 
 export const visible = (point) => point?.visibility >= 0.55;
@@ -20,9 +21,17 @@ export function toAvatarSpace(data) {
   return { ...data, image: reflect(data.image, (x) => 1 - x), world: reflect(data.world, (x) => -x) };
 }
 
+/** Camera-space preview frame with out-of-frame limbs blanked (presence is in avatar space). */
+function hideAbsent(data, presence) {
+  const hidden = new Set(Object.entries(presence.limbs).filter(([, limb]) => !limb.present)
+    .flatMap(([name]) => LIMBS[name].points.map((i) => twin[i])));
+  return hidden.size ? { ...data, image: data.image.map((p, i) => hidden.has(i) ? { ...p, visibility: 0 } : p) } : data;
+}
+
 export class PoseSource {
   status = 'Starting S22…';
   sample = null;
+  presence = new BodyPresence();
   session = null;
   retryAt = 0;
   #preview = null;
@@ -38,7 +47,7 @@ export class PoseSource {
       return null;
     }
     if (!this.session && now >= this.retryAt) void this.start();
-    return this.sample && now - this.sample.at < 350 ? this.sample : null;
+    return this.presence.body.present && this.sample && now - this.sample.at < 350 ? this.sample : null;
   }
 
   async start() {
@@ -85,18 +94,22 @@ export class PoseSource {
         busy = false;
         if (data.error) return this.fail(data.error);
         if (data.at <= droppedAt) return;
-        this.#preview?.(data.image?.length === 33 ? data : null);
+        const full = data.world?.length === 33 && data.image?.length === 33;
+        const avatar = full ? toAvatarSpace(data) : null;
+        const presence = this.presence.update(avatar?.image, data.at);
+        this.#preview?.(full && presence.present ? hideAbsent(data, presence) : null);
         // A frame that loses the torso keeps the last good sample until read() ages
         // it out, so one bad frame doesn't snap the whole body to idle and back.
-        if (data.world?.length === 33 && data.image?.length === 33 && torso.every((i) => visible(data.image[i]))) {
-          this.sample = toAvatarSpace(data);
+        if (full && presence.present && torso.every((i) => visible(data.image[i]))) {
+          this.sample = { ...avatar, presence };
         }
-        this.status = 'Step back until shoulders and hips are visible';
+        this.status = !presence.present && presence.epoch ? 'Out of frame · step back in' : 'Step back until shoulders and hips are visible';
       };
       s22Feed.subscribe(async (canvas, at) => {
         if (!canvas) {
           droppedAt = performance.now();
           this.sample = null;
+          this.presence.drop();
           this.#preview?.(null);
           this.status = 'Camera reconnecting…';
           return;
@@ -129,6 +142,7 @@ export class PoseSource {
     this.session?.abort();
     this.session = null;
     this.sample = null;
+    this.presence.drop();
     this.#preview?.(null);
   }
 }

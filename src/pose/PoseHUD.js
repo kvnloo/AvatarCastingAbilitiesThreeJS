@@ -1,4 +1,5 @@
 import { visible } from './PoseSource.js';
+import { presenceCue } from './presence.js';
 
 const links = [[0,11],[0,12],[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],
   [23,25],[25,27],[27,31],[24,26],[26,28],[28,32]];
@@ -24,7 +25,7 @@ export class PoseHUD {
   update(enabled, sample, status) {
     this.el.hidden = !enabled;
     if (!enabled) return;
-    const text = sample ? 'Tracking you' : status;
+    const text = sample ? presenceCue(sample.presence) || 'Tracking you' : status;
     if (this.label.textContent !== text) this.label.textContent = text;
     this.el.dataset.tracking = String(!!sample);
     if (this.canvas.hidden || this.drawn === sample) return;

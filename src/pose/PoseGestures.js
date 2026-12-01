@@ -1,12 +1,15 @@
 import { visible } from './PoseSource.js';
 import { castForm } from './castForms.js';
+import { LIMB_OF, limbPresent } from './presence.js';
 
 const sides = [[11,13,15,23,27,28], [12,14,16,24,28,27]];
 
-function features({ world, image, at }) {
+function features(sample) {
+  const { world, image, at } = sample;
   const scale = Math.abs((world[23].y + world[24].y - world[11].y - world[12].y) / 2);
   if (scale < 0.12) return null;
-  const seen = (...ids) => ids.every((i) => visible(image[i]));
+  // A limb that has left the frame drives no moves, whatever the model guesses for it.
+  const seen = (...ids) => ids.every((i) => visible(image[i]) && limbPresent(sample, LIMB_OF[i]));
   return { at, sides: sides.map(([s, e, w, h, a, other]) => {
     const shoulder = world[s], elbow = world[e], wrist = world[w];
     const arm = seen(s,e,w) ? {

@@ -1,7 +1,9 @@
 import { s22Feed } from './CameraFeed.js';
+import { HandPresence } from '../../pose/presence.js';
 
 export class HandSource {
   status = 'off';
+  presence = new HandPresence();
   session = null;
   #tracker = null;
   #emit = null;
@@ -51,14 +53,17 @@ export class HandSource {
         if (signal.aborted) return;
         if (data.error) this.#fail('tracking failed');
         else if (data.at > droppedAt) {
-          this.latest = { hands: data.hands, at: data.at };
-          this.#preview?.(data.hands, data.at);
-          this.#emit?.(data.hands, data.at);
+          // Only hands that are (still) in frame: a hand leaving stops just that hand.
+          const hands = this.presence.filter(data.hands, data.at);
+          this.latest = { hands, at: data.at };
+          this.#preview?.(hands, data.at);
+          this.#emit?.(hands, data.at);
         }
       };
       s22Feed.subscribe(async (canvas, at) => {
         if (!canvas) {
           droppedAt = performance.now();
+          this.presence = new HandPresence();
           this.status = 'camera reconnecting';
           this.#preview?.([], droppedAt);
           this.#emit?.([], droppedAt);

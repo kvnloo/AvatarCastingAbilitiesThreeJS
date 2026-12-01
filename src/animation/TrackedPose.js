@@ -1,5 +1,6 @@
 import { Vector3, Quaternion } from 'three';
 import { OneEuro } from '../pose/oneEuro.js';
+import { LIMB_OF, limbPresent } from '../pose/presence.js';
 
 // Landmarks arrive in avatar space (PoseSource.toAvatarSpace): 11/13/15 are the
 // avatar's right shoulder/elbow/wrist.
@@ -58,12 +59,26 @@ export class TrackedPose {
   smooth(sample) {
     if (sample.at === this.at) return this.points;
     if (this.at === null || sample.at - this.at > 500) for (const axes of this.filters) for (const f of axes) f.reset();
+    this.resetReturning(sample.presence);
     this.at = sample.at;
     this.points = sample.world.map((p, i) => {
       const [fx, fy, fz] = this.filters[i];
       return { x: fx.filter(p.x, sample.at), y: fy.filter(p.y, sample.at), z: fz.filter(p.z, sample.at) };
     });
     return this.points;
+  }
+
+  /** A body or limb back in frame starts its filters fresh: no ease-in from where it left. */
+  resetReturning(presence) {
+    if (!presence) return;
+    const last = this.epochs ?? presence;
+    this.epochs = presence;
+    this.filters.forEach((axes, i) => {
+      const limb = LIMB_OF[i];
+      if (presence.epoch !== last.epoch || limb && presence.limbs[limb].epoch !== last.limbs[limb].epoch) {
+        for (const f of axes) f.reset();
+      }
+    });
   }
 
   sees(e, image) {
@@ -87,7 +102,8 @@ export class TrackedPose {
     for (const e of this.entries) {
       const { bone, a, b } = e;
       e.idle.copy(bone.quaternion);
-      e.seen = !!sample && this.sees(e, sample.image);
+      // An out-of-frame limb eases back to its idle pose instead of guessing.
+      e.seen = !!sample && limbPresent(sample, LIMB_OF[e.b]) && this.sees(e, sample.image);
       if (e.seen) {
         const from = a === null ? midpoint(p[23], p[24]) : p[a];
         const to = b === null ? midpoint(p[11], p[12]) : p[b];

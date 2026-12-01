@@ -1,5 +1,6 @@
 import { s22Feed } from '../force/sources/CameraFeed.js';
 import { bodySkeleton } from '../pose/bodySkeleton.js';
+import { presenceCue } from '../pose/presence.js';
 import './camera-viewport.css';
 
 const paths = [
@@ -14,8 +15,10 @@ export function mountCameraViewport(hand, pose) {
   view.setAttribute('aria-label', 'S22 camera preview, V to toggle');
   view.innerHTML = `<canvas width="320" height="180" aria-hidden="true"></canvas>
     <span class="s22-preview__tag">S22 <kbd>V</kbd></span>
-    <span class="s22-preview__status" role="status">Camera reconnecting</span>`;
+    <span class="s22-preview__status" role="status">Camera reconnecting</span>
+    <span class="s22-preview__cue" role="status" hidden></span>`;
   document.body.append(view);
+  const cue = view.querySelector('.s22-preview__cue');
   const canvas = view.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const lifetime = new AbortController();
@@ -85,6 +88,9 @@ export function mountCameraViewport(hand, pose) {
   });
   pose?.preview((next) => {
     body = next;
+    const text = pose.session ? presenceCue(pose.presence.state()) : '';
+    if (cue.textContent !== text) cue.textContent = text;
+    cue.hidden = !text;
     paint();
   });
   s22Feed.subscribe((next, at) => {
