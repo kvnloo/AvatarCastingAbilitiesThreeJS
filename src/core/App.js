@@ -33,6 +33,7 @@ import { HUD, LoadingScreen } from '../ui/HUD.js';
 import { Editor } from '../ui/Editor.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
+import { Dojo } from '../starwars/Dojo.js';
 
 const HDR_URL = './hdri/spruit_sunrise.hdr';
 
@@ -134,6 +135,7 @@ export class App {
       toast: (message) => this.hud.showToast(message)
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
+    this.dojo = new Dojo({ scene: this.scene, camera: this.camera, body: this.force.body, input: this.input, root: document.getElementById('hud') });
 
     this._bindEvents();
     this._mode = null;
@@ -153,7 +155,7 @@ export class App {
     });
 
     // Force mode has no strokes: the pointer only aims.
-    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && this.pathDrawer.begin(pointer));
+    this.input.on('draw:start', (pointer) => ['casting', 'walk'].includes(settings.mode) && this.pathDrawer.begin(pointer));
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
@@ -162,6 +164,7 @@ export class App {
 
     // One gesture, two meanings — the mode decides what a finished stroke does.
     this.pathDrawer.on('cast', (curve) => {
+      if (settings.mode === 'dojo') return;
       if (settings.mode === 'walk') {
         if (!this.walk.begin(curve)) this.hud.showToast('Path too short to ride');
       } else {
@@ -247,7 +250,9 @@ export class App {
     settings.mode = next;
 
     if (next !== 'walk') this.walk.cancel();
+    if (next !== 'dojo') this.dojo.setActive(false);
     this.force.setActive(next === 'force');
+    if (next === 'dojo') this.dojo.setActive(true);
     this.forceHud.show(next === 'force');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
@@ -350,7 +355,10 @@ export class App {
     this.rig.setAnchor(this.character.position.x, 0, this.character.position.z);
     this.shake.update(raw);
     this.flash.update(raw);
-    this.rig.update(raw, this.force.active ? this.force.body.head : null);
+    if (this.dojo.active) {
+      this.dojo.cameraPose();
+      this.dojo.update(dt);
+    } else this.rig.update(raw, this.force.active ? this.force.body.head : null);
 
     this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
     this.contactShadows.render(this.scene);
@@ -358,7 +366,7 @@ export class App {
     /* ---- render ---- */
     // Exactly one cascade shadow update per frame (see Renderer).
     gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed, this.flash);
+    this.post.sync(this.elapsed, this.flash, this.dojo.active);
     this.post.render();
 
     this.forceHud.update();
@@ -381,6 +389,7 @@ export class App {
     this.bursts.dispose();
     this.lights.dispose();
     this.walk.dispose();
+    this.dojo.dispose();
     this.force.dispose();
     this.character.dispose();
     this.ground.dispose();

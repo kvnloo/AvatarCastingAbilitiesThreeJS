@@ -1,7 +1,9 @@
+import { validWiimote, WII_TTL } from './sources/WiimoteReports.js';
+
 // All timestamps are milliseconds on the receiving browser's monotonic clock.
 // `at` is the earliest local observation, not the device's capture time.
 export const MAX_SAMPLES = 30000;
-const TTL = { eeg: 3000, heart: 5000, hands: 350, muse: 350, phone: 450, readiness: Infinity };
+const TTL = { eeg: 3000, heart: 5000, hands: 350, muse: 350, phone: 450, readiness: Infinity, wiimote: WII_TTL };
 const modes = ['live', 'sim'];
 
 export class SensorBus {
@@ -64,6 +66,7 @@ const finite = Number.isFinite;
 const vector = (value, size) => Array.isArray(value) && value.length === size && value.every(finite);
 export const orientation = (value) => vector(value, 4) && Math.abs(Math.hypot(...value) - 1) < 0.02;
 const validators = {
+  wiimote: validWiimote,
   eeg: (v) => v && finite(v.focus) && ['stillness', 'hr', 'relaxation'].every((key) => v[key] == null || finite(v[key])),
   heart: (v) => finite(v) && v > 0 && v <= 300,
   readiness: (v) => v === null || (finite(v) && v >= 0 && v <= 100),

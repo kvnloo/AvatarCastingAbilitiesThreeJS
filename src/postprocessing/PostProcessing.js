@@ -143,24 +143,28 @@ export class PostProcessing {
   }
 
   /** Push editor values into the passes. Called once per frame. */
-  sync(elapsed, flash) {
+  sync(elapsed, flash, dojo = false) {
     const post = settings.post;
+    const samples = dojo ? Math.min(4, this.gl.capabilities.maxSamples) : 0;
+    for (const target of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      if (target.samples !== samples) { target.samples = samples; target.dispose(); }
+    }
 
     this.bloomPass.strength = post.bloomStrength;
     this.bloomPass.radius = post.bloomRadius;
-    this.bloomPass.threshold = post.bloomThreshold;
+    this.bloomPass.threshold = dojo ? Math.min(.29,post.bloomThreshold) : post.bloomThreshold;
     this.bloomPass.enabled = post.enabled && post.bloomStrength > 0.001;
 
     const u = this.gradePass.uniforms;
     u.uTime.value = elapsed;
-    u.uAberration.value = post.enabled ? post.chromaticAberration : 0;
+    u.uAberration.value = post.enabled ? (dojo ? Math.min(.08,post.chromaticAberration) : post.chromaticAberration) : 0;
     u.uVignette.value = post.enabled ? post.vignette : 0;
     u.uContrast.value = post.enabled ? post.contrast : 1;
     u.uSaturation.value = post.enabled ? post.saturation : 1;
     u.uTemperature.value = post.enabled ? post.temperature : 0;
     u.uLift.value = post.lift;
     u.uGain.value = post.gain;
-    u.uGrain.value = post.enabled ? post.grain : 0;
+    u.uGrain.value = post.enabled ? (dojo ? Math.min(.012,post.grain) : post.grain) : 0;
     u.uFlashStrength.value = flash.strength;
     u.uFlashColor.value.copy(flash.color);
 

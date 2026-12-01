@@ -594,13 +594,14 @@ export const settings = {
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind'];
 
 /** Interaction modes, in toggle order (key M). */
-export const MODES = ['casting', 'walk', 'force'];
+export const MODES = ['casting', 'walk', 'force', 'dojo'];
 
 /** Presentation metadata for the HUD's mode switch. */
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
   walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
-  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Point at a rock. Focus to lift it.' }
+  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Point at a rock. Focus to lift it.' },
+  dojo: { label: 'Dojo', glyph: '✧', hint: 'Star Wars Dojo', blurb: 'Train with a saber and move cargo with the Force.' }
 };
 
 /** Presentation metadata for the HUD. */

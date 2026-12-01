@@ -1,0 +1,20 @@
+.dojo-hud {position:absolute;inset:13% 5% auto;pointer-events:none;display:grid;gap:.8rem;color:#edf8ff;z-index:12;font: 500 16px/1.4 system-ui;text-shadow:0 1px 6px #021422}
+.dojo-hud[hidden] {display:none}
+.in-dojo .hud__elements,.in-dojo .hud__help,.in-dojo .hud__title,.in-dojo .hud__stats {display:none}
+.in-dojo .hud__modes {bottom:16px}
+body:has(.in-dojo) > .lil-gui.root {display:none}
+.dojo-hud header,.dojo-status {display:grid;justify-items:start;gap:.25rem}
+.dojo-hud header span {color:#76c7e7;letter-spacing:.2em;font-size:.68rem;font-weight:800}
+.dojo-hud header strong {font-size:clamp(1.4rem,3.5vw,2.5rem);line-height:1.1}
+.dojo-hud header output {font-size:.85rem;color:#c6ddf0}
+.dojo-status output:first-child {font-size:1.16rem;font-weight:750;color:#ffe9bc}
+.dojo-status output:last-child {font-size:.84rem;color:#c6ddf0}
+.dojo-hud progress {width:9rem;height:.4rem;accent-color:#59c9ff}
+.dojo-hud details {pointer-events:auto;width:max-content;max-width:100%;background:#0a1424ed;border:1px solid #3b697b;border-radius:.5rem;max-height:52vh;overflow:auto}
+.dojo-hud summary {cursor:pointer;padding:.6rem .9rem}
+.dojo-controls {display:flex;flex-wrap:wrap;gap:.5rem;max-width:36rem;padding:.6rem .9rem .85rem}
+.dojo-controls button {padding:.45rem .65rem;background:#173041;color:#f2fbff;border:1px solid #487085;border-radius:.3rem;cursor:pointer}
+.dojo-controls label {display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.dojo-controls p {margin:0;font-size:.82rem;color:#deebf7}
+.dojo-controls input[type=file] {max-width:13rem}
+@media(max-width:560px) {.dojo-hud{inset:19% 4% auto;gap:.44rem}.dojo-hud details{max-height:45vh}.dojo-controls button{min-height:40px}}
