@@ -78,7 +78,9 @@ try {
     await poll(() => run(`app.scenes.clock.time > 1 && app.scenes.clock.time < 2`));
     await click('.scene-forms button:nth-child(1)');
     await poll(() => run(`/Wrong counter/.test(app.scenes.cue.textContent)`));
-    await click('.scene-forms button:nth-child(3)');
+    await run(`(document.querySelector('[data-play="duel"]').focus(), true)`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'v', code: 'KeyV' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'v', code: 'KeyV' });
     await poll(() => run(`/Counter landed/.test(app.scenes.cue.textContent)`));
     await run(`const picker=document.querySelector('#scene-picker'); picker.value='earth-rumble'; picker.dispatchEvent(new Event('change')); true`);
     assert.equal(await run(`app.scenes.fight.id`), 'earth-rumble');
