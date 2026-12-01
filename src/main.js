@@ -16,6 +16,7 @@ async function boot() {
 
     // Handy for poking at the scene from the console.
     window.app = app;
+    window.load_scene = (id, mode) => app.load_scene(id, mode);
   } catch (error) {
     console.error('[boot] failed to start', error);
     new LoadingScreen().fail(
