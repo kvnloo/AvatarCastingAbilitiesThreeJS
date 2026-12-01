@@ -15,7 +15,7 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `set_element` | `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias). |
 | `cast` | Exactly one of `move` (see `get_state.moves`) or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim`: `{x,y}` in normalized screen coordinates, center by default. |
 | `set_mode` | `mode`: `cast`, `walk`, `force`, `dojo`, or `hp`. Modes absent from the current game return `mode_unavailable`. |
-| `load_scene` | `id` from `get_state.scenes`. Staging has `sandbox`; the scenes branch owns arena content and the picker. |
+| `load_scene` | `id` from `get_state.scenes` (the same catalog as the scene picker). Loads in Explore mode. An unknown ID returns HTTP 422 `unknown_scene` without changing the arena. |
 | `spawn`, `despawn` | `target`: `left`, `center`, or `right`, a sandbox practice marker. |
 | `camera` | `preset`: `close`, `default`, or `wide`. |
 | `immersive` | `on`: boolean. Entry requires a local gesture; remote entry focuses Fullscreen and returns `user_activation_required`. Remote exit works directly. |

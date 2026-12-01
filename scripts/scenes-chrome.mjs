@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import { fights } from '../src/scenes/fights.js';
 
 const [executable, output, mode = 'capture'] = process.argv.slice(2);
-assert(executable && output, 'Usage: node scripts/scenes-chrome.mjs CHROME OUTPUT [capture|benchmark|smoke]');
+assert(executable && output, 'Usage: node scripts/scenes-chrome.mjs CHROME OUTPUT [capture|benchmark|smoke|bridge]');
 const [width, height] = mode === 'benchmark' ? [1920, 1080] : [1280, 720];
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chrome-'));
-const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0, strictPort: true } });
+const server = mode === 'bridge'
+  ? await createServer({ cacheDir: join(profile, 'vite-cache'), server: { host: '127.0.0.1', port: 0, strictPort: true } })
+  : await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0, strictPort: true } });
+if (mode === 'bridge') await server.listen();
 const chrome = spawn(executable, ['--headless=new', '--no-sandbox', '--enable-gpu', '--use-angle=metal',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--no-first-run',
   '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
@@ -57,7 +61,8 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await size(width, height);
-  await send('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/` });
+  const url = `http://127.0.0.1:${server.httpServer.address().port}/`;
+  await send('Page.navigate', { url });
   await poll(() => run('!!window.load_scene'));
   await poll(() => run(`getComputedStyle(document.querySelector('.loader')).visibility === 'hidden'`));
   const machine = await run(`(() => {
@@ -72,6 +77,44 @@ try {
   const click = s => run(`(document.querySelector(${JSON.stringify(s)}).click(), true)`);
   const load = (id, state) => run(`load_scene(${JSON.stringify(id)}, ${JSON.stringify(state)})`).then(ok => assert.equal(ok, true));
   await shot('desktop.jpg');
+
+  if (mode === 'bridge') {
+    const receipts = [];
+    const command = async (payload, expected = 200) => {
+      const res = await fetch(new URL('/game-control/command', url), {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(8000)
+      });
+      const { image, ...result } = await res.json();
+      receipts.push({ payload, status: res.status, ...result });
+      assert.equal(res.status, expected, JSON.stringify(result));
+      return { image, ...result };
+    };
+    const state = () => command({ command: 'get_state' });
+    const ids = ['final-agni-kai', 'avatar-aang', 'siege-of-the-north', 'katara-vs-pakku', 'earth-rumble', 'catacombs'];
+    assert.deepEqual((await state()).scenes, ids);
+    assert.deepEqual(await run(`Array.from(document.querySelector('#scene-picker').options, o => o.value)`), ids);
+    await run(`(() => { const picker = document.querySelector('#scene-picker'); picker.value = 'catacombs'; picker.dispatchEvent(new Event('change')); return true; })()`);
+    assert.equal((await state()).scene, 'catacombs');
+    assert.equal((await command({ command: 'load_scene', id: 'final-agni-kai' })).scene, 'final-agni-kai');
+    const scene = await run(`(() => { window.verifiedArena = app.scenes.arena; return {
+      picker: app.scenes.picker.value, arena: verifiedArena.spec.name, mode: app.scenes.mode,
+      attached: verifiedArena.root.parent === app.scene, calls: app.renderer.gl.info.render.calls
+    }; })()`);
+    assert.deepEqual({ ...scene, calls: scene.calls > 10 }, {
+      picker: 'final-agni-kai', arena: 'Royal Palace Courtyard', mode: 'explore', attached: true, calls: true
+    });
+    const img = await command({ command: 'screenshot' });
+    assert.match(img.image, /^data:image\/jpeg;base64,/);
+    await writeFile(join(output, 'final-agni-kai.jpg'), Buffer.from(img.image.split(',')[1], 'base64'));
+    assert.equal((await command({ command: 'load_scene', id: 'not-a-scene' }, 422)).error, 'unknown_scene');
+    assert.equal((await state()).scene, 'final-agni-kai');
+    assert.equal(await run(`app.scenes.arena === window.verifiedArena && app.scenes.picker.value === 'final-agni-kai' && app.scenes.mode === 'explore'`), true);
+    assert.deepEqual(errors, []);
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    await writeFile(join(output, 'scene-bridge.json'), JSON.stringify({ revision, url, chrome: meta.Browser, machine, scene, receipts }, null, 2));
+    console.log('PASS scene bridge', revision, url, scene);
+  }
 
   if (mode === 'smoke') {
     await click('[data-play="duel"]');
@@ -162,5 +205,6 @@ try {
 } finally {
   ws?.close();
   chrome.kill();
-  await new Promise(resolve => server.httpServer.close(resolve));
+  if (mode === 'bridge') await server.close();
+  else await new Promise(resolve => server.httpServer.close(resolve));
 }

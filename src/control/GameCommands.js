@@ -45,6 +45,8 @@ export class GameCommands {
         if (app.paused) return { error: 'game_paused' };
         if (move.element) app.selectElement(move.element);
         const ability = app.castGesture(move.gesture, command.aim ?? { x: 0, y: 0 });
+        if (!ability) return { error: 'cast_unavailable' };
+        if (ability === true) return { move: move.gesture, element: app.abilities.selected };
         return { move: ability.move, element: ability.element };
       }
       case 'set_mode': {

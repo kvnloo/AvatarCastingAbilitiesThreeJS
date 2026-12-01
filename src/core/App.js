@@ -17,6 +17,7 @@ import { WalkController } from '../animation/WalkController.js';
 import { InputManager } from '../input/InputManager.js';
 import { PathDrawer } from '../input/PathDrawer.js';
 import { SceneDirector } from '../scenes/SceneDirector.js';
+import { fights } from '../scenes/fights.js';
 
 import { ParticleEngine } from '../particles/ParticleEngine.js';
 import { LightPool } from '../effects/LightPool.js';
@@ -67,8 +68,7 @@ export class App {
 
     this.environment = new Environment(this.renderer, this.camera);
     this.scene = this.environment.scene;
-    this.sceneId = 'sandbox';
-    this.sceneLoaders = new Map([['sandbox', () => {}]]);
+    this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
 
     /* ---- world ---- */
     this.ground = new Ground(this.environment);
@@ -294,14 +294,12 @@ export class App {
     this.editor.refresh();
   }
 
-  async loadScene(id) {
-    const load = this.sceneLoaders.get(id);
-    if (!load) return false;
-    if (id !== this.sceneId) {
-      await load();
-      this.sceneId = id;
-    }
-    return true;
+  get sceneId() {
+    return this.scenes.fight?.id ?? null;
+  }
+
+  loadScene(id) {
+    return this.sceneLoaders.get(id)?.() ?? false;
   }
 
   clearEffects() {

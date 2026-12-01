@@ -94,7 +94,8 @@ try {
   await delay(1050);
   assert.deepEqual((await post({ command: 'get_state' })).targets, ['center']);
   await post({ command: 'despawn', target: 'center' });
-  await post({ command: 'load_scene', id: 'sandbox' });
+  const { scenes } = await post({ command: 'get_state' });
+  assert.equal((await post({ command: 'load_scene', id: scenes[0] })).scene, scenes[0]);
   assert.equal((await post({ command: 'load_scene', id: 'not-a-scene' }, 422)).error, 'unknown_scene');
   await delay(350);
   await cdp.send('Page.stopScreencast');
