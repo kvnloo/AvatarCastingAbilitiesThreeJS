@@ -18,6 +18,10 @@ export const sfx = {
     "file": "audio/sfx/fire-impact-20261201-135811.ogg",
     "score": 0.4047
   },
+  "fire-release": {
+    "file": "audio/sfx/fire-release-20261201-135928.ogg",
+    "score": 0.3543
+  },
   "wind-impact": {
     "file": "audio/sfx/wind-impact-20261201-135922.ogg",
     "score": 0.4117
