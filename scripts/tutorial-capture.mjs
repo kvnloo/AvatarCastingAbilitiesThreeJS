@@ -46,6 +46,7 @@ try {
   assert.ok(await page.getByRole('link',{name:/The Waterbending Scroll/}).isVisible());
   assert.match(await get(page,'count').textContent(), /82 moves/);
   await page.screenshot({path:`${out}/tutorial-codex.png`});
+  await page.waitForTimeout(1600);
   await get(page,'codex-button').click();
   await get(page,'assist').uncheck();
   await get(page,'precision').focus();
@@ -69,6 +70,7 @@ try {
   await page.screenshot({path:`${out}/tutorial-feedback.png`});
   await page.getByText(/Simulated mastered/).waitFor({timeout:45000});
   await page.screenshot({path:`${out}/tutorial-mastered.png`});
+  await page.waitForTimeout(1900);
   const state = await page.evaluate(() => ({ mode:app._mode, mentorBones:app.tutorial.mentor.bones?.length, progress: JSON.parse(localStorage.getItem('bending.tutorial.progress.v1')) }));
   assert.equal(state.mode,'tutorial');
   assert.equal(state.mentorBones,8);
