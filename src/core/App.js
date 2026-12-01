@@ -40,6 +40,8 @@ import { PoseSource } from '../pose/PoseSource.js';
 import { PoseHUD } from '../pose/PoseHUD.js';
 import { PoseGestures } from '../pose/PoseGestures.js';
 import { Tutorial } from '../tutorial/Tutorial.js';
+import { BodyScanView } from '../calibration/BodyScanView.js';
+import { loadProfile, saveProfile } from '../calibration/bodyScan.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
 
@@ -145,6 +147,14 @@ export class App {
       toast: (message) => this.hud.showToast(message)
     });
     this.pose = new PoseSource();
+    // Body scan: his profile locks left/right in PoseSource and gives the rig his proportions as targets.
+    this.profile = loadProfile(localStorage);
+    this.scan = new BodyScanView(document.body, {
+      onStart: () => { this.pose.swap = false; },
+      onStop: () => this.applyProfile(this.profile),
+      onSave: (profile) => { saveProfile(localStorage, profile); this.applyProfile(profile); }
+    });
+    document.getElementById('scan-toggle').addEventListener('click', () => this.scan.start());
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force, this.pose);
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
@@ -249,6 +259,13 @@ export class App {
       default:
         break;
     }
+  }
+
+  /** Use a body scan profile (or none): the side lock for PoseSource, proportion targets for the rig. */
+  applyProfile(profile) {
+    this.profile = profile;
+    this.pose.swap = profile?.swap ?? false;
+    if (this.character.trackedPose) this.character.trackedPose.profile = profile;
   }
 
   selectElement(element) {
@@ -367,6 +384,7 @@ export class App {
 
     this.loading.setProgress(0.5, 'Loading character…');
     await this.character.load(assets);
+    this.applyProfile(this.profile);
     this.scenes.load('final-agni-kai', 'explore', false);
 
     this.loading.setProgress(0.85, 'Compiling shaders…');
@@ -390,6 +408,8 @@ export class App {
     this.loading.hide();
 
     this.start();
+    // First run: scan before play. Re-run any time from the Body scan button or the scan command.
+    if (!this.profile) this.scan.start();
   }
 
   start() {
@@ -439,8 +459,9 @@ export class App {
     const { hand, replay, demo } = this.force.body;
     // Full-body tracking runs in cast mode and in the tutorial once its camera is on.
     const casting = this._mode === 'casting';
-    const poseEnabled = (casting || this.tutorial.tracking) && !hand.session && !replay && !demo;
+    const poseEnabled = (casting || this.tutorial.tracking || this.scan.active) && !hand.session && !replay && !demo;
     const sample = this.pose.read(performance.now(), poseEnabled);
+    this.scan.update(sample, performance.now());
     const controlling = !this.paused && !this.character.isSitting ? sample : null;
     this.character.update(dt, controlling, raw);
     const bending = casting ? this.poseGestures.update(controlling) : null;

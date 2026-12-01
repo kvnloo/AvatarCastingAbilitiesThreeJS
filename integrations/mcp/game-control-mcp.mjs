@@ -31,7 +31,7 @@ const tools = [
   },
   {
     name: 'game_command',
-    description: 'Send one other game command (JSON object with "command"). Commands: load_scene {id from game_state.scenes}; set_element {element fire|water|earth|wind}; set_mode {mode cast|walk|force|tutorial}; cast {move|gesture, aim?}; spawn/despawn {target left|center|right}; camera {preset close|default|wide} (in-game view); set_camera {source s22|s25} (which phone feeds body tracking); tutorial {action show|hide|next|reset|select|step|set, element?, lesson?, step? 1-based, precision? 0-100, assist? bool}; reset {scope? effects|tuning|all}; set_difficulty {level}; training_wheels {on}; immersive {on}; say {text}.',
+    description: 'Send one other game command (JSON object with "command"). Commands: load_scene {id from game_state.scenes}; set_element {element fire|water|earth|wind}; set_mode {mode cast|walk|force|tutorial}; cast {move|gesture, aim?}; spawn/despawn {target left|center|right}; camera {preset close|default|wide} (in-game view); set_camera {source s22|s25} (which phone feeds body tracking); tutorial {action show|hide|next|reset|select|step|set, element?, lesson?, step? 1-based, precision? 0-100, assist? bool}; scan {action start|stop} (body scan / calibration); reset {scope? effects|tuning|all}; set_difficulty {level}; training_wheels {on}; immersive {on}; say {text}.',
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['command'],
       properties: { command: { type: 'object', description: 'e.g. {"command":"load_scene","id":"earth-rumble"}' } }

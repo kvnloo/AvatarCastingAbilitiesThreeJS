@@ -23,6 +23,13 @@ export class GameCommands {
     this.targets = new Map();
   }
 
+  scanState() {
+    const { scan, profile } = this.app;
+    return { active: scan.active, step: scan.state?.step ?? null, cue: scan.state?.cue ?? null,
+      profile: profile && { at: profile.at, facing: profile.facing, swap: profile.swap, torso: profile.torso,
+        shoulderWidth: profile.shoulderWidth, segments: profile.segments, floor: profile.floor, center: profile.center } };
+  }
+
   tutorialState() {
     const t = this.app.tutorial;
     if (!t.lesson) return null;
@@ -91,7 +98,8 @@ export class GameCommands {
           immersiveEnabled: this.immersive.enabled,
           tuning: tuning(),
           camera: { source: s22Feed.source, available: cameras },
-          tutorial: this.tutorialState()
+          tutorial: this.tutorialState(),
+          scan: this.scanState()
         };
       }
       case 'tune': {
@@ -103,6 +111,10 @@ export class GameCommands {
       }
       case 'tutorial':
         return this.tutorial(command);
+      case 'scan':
+        if (command.action === 'start') app.scan.start();
+        else app.scan.stop();
+        return { scan: this.scanState() };
       case 'set_camera':
         if (!cameras.includes(command.source)) return { error: 'camera_unavailable', available: cameras };
         s22Feed.setSource(command.source);

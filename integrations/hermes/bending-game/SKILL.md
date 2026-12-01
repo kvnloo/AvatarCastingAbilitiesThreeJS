@@ -42,6 +42,7 @@ For relative asks, multiply the current value: "stronger" or "more" by about 1.5
 | Cast a punch at screen center | `{"command":"cast","gesture":"punch","aim":{"x":0,"y":0}}` |
 | Switch to Force mode | `{"command":"set_mode","mode":"force"}` |
 | Use the S25 camera | `{"command":"set_camera","source":"s25"}`, only a source in `get_state.camera.available` |
+| Body scan (re-run calibration) | `{"command":"scan","action":"start"}` / `{"command":"scan","action":"stop"}`; result in `game_state.scan.profile` |
 | Show / hide the tutorial | `{"command":"tutorial","action":"show"}` / `{"command":"tutorial","action":"hide"}` |
 | Next lesson, fire lessons, one lesson | `{"command":"tutorial","action":"next"}`, `{"command":"tutorial","action":"select","element":"fire"}`, `{"command":"tutorial","action":"select","lesson":"<id from tutorial.lessons>"}` |
 | Go to step 3 | `{"command":"tutorial","action":"step","step":3}` (1-based, at most `tutorial.steps`) |

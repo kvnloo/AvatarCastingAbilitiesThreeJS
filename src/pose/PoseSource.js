@@ -15,9 +15,10 @@ for (const [a, b] of [[1,4],[2,5],[3,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17
  * skeleton HUD read the avatar as the player's reflection, so a raw (unmirrored)
  * camera frame is reflected here: sides swap and x flips. Net effect: the
  * player's right arm drives the avatar's right arm and casts from its right hand.
+ * `swap` is the body scan's left/right lock: set when MediaPipe labelled his sides reversed.
  */
-export function toAvatarSpace(data) {
-  const reflect = (points, flip) => twin.map((i) => ({ ...points[i], x: flip(points[i].x) }));
+export function toAvatarSpace(data, swap = false) {
+  const reflect = (points, flip) => twin.map((t, i) => ({ ...points[swap ? i : t], x: flip(points[swap ? i : t].x) }));
   return { ...data, image: reflect(data.image, (x) => 1 - x), world: reflect(data.world, (x) => -x) };
 }
 
@@ -34,6 +35,8 @@ export class PoseSource {
   presence = new BodyPresence();
   session = null;
   retryAt = 0;
+  /** Left/right lock from the body scan (calibration/bodyScan.js). */
+  swap = false;
   #preview = null;
 
   /** Every pose frame (even without a full torso) for the camera overlay; null on drop. */
@@ -95,7 +98,7 @@ export class PoseSource {
         if (data.error) return this.fail(data.error);
         if (data.at <= droppedAt) return;
         const full = data.world?.length === 33 && data.image?.length === 33;
-        const avatar = full ? toAvatarSpace(data) : null;
+        const avatar = full ? toAvatarSpace(data, this.swap) : null;
         const presence = this.presence.update(avatar?.image, data.at);
         this.#preview?.(full && presence.present ? hideAbsent(data, presence) : null);
         // A frame that loses the torso keeps the last good sample until read() ages

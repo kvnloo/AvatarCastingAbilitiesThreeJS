@@ -25,6 +25,7 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `screenshot` | None. Returns a bounded JPEG data URL of the rendered game, without Chrome, HUD, or camera preview. |
 | `tune` | `key` and bounded numeric `value`; see `get_state.tuning` and STUDIO-ENGINE-API.md. Live, no reload. |
 | `tutorial` | `action`: `show`, `hide`, `next`, `reset`, `select`, `step`, `set`. |
+| `scan` | `action`: `start` (body scan: frame, left/right, T-pose hold; saves the profile), `stop`. |
 | `set_camera` | `source`: `s22` or `s25` (configured feeds only). |
 | `reset` | Optional `scope`: `effects`, `tuning`, `all`. |
 

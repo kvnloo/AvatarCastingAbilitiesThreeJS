@@ -33,6 +33,7 @@ const layouts = {
     'precision?': (n) => Number.isInteger(n) && n >= 0 && n <= 100,
     'assist?': bool
   },
+  scan: { action: oneOf('start', 'stop') },
   set_camera: { source: oneOf(...CAMERA_SOURCES) },
   reset: { 'scope?': oneOf('effects', 'tuning', 'all') }
 };

@@ -2,6 +2,7 @@ import { Vector3, Quaternion } from 'three';
 import { OneEuro } from '../pose/oneEuro.js';
 import { settings } from '../config/settings.js';
 import { LIMB_OF, limbPresent } from '../pose/presence.js';
+import { fitToProfile } from '../calibration/bodyScan.js';
 
 // Landmarks arrive in avatar space (PoseSource.toAvatarSpace): 11/13/15 are the
 // avatar's right shoulder/elbow/wrist.
@@ -29,6 +30,8 @@ export class TrackedPose {
   weight = 0;
   at = null;
   points = null;
+  /** Body scan profile: his segment lengths become depth targets; the rig keeps its own lengths. */
+  profile = null;
   constructor({ bones, rest, axes }, tilt) {
     this.tilt = tilt;
     this.bones = bones;
@@ -63,10 +66,10 @@ export class TrackedPose {
     this.resetReturning(sample.presence);
     this.applySmoothing(settings.tracking.smoothing);
     this.at = sample.at;
-    this.points = sample.world.map((p, i) => {
+    this.points = fitToProfile(sample.world.map((p, i) => {
       const [fx, fy, fz] = this.filters[i];
       return { x: fx.filter(p.x, sample.at), y: fy.filter(p.y, sample.at), z: fz.filter(p.z, sample.at) };
-    });
+    }), this.profile);
     return this.points;
   }
 
