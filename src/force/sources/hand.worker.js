@@ -17,8 +17,11 @@ self.onmessage = async ({ data: { bitmap, at } }) => {
       return;
     }
     const result = model.detectForVideo(bitmap, at);
+    // MediaPipe labels handedness as if the image were a mirrored selfie. The S22
+    // frame is not mirrored (only the preview CSS is), so swap: 'Left' is then the
+    // player's own left hand, matching pose landmarks 11/13/15 and the avatar's left.
     self.postMessage({ at, hands: result.landmarks.map((hand, i) => ({
-      side: result.handedness[i][0].categoryName,
+      side: result.handedness[i][0].categoryName === 'Left' ? 'Right' : 'Left',
       points: hand.map(({ x, y, z }) => [x, y, z])
     })) });
   } catch (error) {
