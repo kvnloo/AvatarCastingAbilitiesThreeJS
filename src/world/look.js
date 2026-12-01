@@ -6,7 +6,7 @@
  */
 export const look = {
   "sun": 2.276,
-  "sunElevation": 0.6,
+  "sunElevation": 0.665,
   "hemi": 1.1,
   "ambient": 0.48,
   "rim": 0.9,
@@ -18,11 +18,11 @@ export const look = {
   "metalness": 0,
   "glow": 0.698,
   "post": {
-    "exposure": 1.05,
+    "exposure": 1.185,
     "bloomStrength": 0.488,
     "bloomRadius": 0.853,
     "bloomThreshold": 0.72,
-    "vignette": 0.572,
+    "vignette": 0.669,
     "contrast": 1.12,
     "saturation": 0.977,
     "temperature": 0.02,
