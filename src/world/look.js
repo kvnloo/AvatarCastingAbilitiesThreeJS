@@ -19,7 +19,7 @@ export const look = {
   "glow": 0.698,
   "post": {
     "exposure": 1.05,
-    "bloomStrength": 0.488,
+    "bloomStrength": 0.2,
     "bloomRadius": 0.853,
     "bloomThreshold": 0.79,
     "vignette": 0.599,
