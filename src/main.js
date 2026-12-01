@@ -27,6 +27,16 @@ async function boot() {
     const immersive = new Immersive(canvas, () => void audio.unlock());
     const app = new App(canvas, audio);
     await app.load();
+    if (new URLSearchParams(location.search).get('aang') === 'trellis') {
+      try {
+        const { addTrellisPreview } = await import('./core/trellisPreview.js');
+        await addTrellisPreview(app);
+        app.hud.showToast('TRELLIS Aang preview · static mesh');
+      } catch (error) {
+        console.warn('[trellis preview]', error);
+        app.hud.showToast('TRELLIS preview unavailable');
+      }
+    }
     if (import.meta.env.DEV) {
       const [{ GameCommands }, { connectGame }] = await Promise.all([
         import('./control/GameCommands.js'), import('./control/connectGame.js')

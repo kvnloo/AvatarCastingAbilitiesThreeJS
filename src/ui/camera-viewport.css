@@ -18,7 +18,8 @@
 /* Immersive mode hides the HUD; V independently owns camera visibility. */
 body.immersive > #s22-preview:not([hidden]) { display: block !important; }
 
-#s22-preview canvas { display: block; width: 100%; height: 100%; }
+/* Mirrored like a selfie view (Kevin 11-30): video and skeleton flip together; labels stay readable. */
+#s22-preview canvas { display: block; width: 100%; height: 100%; transform: scaleX(-1); }
 #s22-preview[data-state="reconnecting"] canvas { visibility: hidden; }
 #s22-preview[data-state="live"] .s22-preview__status { display: none; }
 
