@@ -10,10 +10,10 @@ assert(executable && output, 'Usage: node scripts/feel-record.mjs CHROME OUTPUT_
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chrome-'));
 const elements = ['fire', 'water', 'earth', 'wind'];
-const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false, hmr: false, watch: null } });
-server.middlewares.use('/feel-capture', async (req, res) => {
-  const element = req.url.slice(1);
-  if (req.method !== 'POST' || !elements.includes(element)) return res.writeHead(404).end();
+const receive = async (req, res, next) => {
+  if (req.method !== 'POST' || !req.url.startsWith('/feel-capture/')) return next();
+  const element = req.url.slice('/feel-capture/'.length);
+  if (!elements.includes(element)) return res.writeHead(404).end();
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
@@ -22,9 +22,13 @@ server.middlewares.use('/feel-capture', async (req, res) => {
     chunks.push(chunk);
   }
   const clip = Buffer.concat(chunks);
-  if (clip.readUInt32BE(0) !== 0x1a45dfa3) return res.writeHead(415).end();
+  if (clip.length < 1024 || clip.readUInt32BE(0) !== 0x1a45dfa3) return res.writeHead(415).end();
   await writeFile(join(output, `${element}.webm`), clip);
   res.writeHead(204).end();
+};
+const server = await createServer({
+  plugins: [{ name: 'cast-capture', configureServer: ({ middlewares }) => { middlewares.use(receive); } }],
+  server: { host: '127.0.0.1', port: 0, open: false, hmr: false, watch: null }
 });
 await server.listen();
 const mode = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal'];
@@ -75,6 +79,7 @@ try {
   console.log(renderer);
   await run(`app.setMode('casting'); document.querySelector('[data-sound]').click(); undefined`);
   await poll(() => run('app.audio.enabled'));
+  await delay(400);
   const still = await send('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(output, 'studio-hud.png'), Buffer.from(still.data, 'base64'));
   const report = { renderer, viewport: [800, 500], input: 'Scripted gesture calls, not camera', clips: {} };
