@@ -35,6 +35,7 @@ import { AbilityManager } from '../abilities/AbilityManager.js';
 import { ForceTrainer } from '../force/ForceTrainer.js';
 import { ForceHUD } from '../force/ForceHUD.js';
 import { SpellClass } from '../hp/SpellClass.js';
+import { Tutorial } from '../tutorial/Tutorial.js';
 import { PostProcessing } from '../postprocessing/PostProcessing.js';
 
 import { HUD, LoadingScreen } from '../ui/HUD.js';
@@ -153,8 +154,21 @@ export class App {
     this.spells = new SpellClass(this.hud.root, {
       scene: this.scene, camera: this.camera, character: this.character, body: this.force.body
     });
+    this.tutorial = new Tutorial(this.hud.root, {
+      force: this.force, character: this.character, reduced: this.motion,
+      leave: () => { this.setMode('casting'); this.hud.modeCards.get('tutorial').focus(); },
+      celebrate: (element, power) => {
+        const key = element === 'air' || element === 'energy' ? 'wind' : element;
+        const color = getColor(settings[key].lightColor);
+        this.bursts.spawn(BurstMode.AIR, this.character.position.clone().add(new Vector3(0, 1, 0)), {
+          radius: .18, endRadius: .45 + power * .7, life: .6, opacity: .4 + power * .35, colorA: color, colorB: color, colorC: color
+        });
+        this.audio.play(key, 'impact', .3 + power * .55);
+      }
+    });
 
     this._bindEvents();
+    document.getElementById('touch-tutorial').addEventListener('click', () => this.setMode('tutorial'));
     this._mode = null;
     this._lastWorkshopRender = -Infinity;
     this.setMode(settings.mode);
@@ -242,7 +256,7 @@ export class App {
   }
 
   castGesture(gesture, aim, motion = {}) {
-    if (this.paused || this._mode === 'walk') return;
+    if (this.paused || this._mode === 'walk' || this._mode === 'tutorial') return;
     const element = this.abilities.selected;
     if (this.scenes.clock) return this.scenes.counter(element, gesture);
     const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
@@ -292,9 +306,12 @@ export class App {
     if (next !== 'casting' && this.scenes.clock) this.scenes.load(this.scenes.fight.id, 'explore', false);
 
     if (next !== 'walk') this.walk.cancel();
+    if (next !== 'tutorial') this.tutorial.setActive(false);
     this.force.setActive(next === 'force');
-    this.forceHud.show(next !== 'walk' && next !== 'hp', next === 'force');
+    this.forceHud.show(!['walk', 'hp', 'tutorial'].includes(next), next === 'force');
     this.spells.setActive(next === 'hp');
+    if (next === 'tutorial') this.tutorial.setActive(true);
+    this.hud.root.classList.toggle('is-tutorial', next === 'tutorial');
     this.hud.root.classList.toggle('is-spell-mode', next === 'hp');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
@@ -423,6 +440,7 @@ export class App {
     this.pathDrawer.update(raw); // the preview keeps animating while paused
     this.abilities.update(dt);
     this.force.update(dt, this.elapsed, this._mode !== 'walk');
+    this.tutorial.update(performance.now());
     const cues = this.paused || this._mode === 'walk' || this.scenes.clock ? [] : this.force.body.handCues;
     this.handWisps.update(cues, this._wispAnchor, settings[this.abilities.selected].lightColor, raw, this.motion.matches);
     this.spells.update(dt, this.elapsed);
@@ -439,7 +457,9 @@ export class App {
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
     this.scenes.frameCamera(this.camera);
 
-    if (this._mode === 'hp') {
+    if (this._mode === 'tutorial') {
+      this.tutorial.render(gl, this.scene);
+    } else if (this._mode === 'hp') {
       // Leave compositor time for the workshop HUD without slowing input or simulation.
       const now = performance.now();
       if (now - this._lastWorkshopRender >= 31) {
@@ -478,6 +498,7 @@ export class App {
     this.bursts.dispose();
     this.lights.dispose();
     this.walk.dispose();
+    this.tutorial.dispose();
     this.force.dispose();
     this.spells.dispose();
     this.character.dispose();

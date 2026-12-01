@@ -6,6 +6,15 @@ export class HandSource {
   #tracker = null;
   #emit = null;
   #preview = null;
+  #pose = null;
+  poseStatus = 'off';
+
+  trackPose(emit) {
+    this.#pose = emit;
+    this.poseStatus = emit ? 'Find your full body in the camera' : 'off';
+    if (emit) void this.#startTracker();
+    else if (!this.session) this.stop();
+  }
 
   preview(emit) {
     this.#preview = emit;
@@ -52,6 +61,23 @@ export class HandSource {
         else if (data.at > droppedAt) {
           this.#preview?.(data.hands, data.at);
           this.#emit?.(data.hands, data.at);
+          if (data.poseError) this.poseStatus = 'Pose model unavailable';
+          if (data.body && this.#pose) {
+            const { world, image } = data.body;
+            const hands = [...data.hands];
+            const handAt = index => {
+              const wrist = image?.[index];
+              if (!wrist || wrist[3] < .55) return undefined;
+              let best = -1;
+              let distance = .14;
+              hands.forEach(({ points: [point] }, i) => {
+                const d = Math.hypot(wrist[0] - point[0], wrist[1] - point[1]);
+                if (d < distance) { best = i; distance = d; }
+              });
+              return best < 0 ? undefined : hands.splice(best, 1)[0].points;
+            };
+            this.#pose({ at: data.at, world, image, leftHand: handAt(15), rightHand: handAt(16) });
+          }
         }
       };
       const detect = async (canvas, at) => {
@@ -61,7 +87,7 @@ export class HandSource {
         try {
           const bitmap = await createImageBitmap(canvas);
           if (signal.aborted) bitmap.close();
-          else worker.postMessage({ bitmap, at }, [bitmap]);
+          else worker.postMessage({ bitmap, at, withPose: Boolean(this.#pose) }, [bitmap]);
         } catch {
           if (!signal.aborted) this.#fail('camera frame unavailable');
         }
@@ -77,6 +103,7 @@ export class HandSource {
           this.status = 'camera reconnecting';
           this.#preview?.([], droppedAt);
           this.#emit?.([], droppedAt);
+          this.#pose?.({ at: droppedAt });
           return;
         }
         this.status = 'MJPEG live';
@@ -118,6 +145,7 @@ export class HandSource {
   #fail(status) {
     this.#tracker?.abort();
     this.#tracker = null;
+    if (this.#pose) this.poseStatus = status;
     this.stop(status);
   }
 
@@ -125,7 +153,7 @@ export class HandSource {
     this.session?.abort();
     this.session = null;
     this.#emit = null;
-    if (this.#preview && this.#tracker) return;
+    if ((this.#preview || this.#pose) && this.#tracker) return;
     this.#tracker?.abort();
     this.#tracker = null;
     this.status = status;

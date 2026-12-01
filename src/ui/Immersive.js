@@ -13,7 +13,8 @@ export class Immersive {
     const firstInput = (event) => {
       if (!event.isTrusted || !navigator.userActivation?.isActive || event.repeat) return;
       unlockAudio();
-      if (!this.enabled || this.active || this.entering || event.key === 'Escape') return;
+      if (!this.enabled || this.active || this.entering || event.key === 'Escape' ||
+          event.target.closest?.('#touch-tutorial, .bending-tutorial')) return;
       if (event.type === 'keydown' && event.code !== 'KeyV') {
         event.preventDefault();
         event.stopImmediatePropagation();
