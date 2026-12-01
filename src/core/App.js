@@ -27,7 +27,7 @@ import { CameraShake } from '../effects/CameraShake.js';
 import { HandWisps } from '../effects/HandWisps.js';
 
 import { castIntent, castPath } from '../abilities/moves.js';
-import { AudioEngine } from '../audio/AudioEngine.js';
+
 import { BurstMode } from '../effects/BurstSphere.js';
 import { DecalType } from '../effects/GroundDecals.js';
 import { getColor } from '../utils/color.js';
@@ -51,14 +51,15 @@ const HDR_URL = './hdri/spruit_sunrise.hdr';
  * but order the per-frame updates. No subsystem reaches back into App.
  */
 export class App {
-  constructor(canvas) {
+  constructor(canvas, audio) {
     this.canvas = canvas;
+    this.audio = audio;
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
     this.hitStopUntil = 0;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.audio = new AudioEngine();
+
     this._raf = 0;
 
     /* ---- core ---- */
@@ -89,6 +90,7 @@ export class App {
 
     this.abilities = new AbilityManager({
       scene: this.scene,
+
       camera: this.camera,
       environment: this.environment,
       particles: this.particles,
@@ -183,9 +185,7 @@ export class App {
       }
     });
 
-    this.hud.onSound = async () => {
-      this.hud.setSound(await this.audio.toggle());
-    };
+
     this.hud.onSelect = (element) => this.selectElement(element);
     this.hud.onMode = (mode) => this.setMode(mode);
   }

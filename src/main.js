@@ -1,6 +1,7 @@
 import { App } from './core/App.js';
 import { LoadingScreen } from './ui/HUD.js';
 import { Immersive } from './ui/Immersive.js';
+import { AudioEngine } from './audio/AudioEngine.js';
 
 /**
  * Entry point.
@@ -12,9 +13,20 @@ const canvas = document.getElementById('viewport');
 
 async function boot() {
   try {
-    const app = new App(canvas);
+    const audio = new AudioEngine();
+    const button = document.getElementById('sound-toggle');
+    const volume = document.getElementById('sound-volume');
+    const syncSound = () => {
+      button.textContent = audio.enabled ? 'Sound on' : 'Muted';
+      button.setAttribute('aria-pressed', String(audio.enabled));
+      volume.value = audio.preferences.volume;
+    };
+    button.addEventListener('click', async () => { await audio.toggle(); syncSound(); });
+    volume.addEventListener('input', () => audio.setPreferences({ ...audio.preferences, volume: volume.valueAsNumber }));
+    syncSound();
+    const immersive = new Immersive(canvas, () => void audio.unlock());
+    const app = new App(canvas, audio);
     await app.load();
-    const immersive = new Immersive(canvas);
     if (import.meta.env.DEV) {
       const [{ GameCommands }, { connectGame }] = await Promise.all([
         import('./control/GameCommands.js'), import('./control/connectGame.js')

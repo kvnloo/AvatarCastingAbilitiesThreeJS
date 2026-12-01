@@ -6,19 +6,36 @@ const cues = {
   aftermath: { at: 6, length: 0.95, level: 0.4, lowpass: 1100 }
 };
 const pitches = { punch: 1.18, push: 0.92, lift: 1.08, pull: 0.82 };
+export const AUDIO_KEY = 'bending.audio';
 
 export class AudioEngine {
   buffers = new Map();
   voices = new Set();
   offsets = new Map();
-  enabled = false;
+  constructor() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(AUDIO_KEY)); } catch {}
+    this.setPreferences({ muted: saved?.muted === true,
+      volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.68 });
+  }
+
+  get enabled() { return !this.preferences.muted; }
+
+  setPreferences(preferences) {
+    this.preferences = preferences;
+    if (this.master) this.master.gain.value = preferences.muted ? 0 : preferences.volume;
+    try { localStorage.setItem(AUDIO_KEY, JSON.stringify(preferences)); } catch {}
+  }
 
   async toggle() {
-    if (this.enabled) {
-      this.enabled = false;
-      this.master.gain.value = 0;
-      return false;
-    }
+    this.setPreferences({ ...this.preferences, muted: this.enabled });
+    if (this.enabled) void this.unlock();
+    return this.enabled;
+  }
+
+  async unlock() {
+    if (this.loading || (this.context?.state === 'running' && this.buffers.size === elements.length)) return;
+    this.loading = true;
     try {
       if (!this.context) {
         this.context = new AudioContext();
@@ -28,6 +45,7 @@ export class AudioEngine {
         this.master.connect(limiter);
         limiter.connect(this.context.destination);
         limiter.connect(this.capture);
+        this.master.gain.value = this.enabled ? this.preferences.volume : 0;
       }
       await this.context.resume();
       await Promise.all(elements.map(async (element) => {
@@ -36,11 +54,10 @@ export class AudioEngine {
         if (!response.ok) throw new Error(`Foley file unavailable: ${element}`);
         this.buffers.set(element, await this.context.decodeAudioData(await response.arrayBuffer()));
       }));
-      this.master.gain.value = 0.68;
-      return this.enabled = true;
     } catch (error) {
       console.warn('[foley]', error);
-      return false;
+    } finally {
+      this.loading = false;
     }
   }
 

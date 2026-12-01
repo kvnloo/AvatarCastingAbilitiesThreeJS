@@ -28,4 +28,4 @@ Examples:
 
 Never put raw user text into shell syntax. Use JSON escaping and shell quoting, or write the JSON to a scratch file and pass it to curl with `--data-binary @path`.
 
-Only confirm a change after a successful game receipt. If the server reports `user_activation_required`, the browser has focused the Fullscreen button; ask the player to press Enter or click it. If a scene or mode is unavailable on this revision, say so. If a cast times out, inspect state before considering another cast; the first might already have happened. Do not print screenshot data or sensor details into a voice reply.
+Only confirm a change after a successful game receipt. If the server reports `user_activation_required`, the browser has armed fullscreen; ask the player to press any key or click the game. If a scene or mode is unavailable on this revision, say so. If a cast times out, inspect state before considering another cast; the first might already have happened. Do not print screenshot data or sensor details into a voice reply.
