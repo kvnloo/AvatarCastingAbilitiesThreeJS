@@ -1,16 +1,26 @@
 // Live hot-swap check against the running game tab (dev server + Chrome with remote debugging).
 //
-//   node scripts/hot-swap-live.mjs [cdp=http://127.0.0.1:9333] [page=http://127.0.0.1:5180/]
+//   node scripts/hot-swap-live.mjs [--observe] [cdp=http://127.0.0.1:9333] [page=http://127.0.0.1:5180/]
 //
-// Saves a visible marker into PoseHUD.update, waits for it to show, saves the original back,
-// and checks that the tab never navigated (same performance.timeOrigin and navigation count),
-// the tracker session is the same object, and pose results kept arriving throughout.
-// Prints one JSON receipt; exits 1 on any failure. The source file is always restored.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Default: saves a visible marker into PoseHUD.update, waits for it to show, saves the original
+// back, and checks that the tab never navigated (same performance.timeOrigin and navigation
+// count), the tracker session is the same object, and pose results kept arriving throughout.
+// The source file is always restored.
+//
+// --observe (also used automatically when the checkout is read-only): no edits. Checks that the
+// tab has applied hot swaps in its current lifetime without ever navigating, and that the
+// tracker is still producing pose results.
+//
+// Prints one JSON receipt; exits 1 on any failure.
+import { accessSync, constants, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const [cdp = 'http://127.0.0.1:9333', pageUrl = 'http://127.0.0.1:5180/'] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const flags = new Set(args.filter((a) => a.startsWith('--')));
+const [cdp = 'http://127.0.0.1:9333', pageUrl = 'http://127.0.0.1:5180/'] = args.filter((a) => !a.startsWith('--'));
 const file = fileURLToPath(new URL('../src/pose/PoseHUD.js', import.meta.url));
+const writable = (() => { try { accessSync(file, constants.W_OK); return true; } catch { return false; } })();
+const observe = flags.has('--observe') || !writable;
 const marker = ` · hot-swap-check-${Date.now()}`;
 const line = /^(\s*const text = )(.+);$/m;
 
@@ -43,43 +53,48 @@ async function waitFor(want, timeout = 5000) {
   return null;
 }
 
-const before = await evaluate(`(() => {
+const install = `(() => {
   const probe = window.__hotSwapCheck = { pose: 0, session: app.pose.session };
   app.pose.presence.update = function (...a) { probe.pose++; return Object.getPrototypeOf(this).update.apply(this, a); };
-  return { origin: performance.timeOrigin, nav: performance.getEntriesByType('navigation').length, session: !!app.pose.session, modules: globalThis.__hotSwap?.modules.size ?? 0 };
-})()`);
-
-const original = readFileSync(file, 'utf8');
-if (!line.test(original)) throw new Error('PoseHUD.update text line not found');
-let applied, reverted;
-try {
-  await sleep(1000);
-  const posesBefore = await evaluate('__hotSwapCheck.pose');
-  const wrote = performance.now();
-  writeFileSync(file, original.replace(line, (_, head, expr) => `${head}(${expr}) + ${JSON.stringify(marker)};`));
-  applied = await waitFor(true);
-  if (applied) applied.ms = applied.at - wrote;
-  const posesDuring = await evaluate('__hotSwapCheck.pose');
-  applied = applied && { ...applied, posesWhileSwapping: posesDuring - posesBefore };
-} finally {
-  writeFileSync(file, original);
-}
-reverted = await waitFor(false);
-await sleep(1000);
-const after = await evaluate(`(() => {
+  return { origin: performance.timeOrigin, nav: performance.getEntriesByType('navigation').length, session: !!app.pose.session, modules: globalThis.__hotSwap?.modules.size ?? 0, swaps: globalThis.__hotSwap?.log.length ?? 0 };
+})()`;
+const remove = `(() => {
   const probe = window.__hotSwapCheck;
   delete app.pose.presence.update;
   delete window.__hotSwapCheck;
-  return { origin: performance.timeOrigin, nav: performance.getEntriesByType('navigation').length, sameSession: probe.session === app.pose.session && !!app.pose.session, poseResults: probe.pose, lastUpdateMs: globalThis.__hotSwap?.last?.ms ?? null };
-})()`);
-ws.close();
+  return { origin: performance.timeOrigin, nav: performance.getEntriesByType('navigation').length, sameSession: !!probe && probe.session === app.pose.session && !!app.pose.session, poseResults: probe?.pose ?? 0, lastUpdateMs: globalThis.__hotSwap?.last?.ms ?? null, swaps: globalThis.__hotSwap?.log.map((l) => ({ file: l.file, ms: +l.ms.toFixed(1) })) ?? [] };
+})()`;
 
-const receipt = {
-  noReload: after.origin === before.origin && after.nav === before.nav,
-  trackingKept: before.session && after.sameSession && after.poseResults > 0,
-  changeShowed: !!applied, reverted: !!reverted,
-  saveToScreenMs: applied && Math.round(applied.ms), clientApplyMs: after.lastUpdateMs, labelVisible: applied?.label ?? false,
-  poseResultsDuringCheck: after.poseResults, hotModules: before.modules, timeOrigin: after.origin
-};
+let before, after, applied = null, reverted = null;
+try {
+  before = await evaluate(install);
+  if (observe) await sleep(2000);
+  else {
+    const original = readFileSync(file, 'utf8');
+    if (!line.test(original)) throw new Error('PoseHUD.update text line not found');
+    try {
+      await sleep(1000);
+      const wrote = performance.now();
+      writeFileSync(file, original.replace(line, (_, head, expr) => `${head}(${expr}) + ${JSON.stringify(marker)};`));
+      applied = await waitFor(true);
+      if (applied) applied.ms = applied.at - wrote;
+    } finally {
+      writeFileSync(file, original);
+    }
+    reverted = await waitFor(false);
+    await sleep(1000);
+  }
+} finally {
+  after = await evaluate(remove);
+  ws.close();
+}
+
+const noReload = after.origin === before.origin && after.nav === before.nav && after.nav === 1;
+const trackingKept = before.session && after.sameSession && after.poseResults > 0;
+const receipt = observe
+  ? { mode: 'observe', noReload, trackingKept, swapsThisPageLifetime: after.swaps, poseResultsIn2s: after.poseResults, timeOrigin: after.origin }
+  : { mode: 'edit', noReload, trackingKept, changeShowed: !!applied, reverted: !!reverted, saveToScreenMs: applied && Math.round(applied.ms),
+      clientApplyMs: after.lastUpdateMs, labelVisible: applied?.label ?? false, poseResultsDuringCheck: after.poseResults, hotModules: before.modules, timeOrigin: after.origin };
 console.log(JSON.stringify(receipt, null, 1));
-process.exit(receipt.noReload && receipt.trackingKept && receipt.changeShowed && receipt.reverted ? 0 : 1);
+const ok = observe ? noReload && trackingKept && after.swaps.length > 0 : noReload && trackingKept && !!applied && !!reverted;
+process.exit(ok ? 0 : 1);
