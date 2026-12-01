@@ -37,9 +37,9 @@ export class Immersive {
     await this.set(!this.active);
   }
 
-  async set(on) {
+  async set(on, { remote = false } = {}) {
     if (this.active === on) return { active: on };
-    if (on && !navigator.userActivation?.isActive) {
+    if (on && (remote || !navigator.userActivation?.isActive)) {
       this.button.focus({ preventScroll: true });
       this.showHint('Press Enter or click Fullscreen');
       return { active: false, error: 'user_activation_required' };
