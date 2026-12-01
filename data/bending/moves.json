@@ -1,0 +1,4548 @@
+[
+  {
+    "id": "water-push-pull",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Push and Pull",
+      "kind": "spoken",
+      "aliases": [
+        "Basic push and pull"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending_training"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 1,
+    "prerequisites": [],
+    "poseStatus": "authored",
+    "stance": "Stand comfortably, with room to move your hands without touching anything.",
+    "mechanics": [
+      {
+        "feet": "Keep both feet on the floor.",
+        "hips": "Center your weight.",
+        "torso": "Stay upright.",
+        "arms": "Bend both elbows.",
+        "hands": "Keep your fingers loose.",
+        "breath": "Breathe normally.",
+        "timing": "Pause in the starting pose."
+      },
+      {
+        "feet": "Keep both feet still.",
+        "hips": "Keep your weight centered.",
+        "torso": "Avoid leaning.",
+        "arms": "Move both hands forward a short distance without locking your elbows.",
+        "hands": "Let your wrists move slightly with your hands.",
+        "breath": "Breathe out gently.",
+        "timing": "Take about two seconds."
+      },
+      {
+        "feet": "Keep both feet down.",
+        "hips": "Stay centered.",
+        "torso": "Stay upright.",
+        "arms": "Bring both elbows back to the first pose.",
+        "hands": "Keep the return soft.",
+        "breath": "Breathe normally.",
+        "timing": "Take about two seconds."
+      }
+    ],
+    "keyPoses": [
+      {
+        "label": "Gather",
+        "timeMs": 0,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              11,
+              13,
+              15
+            ],
+            "degrees": 95
+          },
+          {
+            "model": "pose",
+            "indices": [
+              12,
+              14,
+              16
+            ],
+            "degrees": 95
+          }
+        ]
+      },
+      {
+        "label": "Send",
+        "timeMs": 2000,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              11,
+              13,
+              15
+            ],
+            "degrees": 140
+          },
+          {
+            "model": "pose",
+            "indices": [
+              12,
+              14,
+              16
+            ],
+            "degrees": 140
+          }
+        ]
+      },
+      {
+        "label": "Return",
+        "timeMs": 4000,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              11,
+              13,
+              15
+            ],
+            "degrees": 95
+          },
+          {
+            "model": "pose",
+            "indices": [
+              12,
+              14,
+              16
+            ],
+            "degrees": 95
+          }
+        ]
+      }
+    ],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 9,
+        "title": "The Waterbending Scroll",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara moves her hands back and forth to make small waves while teaching Aang.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Waterbending_Scroll",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-stream",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Streaming the Water",
+      "kind": "spoken",
+      "aliases": [
+        "Water streaming"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending_training"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "water-push-pull"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 9,
+        "title": "The Waterbending Scroll",
+        "characters": [
+          "Katara",
+          "Aang"
+        ],
+        "scene": "Katara demonstrates drawing water from the river. Aang repeats it and coils the water back into the river.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Waterbending_Scroll",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-ball",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Ball",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "water-push-pull"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 2,
+        "title": "Into the Storm",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "In a shared childhood memory the twins pass a ball of water back and forth.",
+        "url": "https://avatar.fandom.com/wiki/Into_the_Storm",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Pakku",
+          "Aang"
+        ],
+        "scene": "Pakku sends three water balls during a lesson and Aang catches and disperses them.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-extinguish",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Extinguishing",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 2,
+        "title": "Into the Storm",
+        "characters": [
+          "Ulan"
+        ],
+        "scene": "Ulan puts out a fire while helping people in Ellora during the storm.",
+        "url": "https://avatar.fandom.com/wiki/Into_the_Storm",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara disperses Zuko's fire with water as the group escapes on Appa.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara puts out fires on the damaged airship during the Immortal Storm.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Zuko_(c._110_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-whip",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Whip",
+      "kind": "reference-name",
+      "aliases": [
+        "Single water whip"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Tai Chi Single Whip resemblance is listed by the wiki; Kisu confirms that the scroll drew on the 24-step form, not that all water whips use the same motion.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Waterbending"
+        ]
+      }
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 9,
+        "title": "The Waterbending Scroll",
+        "characters": [
+          "Katara",
+          "Aang"
+        ],
+        "scene": "They practice the single water whip from the scroll.",
+        "url": "https://avatar.fandom.com/wiki/Waterbending_training",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang wraps a stream of water around Ozai during their duel.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-octopus",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Octopus Form",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending_training"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-whip"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 2,
+        "title": "The Cave of Two Lovers",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang shapes one globule into eight tendrils during practice with Katara.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Cave_of_Two_Lovers",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-ice-bridge",
+    "element": "water",
+    "subSkill": "phase-change",
+    "name": {
+      "label": "Ice Bridge",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 12,
+        "title": "The Serpent's Pass",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara freezes a bridge so the group can cross the lake.",
+        "url": "https://avatar.fandom.com/wiki/The_Serpent%27s_Pass",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-parting",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Parting",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 12,
+        "title": "The Serpent's Pass",
+        "characters": [
+          "Katara",
+          "Aang"
+        ],
+        "scene": "They part the lake around a walking path and hold a bubble open.",
+        "url": "https://avatar.fandom.com/wiki/The_Serpent%27s_Pass",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-freeze",
+    "element": "water",
+    "subSkill": "phase-change",
+    "name": {
+      "label": "Freeze in Place",
+      "kind": "descriptive",
+      "aliases": [
+        "Ice restraint"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 4,
+        "title": "Into the Dark",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara draws water from her skin, then freezes it around Jet after their confrontation in Omashu.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Into_the_Dark_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara freezes members of the Denied using water from a city river.",
+        "url": "https://avatar.fandom.com/wiki/Tagah%27s_assault_on_Republic_City",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Pakku"
+        ],
+        "scene": "Pakku encases Aang in ice during their sparring lesson. Aang bends the ice away.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Tahno"
+        ],
+        "scene": "Tahno illegally freezes Korra's foot in place during the championship match.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-ice-wall",
+    "element": "water",
+    "subSkill": "phase-change",
+    "name": {
+      "label": "Ice Wall",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara raises an ice wall in her first exchange with Tagah.",
+        "url": "https://avatar.fandom.com/wiki/Duels_(110_-_169_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-wave",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Raised Water Wave",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang raises a massive wave above the fleet and lets it return to the ocean.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-water-column",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Column",
+      "kind": "descriptive",
+      "aliases": [
+        "Water pillar"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "During lakeside practice Aang lifts three short pillars of water.",
+        "url": "https://avatar.fandom.com/wiki/Film:Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-healing",
+    "element": "water",
+    "subSkill": "healing",
+    "name": {
+      "label": "Water Healing",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Healing"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 16,
+        "title": "The Deserter",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara's hands heal when she places them in water.",
+        "url": "https://avatar.fandom.com/wiki/The_Deserter",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 16,
+        "title": "The Deserter",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara heals Aang's burned arm aboard Appa.",
+        "url": "https://avatar.fandom.com/wiki/The_Deserter",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 7,
+        "title": "Something Broken",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara uses Spirit Oasis water on Aang. The season does not establish whether the attempt succeeds.",
+        "url": "https://www.netflix.com/tudum/articles/avatar-the-last-airbender-season-2-ending",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara restores the group using the spiritual waters of the islands.",
+        "url": "https://avatar.fandom.com/wiki/Avatar_Aang:_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-blood-control",
+    "element": "water",
+    "subSkill": "bloodbending",
+    "name": {
+      "label": "Bloodbending",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Bloodbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 8,
+        "title": "The Puppetmaster",
+        "characters": [
+          "Hama",
+          "Katara"
+        ],
+        "scene": "Hama controls people using bloodbending. Katara uses the same art to stop her.",
+        "url": "https://avatar.fandom.com/wiki/The_Puppetmaster",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 9,
+        "title": "Out of the Past",
+        "characters": [
+          "Yakone"
+        ],
+        "scene": "In a flashback Yakone subdues the courtroom through bloodbending.",
+        "url": "https://avatar.fandom.com/wiki/Out_of_the_Past",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-spirit-pacification",
+    "element": "water",
+    "subSkill": "spiritbending",
+    "name": {
+      "label": "Spirit Pacification",
+      "kind": "descriptive",
+      "aliases": [
+        "Spiritbending"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Specialized_bending_techniques"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "water-healing"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 2,
+        "episode": 1,
+        "title": "Rebel Spirit",
+        "characters": [
+          "Unalaq"
+        ],
+        "scene": "Unalaq uses water to pacify the dark spirit after it interrupts the festival.",
+        "url": "https://avatar.fandom.com/wiki/Animatics_of_Avatar:_The_Animated_Series",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-vault-unlock",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Staff Vault Water Passage",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Production_of_Avatar_Aang:_The_Last_Airbender"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Choreographer Yoshi Hsing identifies a fa jin technique for this waterbending sequence.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Production_of_Avatar_Aang:_The_Last_Airbender"
+        ]
+      }
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang performs a four-element sequence to open the vault. This row indexes the water passage.",
+        "url": "https://avatar.fandom.com/wiki/Production_of_Avatar_Aang:_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-rooted-stance",
+    "element": "earth",
+    "subSkill": "training",
+    "name": {
+      "label": "Horse Stance",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending_training"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Toph's character style is based on Chu Gar Southern Praying Mantis. Kisu identifies Hung Gar as the general earthbending basis.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Earthbending_training"
+        ]
+      }
+    },
+    "difficulty": 1,
+    "prerequisites": [],
+    "poseStatus": "authored",
+    "stance": "Use a shallow, comfortable stance with your feet slightly wider than your hips.",
+    "mechanics": [
+      {
+        "feet": "Keep both heels on the floor.",
+        "hips": "Settle slightly without forcing depth.",
+        "torso": "Stay upright.",
+        "arms": "Let both arms hang at your sides.",
+        "hands": "Relax your hands.",
+        "breath": "Breathe normally.",
+        "timing": "Settle for two seconds."
+      },
+      {
+        "feet": "Keep both feet planted.",
+        "hips": "Rise to your usual standing height.",
+        "torso": "Stay upright as you rise.",
+        "arms": "Let your arms stay loose.",
+        "hands": "Keep fingers soft.",
+        "breath": "Breathe normally.",
+        "timing": "Return slowly."
+      }
+    ],
+    "keyPoses": [
+      {
+        "label": "Stand",
+        "timeMs": 0,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              23,
+              25,
+              27
+            ],
+            "degrees": 170
+          },
+          {
+            "model": "pose",
+            "indices": [
+              24,
+              26,
+              28
+            ],
+            "degrees": 170
+          }
+        ]
+      },
+      {
+        "label": "Settle",
+        "timeMs": 2000,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              23,
+              25,
+              27
+            ],
+            "degrees": 150
+          },
+          {
+            "model": "pose",
+            "indices": [
+              24,
+              26,
+              28
+            ],
+            "degrees": 150
+          }
+        ]
+      },
+      {
+        "label": "Stand",
+        "timeMs": 4000,
+        "angles": [
+          {
+            "model": "pose",
+            "indices": [
+              23,
+              25,
+              27
+            ],
+            "degrees": 170
+          },
+          {
+            "model": "pose",
+            "indices": [
+              24,
+              26,
+              28
+            ],
+            "degrees": 170
+          }
+        ]
+      }
+    ],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 9,
+        "title": "Bitter Work",
+        "characters": [
+          "Toph",
+          "Aang"
+        ],
+        "scene": "Toph asks Aang to hold a horse stance during the exercise with the boulder.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Bitter_Work",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-move-rock",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Move a Rock",
+      "kind": "spoken",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending_training"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "earth-rooted-stance"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 9,
+        "title": "Bitter Work",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph demonstrates by moving a rock into the canyon wall.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Bitter_Work",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-wall",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth Wall",
+      "kind": "descriptive",
+      "aliases": [
+        "Earthen barrier"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "earth-rooted-stance"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 12,
+        "title": "The Serpent's Pass",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph bends a barrier to shield Sokka from falling debris.",
+        "url": "https://avatar.fandom.com/wiki/The_Serpent%27s_Pass",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Bolin"
+        ],
+        "scene": "Bolin raises an earth wall in his duel with Ghazan.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 2,
+        "title": "Into the Storm",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "The twins raise a stone barrier in the path of the Anomaly.",
+        "url": "https://avatar.fandom.com/wiki/Into_the_Storm",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Earthbending father"
+        ],
+        "scene": "The father raises an earth barrier between his son and the lead soldier's flames.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Imprisoned earthbenders"
+        ],
+        "scene": "Six earthbenders lift a larger barrier together when two guards send flames at the father and son.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "The twins raise walls around Hamka to build a rock maze.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-rock-projectile",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Rock Projectile",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 2,
+        "title": "Into the Storm",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "Nisha secretly moves a cadet's training rock far enough to strike the dummy.",
+        "url": "https://avatar.fandom.com/wiki/Into_the_Storm",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph hurls boulders at Tagah in the grotto.",
+        "url": "https://avatar.fandom.com/wiki/Duels_(110_-_169_AG)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Earth Kingdom spy"
+        ],
+        "scene": "In the opening chase the spy lifts chunks of earth and sends them toward the pursuing guards.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Imprisoned earthbender"
+        ],
+        "scene": "During the prison uprising an earthbender sends a raised rock at a soldier.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-pillar",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth Pillar",
+      "kind": "descriptive",
+      "aliases": [
+        "Rock pillar"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 1,
+        "title": "On the Horizon",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi raises a pillar to lift a boulder off Jae.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:On_the_Horizon",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 13,
+        "title": "The Drill",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph wedges a large earth column against the drill to slow it.",
+        "url": "https://avatar.fandom.com/wiki/The_Drill",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-launch",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth-Assisted Launch",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-pillar"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 1,
+        "title": "On the Horizon",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi launches herself upward onto Geet's back.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:On_the_Horizon",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-tile-pull",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Tile Pull",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 1,
+        "title": "On the Horizon",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi draws the tile under Sang toward herself to save him from being stepped on.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:On_the_Horizon",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-dome",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth Dome",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-wall"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph raises an earth dome to shield herself during the battle in Republic City.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Toph_Beifong_(c._110_AG)",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang shelters inside a rock shell until Ozai breaks it open.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-seismic-sense",
+    "element": "earth",
+    "subSkill": "seismic-sense",
+    "name": {
+      "label": "Seismic Sense",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Seismic_sense"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-rooted-stance"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 6,
+        "title": "The Blind Bandit",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph senses her opponents' movements through the arena floor.",
+        "url": "https://avatar.fandom.com/wiki/The_Blind_Bandit",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 2,
+        "title": "A Fight, Once Begun",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "The character entry identifies Toph's sensory earthbending and lists her tournament debut here. Specific use in the scene needs direct evidence.",
+        "url": "https://avatar.fandom.com/wiki/Netflix:Toph_Beifong",
+        "status": "unverified"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph detects Yuddah before shielding herself in Republic City.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Toph_Beifong_(c._110_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-metal-deform",
+    "element": "earth",
+    "subSkill": "metalbending",
+    "name": {
+      "label": "Metal Deformation",
+      "kind": "descriptive",
+      "aliases": [
+        "Metalbending"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Metalbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "earth-seismic-sense"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 19,
+        "title": "The Guru",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph senses the earthen impurities in her cage and bends the metal to escape.",
+        "url": "https://avatar.fandom.com/wiki/Metalbending",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 20,
+        "title": "The Crossroads of Destiny",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph bends metal to escape the cell with Sokka and the Earth King.",
+        "url": "https://avatar.fandom.com/wiki/The_Crossroads_of_Destiny",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 7,
+        "title": "Something Broken",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph realizes metal contains traces of earth and bends it to escape captivity.",
+        "url": "https://www.netflix.com/tudum/articles/avatar-the-last-airbender-season-2-ending",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph seals a breach in the airship's hull after a lightning strike.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Zuko_(c._110_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-metal-armor",
+    "element": "earth",
+    "subSkill": "metalbending",
+    "name": {
+      "label": "Metal Armor",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Metalbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "earth-metal-deform"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph forms a suit of metal armor and a helmet in Republic City.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Toph_Beifong_(c._110_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-lava-divert",
+    "element": "earth",
+    "subSkill": "lavabending",
+    "name": {
+      "label": "Lava Diversion",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Lavabending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "earth-wall"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 12,
+        "title": "Enter the Void",
+        "characters": [
+          "Bolin"
+        ],
+        "scene": "Bolin stops Ghazan's advancing lava and clears the escape route.",
+        "url": "https://avatar.fandom.com/wiki/List_of_The_Legend_of_Korra_episodes",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Bolin"
+        ],
+        "scene": "Bolin redirects the lava flow toward Ghazan during their duel.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-lava-solidify",
+    "element": "earth",
+    "subSkill": "lavabending",
+    "name": {
+      "label": "Lava Solidification",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Lavabending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "earth-lava-divert"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Bolin"
+        ],
+        "scene": "Bolin turns the pursuing lava solid while retreating through the cave.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-flame-ring",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Flame Ring",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 16,
+        "title": "The Deserter",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "During training Aang attempts a fire performance move and produces a ring of flame.",
+        "url": "https://avatar.fandom.com/wiki/The_Deserter",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-dancing-dragon",
+    "element": "fire",
+    "subSkill": "sun-warrior",
+    "name": {
+      "label": "Dancing Dragon",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Dancing_Dragon"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "The episode wiki compares the form to Long Ying Mo Kui, Southern Dragon kung fu. Treat this as a resemblance, not a confirmed one-to-one sequence.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Dancing_Dragon"
+        ]
+      }
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 13,
+        "title": "The Firebending Masters",
+        "characters": [
+          "Aang",
+          "Zuko"
+        ],
+        "scene": "They follow the statues over paired floor tiles to raise the Sunstone.",
+        "url": "https://avatar.fandom.com/wiki/The_Firebending_Masters",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 13,
+        "title": "The Firebending Masters",
+        "characters": [
+          "Aang",
+          "Zuko"
+        ],
+        "scene": "They repeat the paired form before Ran and Shaw.",
+        "url": "https://avatar.fandom.com/wiki/The_Firebending_Masters",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 13,
+        "title": "The Firebending Masters",
+        "characters": [
+          "Aang",
+          "Zuko"
+        ],
+        "scene": "The pair demonstrates the form to the team after returning.",
+        "url": "https://avatar.fandom.com/wiki/The_Firebending_Masters",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-mouth-flame",
+    "element": "fire",
+    "subSkill": "fire-breathing",
+    "name": {
+      "label": "Fire Breathing",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra breathes fire to break Ming-Hua's ice shard.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Hamka"
+        ],
+        "scene": "Hamka breathes fire after the twins enclose him in their maze.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "After entering the Avatar State Aang produces fire from his mouth as well as his hands and feet.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-propulsion",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Fire Propulsion",
+      "kind": "descriptive",
+      "aliases": [
+        "Fire jets"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra propels herself with fire to break free of her last chain.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-lightning-generate",
+    "element": "fire",
+    "subSkill": "lightning",
+    "name": {
+      "label": "Lightning Generation",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Lightning_generation"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Kisu identifies Northern Shaolin form no. 2 for Ozai's lightning at Zuko. That attribution does not identify every lightning animation.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Lightning_generation"
+        ]
+      }
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 9,
+        "title": "Bitter Work",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "Iroh demonstrates the generation of lightning to Zuko.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Bitter_Work",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 20,
+        "title": "The Crossroads of Destiny",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "The episode wiki attributes the breach in the wall to lightning generated off-screen.",
+        "url": "https://avatar.fandom.com/wiki/The_Crossroads_of_Destiny",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 7,
+        "title": "The North",
+        "characters": [
+          "Azula"
+        ],
+        "scene": "Azula demonstrates that she can generate lightning in front of Ozai.",
+        "url": "https://avatar.fandom.com/wiki/Netflix:The_North",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 7,
+        "title": "Something Broken",
+        "characters": [
+          "Azula"
+        ],
+        "scene": "Azula strikes Aang with lightning while he is in the Avatar State.",
+        "url": "https://www.netflix.com/tudum/articles/avatar-the-last-airbender-season-3",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-lightning-redirect",
+    "element": "fire",
+    "subSkill": "lightning",
+    "name": {
+      "label": "Lightning Redirection",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Lightning_redirection"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Iroh credits waterbending principles in-story. The sources do not identify a verified real-world equivalent.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/Lightning_redirection"
+        ]
+      }
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 9,
+        "title": "Bitter Work",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "Iroh demonstrates the fictional path with a physical rehearsal for Zuko, without an incoming bolt.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Bitter_Work",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-combustion",
+    "element": "fire",
+    "subSkill": "combustion",
+    "name": {
+      "label": "Combustionbending",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Specialized_bending_techniques"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "fire-flame-ring"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 12,
+        "title": "The Western Air Temple",
+        "characters": [
+          "Combustion Man"
+        ],
+        "scene": "Combustion Man uses a blast during Zuko's attempt to stop him.",
+        "url": "https://avatar.fandom.com/wiki/Specialized_bending_techniques",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-combustion-curved",
+    "element": "fire",
+    "subSkill": "combustion",
+    "name": {
+      "label": "Curved Combustion Blast",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Specialized_bending_techniques"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "fire-combustion"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 8,
+        "title": "The Terror Within",
+        "characters": [
+          "P'Li"
+        ],
+        "scene": "P'Li arcs a combustion blast toward Mako and Bolin during the Zaofu encounter.",
+        "url": "https://avatar.fandom.com/wiki/P%27Li",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-gates",
+    "element": "air",
+    "subSkill": "training",
+    "name": {
+      "label": "Airbending Gate Footwork",
+      "kind": "descriptive",
+      "aliases": [
+        "Be the leaf"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/A_Leaf_in_the_Wind"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": {
+        "note": "Kisu identifies Baguazhang circle walking as an airbending influence and Xing Yi as an influence on some linear movements, not a basis for this entire sequence.",
+        "urls": [
+          "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+          "https://avatar.fandom.com/wiki/A_Leaf_in_the_Wind"
+        ]
+      }
+    },
+    "difficulty": 1,
+    "prerequisites": [],
+    "poseStatus": "authored",
+    "stance": "Use a clear floor and begin standing. Do not use physical gates or obstacles.",
+    "mechanics": [
+      {
+        "feet": "Place both feet comfortably under you.",
+        "hips": "Center your weight.",
+        "torso": "Look ahead.",
+        "arms": "Hold your elbows slightly bent.",
+        "hands": "Keep your palms open and easy.",
+        "breath": "Breathe normally.",
+        "timing": "Pause before stepping."
+      },
+      {
+        "feet": "Step onto the next point on an imagined arc.",
+        "hips": "Shift weight as the foot settles.",
+        "torso": "Turn with your step, not against a planted knee.",
+        "arms": "Keep both elbows relaxed.",
+        "hands": "Keep fingers extended without tension.",
+        "breath": "Breathe normally.",
+        "timing": "Take one slow step at a time."
+      }
+    ],
+    "keyPoses": [
+      {
+        "label": "Open-palm cue before the step",
+        "timeMs": 0,
+        "angles": [
+          {
+            "model": "leftHand",
+            "indices": [
+              5,
+              6,
+              7
+            ],
+            "degrees": 170
+          },
+          {
+            "model": "rightHand",
+            "indices": [
+              5,
+              6,
+              7
+            ],
+            "degrees": 170
+          }
+        ]
+      }
+    ],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 2,
+        "title": "A Leaf in the Wind",
+        "characters": [
+          "Jinora"
+        ],
+        "scene": "Jinora demonstrates circular movement through spinning training gates.",
+        "url": "https://avatar.fandom.com/wiki/A_Leaf_in_the_Wind",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-blast",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Blast",
+      "kind": "descriptive",
+      "aliases": [
+        "Air gust"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [
+      "air-gates"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 1,
+        "title": "On the Horizon",
+        "characters": [
+          "Pavi",
+          "Jae"
+        ],
+        "scene": "They use a combined blast to divert the storm away from the ruins.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:On_the_Horizon",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang clears a path through the courtyard with a gust.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang uses an air blast to free Appa from Tagah.",
+        "url": "https://avatar.fandom.com/wiki/Tagah%27s_assault_on_Republic_City",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Tsutop"
+        ],
+        "scene": "Tsutop sends several gusts at the invading firebenders at the Southern Air Temple.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang brushes aside Zuko's troops with a gust during the confrontation in the village.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang sends Ozai into a pillar using a blast of air.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-scooter",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Scooter",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-gates"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 12,
+        "title": "The Storm",
+        "characters": [
+          "Aang",
+          "Air Nomad children"
+        ],
+        "scene": "In flashback Aang shows the children his scooter and they use it for a game.",
+        "url": "https://avatar.fandom.com/wiki/The_Storm",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 1,
+        "title": "Welcome to Republic City",
+        "characters": [
+          "Jinora",
+          "Ikki"
+        ],
+        "scene": "The two ride air scooters as they dismount the sky bison.",
+        "url": "https://avatar.fandom.com/wiki/Welcome_to_Republic_City",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 2,
+        "title": "The Avatar Returns",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang creates an air scooter aboard Zuko's ship and rides it around the cabin.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Avatar_Returns",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-skimmer",
+    "element": "air",
+    "subSkill": "equipment",
+    "name": {
+      "label": "Air Skimmer Riding",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Air_skimmer"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-gates"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 1,
+        "title": "On the Horizon",
+        "characters": [
+          "Jae"
+        ],
+        "scene": "Jae pursues Pavi using his air skimmer.",
+        "url": "https://avatar.fandom.com/wiki/Korra_Market",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 3,
+        "title": "The Order",
+        "characters": [
+          "Jae"
+        ],
+        "scene": "Jae rides a skimmer out of the underground Brigade facility and crashes in front of Karthik.",
+        "url": "https://avatar.fandom.com/wiki/The_Order",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-gliding",
+    "element": "air",
+    "subSkill": "equipment",
+    "name": {
+      "label": "Staff Gliding",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-gates"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang opens his staff into a glider and flies from Zuko's ship toward Appa.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-sphere",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Sphere",
+      "kind": "descriptive",
+      "aliases": [
+        "Air shield"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Tagah"
+        ],
+        "scene": "Tagah encloses himself in a sphere of air as Katara sends water plumes.",
+        "url": "https://avatar.fandom.com/wiki/Duels_(110_-_169_AG)",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang hovers inside a sphere of air during the Avatar State sequence.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 11,
+        "title": "The Desert",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang creates a spinning sphere in the Avatar State that throws sand into the air.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Desert",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-tether",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Tether",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Avatar_Aang:_The_Last_Airbender"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Tagah",
+          "Aang"
+        ],
+        "scene": "Tagah teaches Aang the air tether aboard Zuko's airship.",
+        "url": "https://avatar.fandom.com/wiki/Avatar_Aang:_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-flight",
+    "element": "air",
+    "subSkill": "flight",
+    "name": {
+      "label": "Unassisted Flight",
+      "kind": "reference-name",
+      "aliases": [
+        "Flight"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Flight"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "air-scooter"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 12,
+        "title": "Enter the Void",
+        "characters": [
+          "Zaheer"
+        ],
+        "scene": "Zaheer leaves the peak carrying Korra without a glider.",
+        "url": "https://avatar.fandom.com/wiki/List_of_The_Legend_of_Korra_episodes",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-remove",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Remove Bending",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Energybending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang takes away Ozai's firebending through energybending.",
+        "url": "https://avatar.fandom.com/wiki/Energybending",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 9,
+        "title": "Out of the Past",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "In the flashback Aang removes Yakone's bending.",
+        "url": "https://avatar.fandom.com/wiki/Out_of_the_Past",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-restore",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Restore Bending",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Energybending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 12,
+        "title": "Endgame",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang restores Korra's bending.",
+        "url": "https://avatar.fandom.com/wiki/Endgame",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 12,
+        "title": "Endgame",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra restores Lin's bending.",
+        "url": "https://avatar.fandom.com/wiki/Endgame",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-grant",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Grant Bending with Sonam's Staff",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Sonam%27s_staff"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Tagah"
+        ],
+        "scene": "Tagah grants airbending to the Denied using Sonam's staff.",
+        "url": "https://avatar.fandom.com/wiki/Avatar_Aang:_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-anomaly",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Dispel the Anomaly",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Energybending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 6,
+        "title": "Night of the Afflicted",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "The twins energybend the Anomaly at the hospital and see a shared vision before it dissipates.",
+        "url": "https://avatar.fandom.com/wiki/Night_of_the_Afflicted",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-plant-vines",
+    "element": "water",
+    "subSkill": "plantbending",
+    "name": {
+      "label": "Vine Manipulation",
+      "kind": "descriptive",
+      "aliases": [
+        "Plantbending"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending#Special_techniques"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 4,
+        "title": "The Swamp",
+        "characters": [
+          "Huu"
+        ],
+        "scene": "Huu controls swamp vines by bending the water in the plants and forms a moving disguise.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Swamp",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-canoe-propulsion",
+    "element": "water",
+    "subSkill": "foggy-swamp",
+    "name": {
+      "label": "Canoe Propulsion",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 4,
+        "title": "The Swamp",
+        "characters": [
+          "Due"
+        ],
+        "scene": "Due bends the water behind his canoe to pursue Appa.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Swamp",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-plant-extraction",
+    "element": "water",
+    "subSkill": "plantbending",
+    "name": {
+      "label": "Water Extraction from Plants",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 8,
+        "title": "The Puppetmaster",
+        "characters": [
+          "Hama",
+          "Katara"
+        ],
+        "scene": "During their confrontation they draw water from trees.",
+        "url": "https://avatar.fandom.com/wiki/Waterbending",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-spout",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Water Spout",
+      "kind": "reference-name",
+      "aliases": [
+        "Water tower",
+        "Water vortex"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "water-water-column"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra rises out of the arena pool in a water cyclone while trying to reach the opening in the roof.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-mud",
+    "element": "water",
+    "subSkill": "base",
+    "name": {
+      "label": "Slurry Manipulation",
+      "kind": "descriptive",
+      "aliases": [
+        "Mudbending"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Waterbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 13,
+        "title": "The Drill",
+        "characters": [
+          "Katara",
+          "Toph"
+        ],
+        "scene": "Katara works with Toph to push the earth and water slurry back into the drain.",
+        "url": "https://avatar.fandom.com/wiki/The_Drill",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-pro-bending-shot",
+    "element": "water",
+    "subSkill": "pro-bending",
+    "name": {
+      "label": "Arena Water Shot",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Pro-bending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Tai Chi",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "water-stream"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra launches a small blob of water during the training scene before the finals.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "In the one-on-one tiebreaker Korra follows a decoy water shot with a second shot from her leg.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-mud",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Slurry Manipulation",
+      "kind": "descriptive",
+      "aliases": [
+        "Mudbending"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 13,
+        "title": "The Drill",
+        "characters": [
+          "Toph",
+          "Katara"
+        ],
+        "scene": "Toph joins Katara at the drill outlet and bends the slurry back inside.",
+        "url": "https://avatar.fandom.com/wiki/The_Drill",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-tunnel",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth Tunnel",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 13,
+        "title": "The Drill",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph opens a tunnel for the group to pass under the drill and closes it behind them.",
+        "url": "https://avatar.fandom.com/wiki/The_Drill",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi sinks into the practice ground and later reemerges under Hamka.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-sand-sailer",
+    "element": "earth",
+    "subSkill": "sandbending",
+    "name": {
+      "label": "Sand Sailer Propulsion",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 16,
+        "title": "Appa's Lost Days",
+        "characters": [
+          "Si Wong sandbenders"
+        ],
+        "scene": "The sandbenders use bending to move three sailers that pull Appa across the desert.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Appa%27s_Lost_Days",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-sand-pillar",
+    "element": "earth",
+    "subSkill": "sandbending",
+    "name": {
+      "label": "Sand Pillar",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-pillar"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 11,
+        "title": "The Desert",
+        "characters": [
+          "Si Wong sandbenders"
+        ],
+        "scene": "The sandbenders raise sand pillars to repel a swarm of buzzard wasps.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Desert",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-sand-model",
+    "element": "earth",
+    "subSkill": "sandbending",
+    "name": {
+      "label": "Sand Model Sculpting",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 18,
+        "title": "Sozin's Comet, Part 1: The Phoenix King",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph forms a miniature Ba Sing Se out of sand while showing Aang her progress.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_1:_The_Phoenix_King",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-armor",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earth Armor",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Earthbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "earth-dome"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 20,
+        "title": "The Crossroads of Destiny",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang shapes crystals around himself for protection against Azula.",
+        "url": "https://avatar.fandom.com/wiki/Earthbending",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-pro-bending-disk",
+    "element": "earth",
+    "subSkill": "pro-bending",
+    "name": {
+      "label": "Arena Disk Launch",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Pro-bending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "earth-move-rock"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Bolin"
+        ],
+        "scene": "Bolin repeatedly lifts and throws earth disks during practice.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Bolin",
+          "Ming"
+        ],
+        "scene": "During the match both earthbenders kick disks across the arena. Bolin bounces one off the ropes.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-pro-bending-block",
+    "element": "earth",
+    "subSkill": "pro-bending",
+    "name": {
+      "label": "Arena Disk Block",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Pro-bending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "earth-pro-bending-disk"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Ming"
+        ],
+        "scene": "Ming shields himself from a water shot with a disk before sending another across the arena.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-blast",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Fire Blast",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko practices fire blasts aboard his ship while Iroh watches.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "During the escape Zuko hits Aang in the air and then sends fire after Appa.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Hamka",
+          "Nisha"
+        ],
+        "scene": "Hamka sends fire toward his pupils during practice. Nisha cartwheels and returns a blast.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Ozai"
+        ],
+        "scene": "Ozai sends several bursts at Aang's rock shell at the start of the episode.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "During a conversation with Pavi, Nisha punctuates her practice with bursts of fire from a punch and a kick.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 4,
+        "episode": 13,
+        "title": "The Last Stand",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra sends fire and air into the cockpit immediately after breaching the hatch.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-redirect-flame",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Flame Redirection",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "Nisha sends Hamka's flame back toward him during their lesson.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "source-supported"
+      },
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "Iroh diverts Zhao's flames to both sides of the bridge to protect Zuko and himself.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-draw-existing",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Draw from an Existing Flame",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Fire Nation lead soldier"
+        ],
+        "scene": "The guard bends a flame from the prison camp fire pit toward the boy.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-generate",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Generate Flame without a Source",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-2010",
+        "season": null,
+        "episode": null,
+        "title": "The Last Airbender",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "Iroh generates fire without a source after Zhao kills the Moon Spirit.",
+        "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-engine-ignition",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Engine Restart",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/History_of_Zuko_(c._110_AG)"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "film-aang",
+        "season": null,
+        "episode": null,
+        "title": "Avatar Aang: The Last Airbender",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko restarts the damaged airship's engines with firebending while Sokka is at the controls.",
+        "url": "https://avatar.fandom.com/wiki/History_of_Zuko_(c._110_AG)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-light",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Flame Light",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 6,
+        "title": "Night of the Afflicted",
+        "characters": [
+          "Karthik"
+        ],
+        "scene": "Karthik uses small flames to light the hospital corridor.",
+        "url": "https://avatar.fandom.com/wiki/Night_of_the_Afflicted",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-blade",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Fire Blade",
+      "kind": "reference-name",
+      "aliases": [
+        "Flaming sword"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending#Special_techniques"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 2,
+        "title": "The Avatar Returns",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko readies two fire daggers when Aang arrives at the village.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Avatar_Returns",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 20,
+        "title": "The Crossroads of Destiny",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko uses a flame blade to free Azula from Katara's water whips.",
+        "url": "https://avatar.fandom.com/wiki/Firebending",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 5,
+        "title": "The One Left Behind",
+        "characters": [
+          "Hamka"
+        ],
+        "scene": "Hamka announces a flaming sword lesson. The transcript records the twins building a maze before any sword demonstration.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
+        "status": "unverified"
+      }
+    ]
+  },
+  {
+    "id": "fire-whip",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Fire Whip",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 20,
+        "title": "The Crossroads of Destiny",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko uses long streams of flame against Katara's water whips.",
+        "url": "https://avatar.fandom.com/wiki/Firebending",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-wall",
+    "element": "fire",
+    "subSkill": "base",
+    "name": {
+      "label": "Wall of Flames",
+      "kind": "reference-name",
+      "aliases": [
+        "Pyre wall"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Firebending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 4,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 16,
+        "title": "The Deserter",
+        "characters": [
+          "Jeong Jeong"
+        ],
+        "scene": "Jeong Jeong raises a fire barrier across the water to stop Fire Nation boats.",
+        "url": "https://avatar.fandom.com/wiki/The_Deserter",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-arena-punch",
+    "element": "fire",
+    "subSkill": "pro-bending",
+    "name": {
+      "label": "Arena Fire Punch",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Pro-bending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Mako"
+        ],
+        "scene": "Mako practices two fire punches before the championship match.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "fire-arena-arc",
+    "element": "fire",
+    "subSkill": "pro-bending",
+    "name": {
+      "label": "Arena Fire Arc",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Pro-bending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Northern Shaolin",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "fire-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 1,
+        "episode": 6,
+        "title": "And the Winner Is...",
+        "characters": [
+          "Mako"
+        ],
+        "scene": "Mako produces a flaming arc with his foot during the opening practice scene.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-shield",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Shield",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 3,
+        "episode": 21,
+        "title": "Sozin's Comet, Part 4: Avatar Aang",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang raises an air shield after his earth shell breaks but is pushed into a rock pillar.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-kick",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Air Kick",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Tsutop"
+        ],
+        "scene": "Tsutop sweeps several firebenders away with an air kick at the temple.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 11,
+        "title": "The Desert",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang sends a gust with his leg and frees Momo from a buzzard wasp.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Desert",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 4,
+        "episode": 13,
+        "title": "The Last Stand",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "Korra bends Kuvira's shield down and kicks a gust toward her during the cockpit duel.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-sail-propulsion",
+    "element": "air",
+    "subSkill": "equipment",
+    "name": {
+      "label": "Air-Powered Sailing",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "atla",
+        "season": 2,
+        "episode": 11,
+        "title": "The Desert",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang sends gusts into the abandoned sand-sailer's sails to transport the group.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Desert",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-impact-wave",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Landing Gust",
+      "kind": "descriptive",
+      "aliases": [
+        "Air bomb"
+      ]
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [
+      "air-blast"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 1,
+        "title": "Aang",
+        "characters": [
+          "Tsutop"
+        ],
+        "scene": "Tsutop sends air along the ground and raises a cloud of dust upon landing.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Aang_(Netflix)",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-spiritual-projection",
+    "element": "air",
+    "subSkill": "spiritual-projection",
+    "name": {
+      "label": "Spiritual Projection",
+      "kind": "reference-name",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Spiritual_projection"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Baguazhang",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "air-gates"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 3,
+        "episode": 13,
+        "title": "Venom of the Red Lotus",
+        "characters": [
+          "Jinora"
+        ],
+        "scene": "Jinora leaves a projection near the Red Lotus to observe their conversation before returning to her body in the cave.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Venom_of_the_Red_Lotus",
+        "status": "source-supported"
+      },
+      {
+        "series": "korra",
+        "season": 2,
+        "episode": 14,
+        "title": "Light in the Dark",
+        "characters": [
+          "Jinora"
+        ],
+        "scene": "Jinora's projection appears during the fight with the Dark Avatar and releases light.",
+        "url": "https://avatar.fandom.com/wiki/Spiritual_projection",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-metal-shield",
+    "element": "earth",
+    "subSkill": "metalbending",
+    "name": {
+      "label": "Metal Shield",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Metalbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "earth-metal-deform"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 4,
+        "episode": 13,
+        "title": "The Last Stand",
+        "characters": [
+          "Kuvira"
+        ],
+        "scene": "Kuvira reforms metal from her floating orbs into a shield during the cockpit duel.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-metal-restraint",
+    "element": "earth",
+    "subSkill": "metalbending",
+    "name": {
+      "label": "Metal Restraint",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Metalbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": {
+        "style": "Hung Gar",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Kisu_on_The_Legend_of_Korra,_April_9,_2012",
+        "scope": "Original animated series"
+      },
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [
+      "earth-metal-deform"
+    ],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 4,
+        "episode": 13,
+        "title": "The Last Stand",
+        "characters": [
+          "Kuvira"
+        ],
+        "scene": "Kuvira bends part of the cockpit ceiling around Korra to pin her in place.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-deflect-beam",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Spirit Beam Deflection",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Energybending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "korra",
+        "season": 4,
+        "episode": 13,
+        "title": "The Last Stand",
+        "characters": [
+          "Korra"
+        ],
+        "scene": "In the Avatar State, Korra bends the spirit-energy beam away from Kuvira. A new spirit portal opens.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  }
+]
