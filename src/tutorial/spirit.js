@@ -1,4 +1,4 @@
-import { AnimationMixer, CircleGeometry, Color, Group, LoopRepeat, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SkinnedMesh, Vector3 } from 'three';
+import { AdditiveBlending, AnimationMixer, BackSide, CircleGeometry, Color, Group, LoopRepeat, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SkinnedMesh, Vector3 } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { LAYER } from '../core/Layers.js';
 import { TrackedPose } from '../animation/TrackedPose.js';
@@ -100,13 +100,45 @@ void main() {
   // His own atlas, as light: the arrow, face and robe folds still read through the glow.
   float detail = dot(texture2D(uMap, vUv).rgb, vec3(0.299, 0.587, 0.114));
   float flow = 0.5 + 0.5 * sin(vY * 14.0 - uTime * 2.0);
-  vec3 glow = uCore * (0.25 + 0.45 * detail + 0.12 * flow) + uRim * fresnel * 1.6;
+  vec3 glow = uCore * (0.25 + 0.45 * detail + 0.12 * flow) + uRim * fresnel * 2.2;
   glow *= 1.0 + 0.45 * good;
   float pulse = 0.5 + 0.5 * sin(uTime * 6.0);
   glow = mix(glow, uWarn * (0.55 + 0.6 * pulse), bad * 0.9);
   // Premultiplied: the glow is added and cover dims the arena behind, so the blue holds against the warm fire light.
   float cover = clamp(0.3 + 0.55 * fresnel + 0.3 * bad, 0.0, 0.9);
   gl_FragColor = vec4(glow * uOpacity, cover * uOpacity);
+}`;
+
+// Halo: a back-face shell pushed out along the view-space normal, added on top, so the spirit
+// carries a soft blue light around its silhouette instead of reading as a flat cut-out.
+const haloVertexShader = /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
+uniform float uInflate;
+varying float vRim;
+void main() {
+  #include <skinbase_vertex>
+  #include <beginnormal_vertex>
+  #include <skinnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  #include <project_vertex>
+  vec3 n = normalize(transformedNormal);
+  mvPosition.xyz += n * uInflate;
+  gl_Position = projectionMatrix * mvPosition;
+  vRim = 1.0 - abs(dot(n, normalize(-mvPosition.xyz)));
+}`;
+
+const haloFragmentShader = /* glsl */ `
+uniform vec3 uRim;
+uniform float uOpacity;
+uniform float uTime;
+varying float vRim;
+void main() {
+  float shimmer = 0.85 + 0.15 * sin(uTime * 3.1);
+  float a = pow(vRim, 1.6) * 0.55 * uOpacity * shimmer;
+  gl_FragColor = vec4(uRim * a, a);
 }`;
 
 const auraShader = {
@@ -174,7 +206,18 @@ export class SpiritAang {
         node.frustumCulled = false;
         node.layers.set(LAYER.VFX);
       }
-      this.skins.push({ mesh, depth, limbs, glow: new Float32Array(limbs.length) });
+      const halo = new SkinnedMesh(mesh.geometry, new ShaderMaterial({
+        name: 'SpiritAangHalo', vertexShader: haloVertexShader, fragmentShader: haloFragmentShader,
+        uniforms: { ...this.uniforms, uInflate: { value: 0.035 } },
+        side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending
+      }));
+      halo.bind(mesh.skeleton, mesh.bindMatrix);
+      halo.renderOrder = 22;
+      halo.castShadow = halo.receiveShadow = false;
+      halo.frustumCulled = false;
+      halo.layers.set(LAYER.VFX);
+      mesh.add(halo);
+      this.skins.push({ mesh, depth, halo, limbs, glow: new Float32Array(limbs.length) });
     }
 
     this.aura = new Mesh(new CircleGeometry(0.64, 48), new ShaderMaterial({
@@ -190,7 +233,7 @@ export class SpiritAang {
   /** The spirit's skinned meshes (shared geometry with the player's Aang; never the depth twins). */
   get meshes() {
     const out = [];
-    this.model.traverse((node) => { if (node.isSkinnedMesh && node.material?.colorWrite !== false) out.push(node); });
+    this.model.traverse((node) => { if (node.isSkinnedMesh && node.material?.colorWrite !== false && node.material?.name !== 'SpiritAangHalo') out.push(node); });
     return out;
   }
 
@@ -225,7 +268,7 @@ export class SpiritAang {
   dispose() {
     this.root.removeFromParent();
     this.mixer.stopAllAction();
-    for (const { mesh, depth } of this.skins) { mesh.material.dispose(); depth.material.dispose(); }
+    for (const { mesh, depth, halo } of this.skins) { mesh.material.dispose(); depth.material.dispose(); halo?.material.dispose(); }
     this.aura.geometry.dispose();
     this.aura.material.dispose();
   }
