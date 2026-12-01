@@ -66,6 +66,7 @@ export class AbilityManager {
     }
 
     const ability = this.pools.get(element).acquire();
+    ability.move = 'stroke';
     ability.spawn(curve);
     this.active.push(ability);
     return ability;

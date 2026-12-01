@@ -1,0 +1,31 @@
+# Drive the game from Hermes
+
+Start Vite with `npm run dev -- --port 5180 --strictPort` and open the game at `http://127.0.0.1:5180/` on the same machine. The first loaded local game tab receives commands; close it before switching control to another tab. The bridge is not included in the production build or Vite preview.
+
+Copy `integrations/hermes/bending-game` into the skills directory of the Hermes profile running on the game host. Start a new chat or load `/bending-game`. z0live can delegate a game request into a chat on that profile; no voice service restart or new lane is required. An uninstalled skill is not available for automatic discovery in that chat.
+
+```sh
+curl -sS --max-time 6 -H 'Content-Type: application/json' \
+  --data-binary '{"command":"get_state"}' http://127.0.0.1:5180/game-control/command
+```
+
+| `command` | Fields |
+| --- | --- |
+| `get_state` | None. Returns current mode, element, scene, available modes/scenes/moves, active moves, sensor status and training settings. |
+| `set_element` | `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias). |
+| `cast` | Exactly one of `move` (see `get_state.moves`) or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim`: `{x,y}` in normalized screen coordinates, center by default. |
+| `set_mode` | `mode`: `cast`, `walk`, `force`, `dojo`, or `hp`. Modes absent from the current game return `mode_unavailable`. |
+| `load_scene` | `id` from `get_state.scenes`. Staging has `sandbox`; the scenes branch owns arena content and the picker. |
+| `spawn`, `despawn` | `target`: `left`, `center`, or `right`, a sandbox practice marker. |
+| `camera` | `preset`: `close`, `default`, or `wide`. |
+| `immersive` | `on`: boolean. Entry requires a local gesture; remote entry focuses Fullscreen and returns `user_activation_required`. Remote exit works directly. |
+| `set_difficulty` | `level`: `easy`, `normal`, or `hard`. Changes tolerance and hold time of Force trials. |
+| `training_wheels` | `on`: boolean. Widens Force trial tolerance and shortens hold time. |
+| `say`, `toast` | `text`: caption, up to 240 characters. |
+| `screenshot` | None. Returns a bounded JPEG data URL of the rendered game, without Chrome, HUD, or camera preview. |
+
+The default bind is loopback. The HTTP endpoint rejects browser-origin requests. To accept native callers on a trusted LAN, bind Vite explicitly to a LAN address (or `--host 0.0.0.0` to retain loopback access) and provide a random `GAME_CONTROL_TOKEN` of at least 24 bytes. Remote callers must send it as `Authorization: Bearer …`. Keep the game tab on loopback. Use a protected connection if commands or the token could cross an untrusted network. Do not expose the dev server to the public Internet.
+
+Vite logs one `[game-control]` JSON receipt per request. It includes time, request ID, command name, status and error, not captions, images, tokens or sensor readings. The bridge allows eight requests per second, one command awaiting a game reply, and no offline queue. `503 no_game_tab`, `409 game_busy`, and `504 game_timeout` are distinct. A timeout is not proof a command did not run.
+
+On the TV, enter with **I**, a double-click on the game, or **Tab → Enter** on the Fullscreen button. Press **Esc**, **I**, or **Enter** to exit. The entry hint disappears after two seconds. The HUD, editor, camera preview and cursor remain hidden until exit; explicit `say`/`toast` commands can still show a temporary caption.

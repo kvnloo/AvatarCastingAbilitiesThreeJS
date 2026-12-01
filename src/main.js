@@ -1,5 +1,6 @@
 import { App } from './core/App.js';
 import { LoadingScreen } from './ui/HUD.js';
+import { Immersive } from './ui/Immersive.js';
 
 /**
  * Entry point.
@@ -13,6 +14,13 @@ async function boot() {
   try {
     const app = new App(canvas);
     await app.load();
+    const immersive = new Immersive(canvas);
+    if (import.meta.env.DEV) {
+      const [{ GameCommands }, { connectGame }] = await Promise.all([
+        import('./control/GameCommands.js'), import('./control/connectGame.js')
+      ]);
+      connectGame(new GameCommands(app, immersive));
+    }
 
     // Handy for poking at the scene from the console.
     window.app = app;
