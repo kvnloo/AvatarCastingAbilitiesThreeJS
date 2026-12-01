@@ -50,6 +50,19 @@ for (const form of ['still', 'heldHalf', 'between']) {
   });
 }
 
+test('two elements trading the lead frame to frame (a true toss-up) never flicker', () => {
+  // Raw scores swap leader every ~150 ms with a real gap: exactly what hysteresis exists for.
+  const tossUp = { name: 'toss-up', score: (f, frames) => {
+    const flip = Math.floor(frames.at(-1).at / 150) % 2;
+    return { fire: flip ? 0.75 : 0.45, water: flip ? 0.45 : 0.75, earth: 0.1, wind: 0.1 };
+  } };
+  for (const initial of ['fire', 'water', 'earth']) {
+    const forms = createFormClassifier({ model: tossUp, initial });
+    const { changes } = run(forms, formClip('still', { seconds: 8 }));
+    assert.ok(changes.length <= 1, `${initial}: ${JSON.stringify(changes)}`);
+  }
+});
+
 test('a still neutral stance keeps the current element (no motion, no evidence)', () => {
   for (const initial of FORM_ELEMENTS) {
     const forms = createFormClassifier({ initial });
