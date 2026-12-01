@@ -11,7 +11,7 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 
 | `command` | Fields |
 | --- | --- |
-| `get_state` | None. Returns current mode, element, scene, available modes/scenes/moves, active moves, sensor status and training settings. |
+| `get_state` | None. Returns current mode, element, scene, available modes/scenes/moves, active moves, sensor status, training settings, and `frameTiming`. |
 | `set_element` | `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias). |
 | `cast` | Exactly one of `move` (see `get_state.moves`) or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim`: `{x,y}` in normalized screen coordinates, center by default. |
 | `set_mode` | `mode`: `cast`, `walk`, `force`, `dojo`, or `hp`. Modes absent from the current game return `mode_unavailable`. |
@@ -23,6 +23,8 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `training_wheels` | `on`: boolean. Widens Force trial tolerance and shortens hold time. |
 | `say`, `toast` | `text`: caption, up to 240 characters. |
 | `screenshot` | None. Returns a bounded JPEG data URL of the rendered game, without Chrome, HUD, or camera preview. |
+
+`frameTiming` reports browser render cadence, not GPU duration or display refresh. It includes `windowMs` (5000), nearest-rank `p50Ms` and `p95Ms` between rendered frames, `fps` (interval count divided by elapsed seconds), and `samples` (interval count). Both ends of each interval must be inside the window. With fewer than two recent rendered frames, percentiles and FPS are `null`. The latest rendered frame's `drawCalls` is `null` if the window is empty. `visibilityState` and `devicePixelRatio` are current browser values. `canvas.width` and `canvas.height` are backing pixels, not CSS pixels.
 
 The default bind is loopback. The HTTP endpoint rejects browser-origin requests. To accept native callers on a trusted LAN, bind Vite explicitly to a LAN address (or `--host 0.0.0.0` to retain loopback access) and provide a random `GAME_CONTROL_TOKEN` of at least 24 bytes. Remote callers must send it as `Authorization: Bearer …`. Keep the game tab on loopback. Use a protected connection if commands or the token could cross an untrusted network. Do not expose the dev server to the public Internet.
 
