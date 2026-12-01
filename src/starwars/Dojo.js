@@ -8,9 +8,11 @@ import { dojoReplay } from './Replay.js';
 import { form, MOVE, SwingClassifier, sweptHit, ForceCast, impulse, DroidBeats } from './Rules.js';
 import { buildArena, segment } from './Arena.js';
 import { dojoHUD } from './DojoHUD.js';
+import { LESSON, firstLesson, lessonKey, lessonReps } from './Lessons.js';
 import { settings } from '../config/settings.js';
 
 const STEP = 1/120;
+const EXTENSION_TTL = 90;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 
 const REST = new Vector3(.44,.57,-.69).normalize();
@@ -74,8 +76,12 @@ export class Dojo {
     }
   }
 
-  reset() {
+  reset(lesson = firstLesson(this.progress)) {
     this.resetInput();
+    this.lesson = lesson;
+    this.drills = [];
+    this.assistedRun = false;
+    this.lessonComplete = false;
     this.time = 0;
     this.accumulator = 0;
     this.health = 5;
@@ -86,9 +92,17 @@ export class Dojo {
     this.guardEnergy = 1;
     this.bolt = null;
     this.effect = null;
+    this.cargoEffect = null;
     this.crate.mesh.position.set(0,.39,-2.2);
+    this.crate.mesh.rotation.y = 0;
     this.crate.velocity.set(0,0,0);
-    this.message = 'Cut a remote, return a bolt, then move the cargo';
+    this.arena.remotes.forEach((d,i) => {
+      d.visible = lesson !== 'cargo' && (lesson !== 'defense' || i === 1);
+      d.position.x = (i-1)*1.34;
+      d.userData.hit = -100;
+    });
+    this.crate.mesh.visible = lesson === 'cargo' || lesson === 'mixed';
+    this.message = LESSON[lesson].prompt;
   }
 
   resetInput() {
@@ -97,6 +111,7 @@ export class Dojo {
     this.clip = null; this.previous = null; this.attackEnds = 0; this.victims = new Set();
     this.guard = false; this.guardAt = -Infinity; this.cast.reset(); this.aim = null; this.handStart = null;
     this.forceHeld = false; this.nunchuk = null;
+    this.forceNeutral = false;
     this.keys.clear();
   }
 
@@ -109,12 +124,14 @@ export class Dojo {
   }
 
   stopInput(profile) {
+    const wasReplay = this.source;
     this.remote.stop();
     this.source = null;
     this.profile = profile;
     this.body.bus.clear('wiimote');
     this.resetInput();
     this.waitNeutral = true;
+    if (wasReplay) this.reset();
   }
 
   play(recording, sim) {
@@ -122,7 +139,7 @@ export class Dojo {
     const source = new SensorReplay(recording,origin);
     this.stopInput(sim ? 'sim' : 'replay');
     this.body.stop();
-    this.reset();
+    this.reset('mixed');
     this.source = source;
     this.simClock = origin;
     this.hud.panel.querySelector('details').open = false;
@@ -142,6 +159,14 @@ export class Dojo {
       button.setAttribute('aria-pressed',String(this.audioReady));
       if (this.audioReady) { this.sound('ignite'); this.sound('hum',.12); }
       else for (const sound of Object.values(this.audio)) sound.pause();
+    } else if (action === 'next' && this.lessonComplete) {
+      this.reset(LESSON[this.lesson].next);
+      this.suspend();
+    } else if (action === 'practice') {
+      if (this.source) this.stopInput('mouse');
+      this.reset('cuts'); this.suspend();
+    } else if (action === 'restart') {
+      if (!this.source) { this.reset(this.lesson); this.suspend(); }
     } else if (action === 'remote') {
       this.stopInput('remote');
       this.remote.connect(this.body.bus);
@@ -181,10 +206,12 @@ export class Dojo {
     }
   }
 
-  tracking(sample, rules) {
+  consumeRemote(sample, rules) {
     const { at, data } = sample;
     const last = this.lastWii;
-    if (last && (at-last.at > WII_TTL || last.mode !== sample.mode || last.origin !== sample.origin)) this.suspend();
+    if (last && (at-last.at > WII_TTL || last.mode !== sample.mode || last.origin !== sample.origin)) {
+      this.resetInput(); this.waitNeutral = true;
+    }
     this.lastWii = sample;
     const old = last?.data.buttons ?? 0;
     if (has(data.buttons,BUTTON.MINUS) && !has(old,BUTTON.MINUS)) {
@@ -214,14 +241,55 @@ export class Dojo {
     }
     this.setGuard(has(data.buttons,BUTTON.B));
     const ir = data.ir?.length ? data.ir.reduce((p,[x,y]) => ({x:p.x+(1-2*x)/data.ir.length,y:p.y+(1-2*y)/data.ir.length}),{x:0,y:0}) : null;
-    this.aim = ir ? { ...ir, source:'ir' } : this.cameraAim();
+    const state = this.cast.state;
+    this.aim = ir && state?.aim !== 'camera' ? { ...ir, source:'ir' } : this.cameraAim();
     const n = data.nunchuk;
-    const nFresh = n || (this.nunchuk && at-this.nunchuk.at < 90 ? this.nunchuk.data : null);
+    this.expireExtension(at);
     if (n) this.nunchuk = { data:n, at };
-    const armed = nFresh?.c || nFresh?.z || has(data.buttons,BUTTON.A);
-    const authority = nFresh?.c || nFresh?.z || this.cast.state?.source === 'nunchuk' ? 'nunchuk' : 'remote';
-    const type = nFresh?.c || has(data.buttons,BUTTON.RIGHT) ? 'grab' : 'charge';
-    this.forceIntent(authority, armed, type, authority === 'nunchuk' ? nFresh?.accel[2] > .58 ? 'push' : nFresh?.accel[2] < -.32 ? 'pull' : null : has(data.buttons,BUTTON.UP) ? 'push' : has(data.buttons,BUTTON.DOWN) ? 'pull' : null, rules);
+    const cached = this.nunchuk?.data;
+    const remoteHeld = has(data.buttons,BUTTON.A);
+    const anyHeld = !!(cached?.c || cached?.z || remoteHeld);
+    if (this.cast.state && state.aim !== this.aim?.source) this.cancelCast('Aim lost');
+    if (this.forceNeutral) {
+      // After extension loss, an absent packet cannot re-arm the missing button.
+      if (!anyHeld && (this.forceNeutral !== 'nunchuk' || n)) this.forceNeutral = false;
+    } else {
+      const authority = state?.source === 'remote' || state?.source === 'nunchuk' ? state.source : cached?.c || cached?.z ? 'nunchuk' : 'remote';
+      if (authority === 'nunchuk' && n) {
+        const type = state?.source === 'nunchuk' ? state.type : n.c ? 'grab' : 'charge';
+        const held = type === 'grab' ? n.c : n.z;
+        this.forceIntent(authority,held,type,held ? n.accel[2] > .58 ? 'push' : n.accel[2] < -.32 ? 'pull' : null : null,rules);
+      } else if (authority === 'remote') {
+        this.forceIntent(authority,remoteHeld,has(data.buttons,BUTTON.RIGHT) ? 'grab' : 'charge',has(data.buttons,BUTTON.UP) ? 'push' : has(data.buttons,BUTTON.DOWN) ? 'pull' : null,rules);
+      }
+    }
+    this.forceHeld = anyHeld;
+  }
+
+  cancelCast(reason) {
+    const {source,type,target} = this.cast.state;
+    this.forceNeutral = source;
+    if (type === 'grab') this.cargoEffect = {at:this.time, point:target.mesh.position.clone(), dir:new Vector3(0,-1,0), verb:'drop'};
+    this.cast.reset();
+    this.handStart = null;
+    this.message = `${reason} · Force canceled`;
+  }
+
+  expireExtension(at) {
+    if (!this.nunchuk || at-this.nunchuk.at < EXTENSION_TTL) return;
+    this.nunchuk = null;
+    if (this.cast.state?.source === 'nunchuk') this.cancelCast('Nunchuk input lost');
+  }
+
+  expireRemote(at) {
+    if (this.lastWii && at-this.lastWii.at > WII_TTL) this.loseRemote();
+    else this.expireExtension(at);
+  }
+
+  loseRemote() {
+    this.resetInput();
+    this.waitNeutral = true;
+    this.message = 'Remote input lost · no cast committed';
   }
 
   setGuard(held) {
@@ -242,7 +310,7 @@ export class Dojo {
   }
 
   pick(rules) {
-    if (!this.aim) return null;
+    if (!this.aim || !this.crate.mesh.visible) return null;
     const world = this.arena.group.localToWorld(this.crate.mesh.position.clone());
     world.project(this.camera);
     if (world.z < -1 || world.z > 1 || Math.hypot(world.x-this.aim.x,world.y-this.aim.y)>rules.aim) return null;
@@ -274,7 +342,7 @@ export class Dojo {
     impulse(target,verb,this.grip,power);
     this.message = {push:'Force push',pull:'Force pull',throw:'Force throw',drop:'Cargo dropped'}[verb];
     this.credit(verb);
-    this.effect = { type:verb,at:this.time,atPoint:target.mesh.position.clone() };
+    this.cargoEffect = { at:this.time,point:target.mesh.position.clone(),dir:verb === 'drop' ? new Vector3(0,-1,0) : target.velocity.clone().normalize(),verb };
   }
 
   manual(rules) {
@@ -322,6 +390,14 @@ export class Dojo {
     if (this.source) return;
     const key = `${this.wheels ? 'assisted' : 'unassisted'}:${id}`;
     this.progress[key] = Math.min(999,(Number(this.progress[key]) || 0)+1);
+    if (!this.lessonComplete && LESSON[this.lesson].next) {
+      this.drills.push(id);
+      this.assistedRun ||= this.wheels;
+      if (lessonReps(this.lesson,this.drills) === 3) {
+        this.lessonComplete = true;
+        this.progress[lessonKey(this.lesson,this.assistedRun)] = 1;
+      }
+    }
     try { localStorage.setItem(SAVE,JSON.stringify(this.progress)); } catch { /* Storage is optional. */ }
   }
 
@@ -338,14 +414,20 @@ export class Dojo {
       } else if (this.eeg) { this.eeg.dispose(); this.eeg = null; bus.clear('eeg'); this.focus.reset(); }
     }
     this.accumulator += Math.min(.095,dt);
+    if (this.profile === 'remote' && this.remoteGeneration !== this.remote.generation) {
+      if (this.lastWii) this.loseRemote();
+      this.remoteGeneration = this.remote.generation;
+    }
     this.body.update(wall,this.input.pointer,(sample) => {
       if (sample.source === 'eeg' && sample.origin === 'live') this.focus.pushEeg(sample.data,sample.at/1000);
       if (sample.source === 'wiimote' && this.profile === 'remote') this.consumeRemote(sample,rules);
     },() => {});
     this.focus.update(Math.min(.1,dt),wall/1000);
     if (this.profile === 'remote') {
-      if (this.lastWii && wall-this.lastWii.at > WII_TTL) { this.resetInput(); this.waitNeutral = true; this.message = 'Remote input lost · no cast committed'; }
-      if (!this.cast.state && !this.forceHeld) this.handIntent(this.cameraAim(),rules);
+      this.expireRemote(wall);
+      const hand = this.cameraAim();
+      if (this.cast.state?.aim === 'camera' && !hand) this.cancelCast('Camera aim lost');
+      if ((!this.cast.state || this.cast.state.source === 'camera') && !this.forceHeld && !this.forceNeutral) this.handIntent(hand,rules);
     }
     while (this.accumulator >= STEP) {
       this.accumulator -= STEP;
@@ -353,7 +435,8 @@ export class Dojo {
         this.simClock += STEP*1000;
         this.source.update(this.simClock,bus);
         bus.drain(this.simClock,(sample) => { if (sample.source === 'wiimote') this.consumeRemote(sample,rules); });
-        if (this.lastWii && this.simClock-this.lastWii.at > WII_TTL) this.resetInput();
+        this.expireRemote(this.simClock);
+        if (this.source.ended && this.cast.state) this.cancelCast('Replay ended');
       } else if (this.profile === 'mouse') this.manual(rules);
       if (!this.source?.ended) this.step(rules);
     }
@@ -361,14 +444,15 @@ export class Dojo {
     const label = this.source ? `${this.profile === 'replay' ? 'Replay' : 'Sim'} · ${this.source.ended ? 'finished' : this.motion ? 'tracked orientation' : 'swing gestures'}` :
       this.profile === 'remote' ? `${this.remote.status}${this.lastWii ? ` · ${this.motion ? 'Tracked orientation' : 'Swing gestures'} · ${this.lastWii.data.ir?.length ? 'IR aim' : 'IR aim lost'}` : ''}` : 'Mouse / keyboard';
     const charge = this.cast.state ? clamp((this.time*1000-this.cast.state.at)/580,0,1) : 0;
-    const reps = Object.values(this.progress).reduce((sum,n) => sum+(Number(n)||0),0);
-    this.hud.update(label,this.message,charge,`Cuts ${this.hits} · Guards ${this.guards} · Shields ${this.health}/5 · Saved reps ${reps}${this.focus.phase === FocusPhase.READY ? ' · Muse focus active' : ''}`);
+    this.hud.update(label,this.message,charge,`Cuts ${this.hits} · Guards ${this.guards} · Shields ${this.health}/5${this.focus.phase === FocusPhase.READY ? ' · Muse focus active' : ''}`,{
+      title:this.source ? 'Mixed drill · Demo' : LESSON[this.lesson].title,
+      prompt:this.source ? 'Recorded inputs · no practice credit' : this.lessonComplete ? 'Lesson cleared' : LESSON[this.lesson].prompt,
+      count:LESSON[this.lesson].next ? lessonReps(this.lesson,this.drills) : null,
+      next:this.lessonComplete ? LESSON[LESSON[this.lesson].next].title : null,
+      restart:!this.source && this.health <= 0
+    });
   }
 
-  consumeRemote(sample,rules) {
-    this.tracking(sample,rules);
-    this.forceHeld = Boolean(sample.data.nunchuk?.z || sample.data.nunchuk?.c || has(sample.data.buttons,BUTTON.A));
-  }
 
   bladeDirection() {
     if (this.motion) return REST.clone().applyQuaternion(this.rotation);
@@ -410,7 +494,7 @@ export class Dojo {
 
   step(rules) {
     this.time += STEP;
-    if (this.health <= 0) { this.message = 'Drill paused · replay or re-enter to reset'; return; }
+    if (!this.source && this.health <= 0) return;
     this.grip.set(this.left ? -.25 : .25,1.46,.18);
     const dir = this.bladeDirection();
     this.previous = this.pose;
@@ -419,18 +503,20 @@ export class Dojo {
     if (this.guardEnergy <= 0) this.guard = false;
     const playerAttack = this.time < this.attackEnds && !this.cast.state && !this.guard;
     for (const [i,d] of this.arena.remotes.entries()) {
+      if (!d.visible) continue;
       const old = d.position.clone();
       d.position.y = 1.47 + .11*Math.sin(this.time*2+i);
       d.rotation.y = Math.sin(this.time*1.2+i)*.36;
-      if (playerAttack && !this.victims.has(i) && sweptHit(this.previous,this.pose,old,d.position,.35)) {
-        this.victims.add(i); this.hits++; d.userData.hit = this.time; this.credit(this.clip?.id ?? 'tracked-cut');
+      if (this.lesson !== 'defense' && playerAttack && !this.victims.has(i) && sweptHit(this.previous,this.pose,old,d.position,.35)) {
+        if (!this.victims.size) this.credit(this.clip?.id ?? 'tracked-cut');
+        this.victims.add(i); this.hits++; d.userData.hit = this.time;
         this.message = 'Clean contact'; this.contact('hit',d.position);
       }
       const flinch = Math.max(0,1-(this.time-(d.userData.hit ?? -100))/0.24);
       d.scale.setScalar(1-.28*flinch); d.rotation.z = flinch*.8;
     }
-    const phase = this.droid.step(STEP,rules);
-    const droid = this.arena.remotes[1];
+    const phase = !this.lessonComplete && ['mixed','defense'].includes(this.lesson) ? this.droid.step(STEP,rules) : null;
+    const droid = this.attackDroid();
     if (phase === 'telegraph') this.message = this.droid.attack === 'bolt' ? 'Amber charge · guard the bolt' : 'Incoming strike · guard now';
     if (phase === 'attack') {
       const landing = new Vector3(this.left ? -1.25 : 1.25,1.47,.14);
@@ -440,7 +526,7 @@ export class Dojo {
     if (this.bolt && this.time-this.bolt.at >= .38) {
       const bolt = this.bolt;
       if (bolt.returned) { this.contact('deflect',bolt.to); this.bolt = null; }
-      else if (this.defend(bolt.to,bolt.from,true,rules)) this.bolt = { from:bolt.to,to:droid.position.clone(),at:this.time,returned:true };
+      else if (this.defend(bolt.to,bolt.from,true,rules)) this.bolt = { from:bolt.to,to:bolt.from,at:this.time,returned:true };
       else this.bolt = null;
     }
     const held = this.cast.state?.type === 'grab' && this.aim;
@@ -458,35 +544,63 @@ export class Dojo {
     }
   }
 
+  attackDroid() {
+    return this.arena.remotes[this.lesson === 'mixed' && this.droid.attack === 'bolt' ? 2 : 1];
+  }
+
   render(rules) {
-    const { hilt,collar,core,halo,ghost,flash,bolt,signal,reticle,light } = this.arena;
+    const { hilt,collar,core,bladeRim,halo,ghost,flash,bolt,returnTip,signal,reticle,light,cargoArrow,tether,gripRing } = this.arena;
     const { dir,base,tip } = this.pose ?? { dir:REST,base:this.grip,tip:this.grip.clone().addScaledVector(REST,2.15) };
     segment(hilt,base.clone().addScaledVector(dir,-.33),base,.075);
     segment(collar,base.clone().addScaledVector(dir,-.1),base,.088);
-    segment(core,base,tip,.023); segment(halo,base,tip,.063);
+    segment(core,base,tip,.016); segment(bladeRim,base,tip,.032); segment(halo,base,tip,.074);
     ghost.visible = this.wheels && this.time < .8;
     if (ghost.visible) segment(ghost,base,base.clone().addScaledVector(yawPitch(-1+this.time*2.5,.22),2.15),.037);
     reticle.visible = !!this.cast.state || (this.wheels && !!this.pick(rules));
     reticle.position.copy(this.crate.mesh.position); reticle.position.y = .026;
     const e = this.effect, age = e ? this.time-e.at : Infinity;
-    flash.visible = age < .22;
+    flash.visible = age < .29;
     if (flash.visible) {
       flash.position.copy(e.atPoint);
-      flash.scale.setScalar(.08+(1-age/.22)*.15);
+      flash.material.color.set(e.type === 'parry' ? '#f5bcff' : e.type === 'guard' ? '#66dffe' : e.type === 'deflect' ? '#ff7beb' : '#fff3ce');
+      flash.scale.setScalar(.12+age*1.05);
     }
     light.position.copy(tip); light.intensity = age < .13 ? 7*(1-age/.13) : 0;
-    const forceFx = ['push','pull','throw','drop'].includes(e?.type) && age < .56;
-    signal.visible = this.droid.phase === 'telegraph' || forceFx;
+    signal.visible = !this.lessonComplete && this.droid.phase === 'telegraph';
     if (signal.visible) {
-      const p = forceFx ? this.crate.mesh.position : this.arena.remotes[1].position;
-      signal.position.copy(p); signal.rotation.x = forceFx ? Math.PI/2 : 0;
-      signal.scale.setScalar(forceFx ? (e.type === 'pull' ? 2.2-age*2 : .7+age*3.5) : 1+this.droid.time*.45);
+      signal.position.copy(this.attackDroid().position);
+      signal.scale.setScalar(1+this.droid.time*.65);
     }
     bolt.visible = !!this.bolt;
+    returnTip.visible = !!this.bolt?.returned;
     if (this.bolt) {
-      const {from,to,at} = this.bolt;
+      const {from,to,at,returned} = this.bolt;
       const t = clamp((this.time-at)/.38,0,1);
-      segment(bolt,from.clone().lerp(to,Math.max(0,t-.32)),from.clone().lerp(to,t),.04);
+      bolt.material.color.set(returned ? '#f05ad8' : '#ff914d');
+      const flight = (u) => {
+        const point = from.clone().lerp(to,u);
+        if (returned) point.y += .85*4*u*(1-u);
+        return point;
+      };
+      const head = flight(t);
+      segment(bolt,flight(Math.max(0,t-.24)),head,returned ? .032 : .04);
+      returnTip.position.copy(head);
+    }
+    const cargo = this.crate.mesh.position;
+    tether.visible = gripRing.visible = this.cast.state?.type === 'grab';
+    if (tether.visible) {
+      gripRing.position.copy(cargo); gripRing.position.y -= .31;
+      segment(tether,this.grip,cargo,.013);
+    }
+    const cue = this.cargoEffect;
+    const cargoAge = cue ? this.time-cue.at : Infinity;
+    cargoArrow.visible = !tether.visible && cargoAge < .65;
+    if (cargoArrow.visible) {
+      cargoArrow.setColor(cue.verb === 'throw' ? 0xc0ff77 : 0x68e6ba);
+      cargoArrow.position.copy(cue.point).addScaledVector(cue.dir,cargoAge*.9);
+      if (cue.verb !== 'drop') { cargoArrow.position.y += .5; cargoArrow.position.x -= .52; }
+      cargoArrow.setDirection(cue.dir);
+      cargoArrow.setLength(cue.verb === 'drop' ? .48 : 1.12,.27,.23);
     }
   }
 

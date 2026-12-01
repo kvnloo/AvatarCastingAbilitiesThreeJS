@@ -5,8 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const [url, outArg, mode] = process.argv.slice(2);
-const fps = mode === 'probe' ? 30 : 15;
-const frameCount = Math.ceil(13.84 * fps);
+const fps = 20;
 if (!url || !outArg) throw new Error('Usage: node scripts/record-dojo.mjs <local app URL> <new output folder>');
 const out = resolve(outArg);
 mkdirSync(out, { recursive:true });
@@ -73,35 +72,73 @@ try {
   await run('document.querySelector(".dojo-hud summary").click()');
   await poll(() => run('document.querySelector(".dojo-hud details").open'),4000);
   await shot('dojo-controls.png','png');
-  await run('document.querySelector("[data-action=replay]").click()');
-  await poll(() => run('app.dojo.profile === "replay"'),4000);
   await run(`app.stop(); app.time.tick=()=>1/${fps}`);
-  const log=[], marks={};
-  let last='';
-  const stateExpression = `(()=>{const d=app.dojo;return {time:d.time,message:d.message,success:[...d.success],cuts:d.hits,guards:d.guards,health:d.health,crate:d.crate.mesh.position.toArray(),end:d.source.ended}})()`;
-  const replayFrame=async () => run(`${mode === 'probe' ? 'app.dojo.update(1/30)' : 'app.frame()'};${stateExpression}`);
-  for (let i=0;i<frameCount;i++) {
-    const state=await replayFrame();
-    if (state.message !== last) { log.push(state); last=state.message; }
-    if (/Force |Bolt returned|Parry|Blocked/.test(state.message)) marks[state.message] ??= i;
-    if (mode !== 'probe') {
-      await shot(`frame-${String(i).padStart(4,'0')}.jpg`,'jpeg');
-      if ([19,91,135,186].includes(i)) await shot(`dojo-${i}.png`,'png');
+  assert.match(await run('document.querySelector("[data-lesson]").value'),/Blade cuts.*0\/3/);
+  assert.equal(await run('document.querySelector("[data-action=next]").hidden'),true);
+  const chapters={}, marks={};
+  let frame=0;
+  const stateExpression = `(()=>{const d=app.dojo;return {time:d.time,message:d.message,success:[...d.success],cuts:d.hits,guards:d.guards,health:d.health,crate:d.crate.mesh.position.toArray(),velocity:d.crate.velocity.toArray(),clip:d.clip?.id,held:d.cast.state?.source,type:d.cast.state?.type,verb:d.cargoEffect?.verb,tracked:!!d.motion,rotation:d.rotation.toArray(),end:d.source.ended}})()`;
+  for (const [action, limit] of [['replay',17],['tracked',4]]) {
+    await run('document.querySelector(".dojo-hud details").open=true');
+    await press(`[data-action=${action}]`);
+    const rows=[]; chapters[action]=rows;
+    for (let i=0;i<limit*fps;i++,frame++) {
+      const state=await run(`${mode === 'probe' ? `app.dojo.update(1/${fps})` : 'app.frame()'};${stateExpression}`);
+      const {message,clip,held,type,verb}=state;
+      const previous=rows.at(-1);
+      if (!previous || message!==previous.message || clip!==previous.clip || held!==previous.held || verb!==previous.verb) rows.push({...state,frame});
+      const mark=(id) => { marks[id] ??= {frame,seconds:frame/fps}; };
+      if (action==='replay') {
+        if (clip) mark(clip);
+        if (message==='Blocked') mark('block');
+        if (type==='grab') mark(held==='nunchuk' ? 'extension-grab' : 'grab');
+        if (verb && ({push:'Force push',pull:'Force pull',throw:'Force throw',drop:'Cargo dropped'})[verb]===message) mark(verb);
+        if (message.includes('Nunchuk input lost')) mark('extension-cancel');
+      } else if (state.tracked && Math.abs(state.rotation[1])>.2 && !clip) mark('tracked-turn');
+      if (mode !== 'probe') {
+        await shot(`frame-${String(frame).padStart(4,'0')}.jpg`,'jpeg');
+      }
     }
   }
-  const results={ engine:await run('navigator.userAgent'), head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), log, marks, errors };
+  const results={ engine:await run('navigator.userAgent'), head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), fps, frames:frame, chapters, marks, errors };
   writeFileSync(join(out,'result.json'),JSON.stringify(results,null,2));
-  if (mode !== 'probe') execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i',join(out,'frame-%04d.jpg'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',join(out,'dojo-replay.mp4')]);
-  const lastFrame=log.at(-1);
-  assert.ok(lastFrame.cuts > 0);
-  for (const id of ['deflect','push','pull','throw']) assert.ok(lastFrame.success.includes(id),`missing ${id}: ${JSON.stringify(lastFrame)}`);
+  const lastFrame=chapters.replay.at(-1);
+  for (const id of ['right','left','overhead','guard','parry','deflect','block','push','pull','grab','drop','throw','extension-grab','extension-cancel','tracked-turn']) assert.ok(marks[id],`Missing rendered beat ${id}`);
+  for (const id of ['right','left','overhead','guard','parry','deflect','push','pull','drop','throw']) assert.ok(lastFrame.success.includes(id),`Missing outcome ${id}`);
+  assert.ok(chapters.replay.find((row) => row.message==='Force push').velocity[2]<0);
+  assert.ok(chapters.replay.find((row) => row.message==='Force pull').velocity[2]>0);
+  const canceled=chapters.replay.find((row) => row.message.includes('Nunchuk input lost'));
+  assert.equal(canceled.held,undefined);
+  assert.ok(canceled.velocity[2]===0);
+  assert.ok(chapters.replay.filter((row) => row.frame>canceled.frame).every((row) => row.velocity[2]===0 && row.message!=='Force throw'));
+  assert.ok(chapters.tracked.some((row) => row.success.includes('tracked-cut')));
+  assert.deepEqual(await run('app.dojo.progress'),{});
+  await run('document.querySelector(".dojo-hud details").open=true');
+  await press('[data-action=mouse]');
+  await run('document.querySelector(".dojo-hud details").open=false');
+  const step = (n) => run(`for(let i=0;i<${n};i++) app.dojo.update(1/${fps})`);
+  for (const letter of ['J','K','L']) {
+    const key={code:`Key${letter}`,key:letter.toLowerCase()};
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',...key});
+    await step(1);
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',...key});
+    await step(13);
+  }
+  assert.match(await run('document.querySelector("[data-lesson]").value'),/Blade cuts.*3\/3/);
+  await press('[data-action=next]');
+  await step(1);
+  results.nextLesson = await run('document.querySelector("[data-lesson]").value');
+  assert.match(results.nextLesson,/Droid defense.*0\/3/);
+  assert.equal(await run('JSON.parse(localStorage.getItem("starwars-dojo-v1"))["lesson:cuts:assisted"]'),1);
   await press('.mode-card[data-mode="force"]');
   await run('app.frame()');
   assert.equal(await run('app.force.active && !app.dojo.active'),true);
   await press('.mode-card[data-mode="casting"]');
   assert.equal(await run('!app.force.active && !app.dojo.active'),true);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({frames:frameCount,fps,lastFrame,marks,errors}));
+  writeFileSync(join(out,'result.json'),JSON.stringify(results,null,2));
+  if (mode !== 'probe') execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i',join(out,'frame-%04d.jpg'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',join(out,'dojo-replay.mp4')]);
+  console.log(JSON.stringify({frames:frame,fps,lastFrame,marks,errors}));
 } finally {
   if(ws) ws.close();
   if(chrome.exitCode == null) chrome.kill('SIGTERM');

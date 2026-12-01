@@ -17,4 +17,7 @@
 .dojo-controls label {display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
 .dojo-controls p {margin:0;font-size:.82rem;color:#deebf7}
 .dojo-controls input[type=file] {max-width:13rem}
+.dojo-lesson {display:grid;justify-items:start;gap:.2rem;font-size:.84rem;color:#ddeaf6}
+.dojo-lesson output {font-weight:750;color:#7bddeb}
+.dojo-lesson button {pointer-events:auto;min-height:40px;padding:.4rem .7rem;background:#173041;color:#f2fbff;border:1px solid #487085;border-radius:.3rem;cursor:pointer}
 @media(max-width:560px) {.dojo-hud{inset:19% 4% auto;gap:.44rem}.dojo-hud details{max-height:45vh}.dojo-controls button{min-height:40px}}

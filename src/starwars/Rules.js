@@ -6,7 +6,7 @@ export const form = (difficulty, wheels) => {
   return { direction: 0.58 + t*0.27 - (wheels ? 0.1 : 0), parry: 140-85*t+(wheels ? 65 : 0), guard: wheels ? 0.56 : 0.24, aim: wheels ? 0.5 : 0.24, telegraph: wheels ? 0.95 : 0.52 };
 };
 export const MOVE = {
-  right: { label: 'Cross cut →', duration: 0.42, poses: [[-1.26,0.28], [-1.52,0.32], [1.14,0.05], [0.85,0.34]] },
+  right: { label: 'Cross cut →', duration: 0.42, poses: [[-1.1,.18], [-1.34,.05], [1.14,-.14], [0.92,.31]] },
   left: { label: 'Cross cut ←', duration: 0.44, poses: [[1.35,0.41], [1.62,0.55], [-1.18,-0.12], [-0.78,0.28]] },
   overhead: { label: 'Overhead', duration: 0.5, poses: [[0.26,1.03], [0.12,1.96], [0.06,-0.64], [0.26,0.6]] },
   guard: { label: 'Guard', duration: 0.16, poses: [[0.65,0.7],[1.26,0.1],[1.5,0],[1.57,0]] },

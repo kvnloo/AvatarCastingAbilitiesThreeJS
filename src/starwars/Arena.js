@@ -1,4 +1,4 @@
-import { AdditiveBlending, BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PointLight, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+import { AdditiveBlending, ArrowHelper, BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PointLight, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 
 const up = new Vector3(0,1,0);
 const lit = (hex, strength = 1) => new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(strength) });
@@ -37,23 +37,29 @@ export function buildArena() {
     return body;
   });
   const crate = new Group(); group.add(crate);
-  box(0.71,0.72,0.7,0,0,0,lit('#3c515d'),crate);
-  for (const x of [-0.26,0.26]) box(0.075,0.73,0.73,x,0,0,rim,crate);
+  const cargo = lit('#68e6ba');
+  box(0.71,0.72,0.7,0,0,0,lit('#285e53'),crate);
+  for (const x of [-0.26,0.26]) box(0.075,0.73,0.73,x,0,0,cargo,crate);
   for (const y of [-0.245,0.245]) box(0.65,0.08,0.72,0,y,0,metal,crate);
-  box(0.26,0.075,0.02,0,0,0.357,amber,crate);
+  for (const z of [-0.356,0.356]) box(0.3,0.16,0.02,0,0,z,cargo,crate);
   const reticle = mesh(new TorusGeometry(0.52,0.015,8,48),cyan); reticle.rotation.x = -Math.PI/2;
   const cylinder = new CylinderGeometry(1,1,1,16);
   const hilt = mesh(cylinder,metal);
   const collar = mesh(cylinder,rim);
-  const core = mesh(cylinder,lit('#e5faff',4));
-  const halo = mesh(cylinder,new MeshBasicMaterial({ color: new Color('#067efd').multiplyScalar(3), transparent:true, opacity:0.38, blending:AdditiveBlending, depthWrite:false }));
+  const core = mesh(cylinder,lit('#c2f9ff',1.15));
+  const bladeRim = mesh(cylinder,lit('#0a74f9',1.15));
+  const halo = mesh(cylinder,new MeshBasicMaterial({ color:'#1678ff', transparent:true, opacity:0.35, blending:AdditiveBlending, depthWrite:false }));
   const ghost = mesh(cylinder,new MeshBasicMaterial({ color: '#63c7e2', transparent:true, opacity:0.22, depthWrite:false }));
-  const flash = mesh(new SphereGeometry(1,18,12),amber);
-  const bolt = mesh(cylinder,amber);
+  const flash = mesh(new TorusGeometry(1,0.09,8,32),lit('#fff3ce'));
+  const bolt = mesh(cylinder,lit('#ff914d'));
+  const returnTip = mesh(new SphereGeometry(.065,14,10),lit('#ff7beb'));
   const signal = mesh(new TorusGeometry(0.45,0.035,8,48),amber);
+  const cargoArrow = new ArrowHelper(up,new Vector3(),1,0x68e6ba,.31,.27); group.add(cargoArrow);
+  const tether = mesh(cylinder,cargo);
+  const gripRing = mesh(new TorusGeometry(.51,.024,8,36),cargo); gripRing.rotation.x = Math.PI/2;
   const light = new PointLight('#67baff', 0, 4); group.add(light);
-  flash.visible = bolt.visible = signal.visible = false;
-  return { group, remotes, crate, reticle, hilt, collar, core, halo, ghost, flash, bolt, signal, light };
+  flash.visible = bolt.visible = returnTip.visible = signal.visible = cargoArrow.visible = tether.visible = gripRing.visible = false;
+  return { group, remotes, crate, reticle, hilt, collar, core, bladeRim, halo, ghost, flash, bolt, returnTip, signal, light, cargoArrow, tether, gripRing };
 }
 
 const axis = new Vector3();

@@ -6,6 +6,7 @@ const matches = (id, tail) => id?.length === 6 && tail.every((byte, i) => id[i] 
 export class WiimoteSource {
   status = 'Disconnected';
   session = null;
+  generation = 0;
 
   async connect(bus, hid = globalThis.navigator?.hid) {
     if (this.session) return;
@@ -43,6 +44,7 @@ export class WiimoteSource {
     if (reportId === 0x20 && b.length >= 6) {
       const flag = b[2] & 2;
       if (s.flags !== null && s.flags !== flag && !s.configuring) {
+        this.generation++;
         s.bus.clear('wiimote');
         this.configure(s).catch(() => { if (this.session === s) this.stop('Extension changed · reconnect'); });
       }
@@ -143,6 +145,7 @@ export class WiimoteSource {
     this.session = null;
     this.status = status;
     if (!s) return;
+    this.generation++;
     clearTimeout(s.rumbleTimer);
     s.waiting?.finish(null);
     s.bus.clear('wiimote');

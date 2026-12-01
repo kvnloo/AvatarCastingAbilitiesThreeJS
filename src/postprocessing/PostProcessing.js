@@ -150,7 +150,7 @@ export class PostProcessing {
       if (target.samples !== samples) { target.samples = samples; target.dispose(); }
     }
 
-    this.bloomPass.strength = post.bloomStrength;
+    this.bloomPass.strength = dojo ? Math.min(.42,post.bloomStrength) : post.bloomStrength;
     this.bloomPass.radius = post.bloomRadius;
     this.bloomPass.threshold = dojo ? Math.min(.29,post.bloomThreshold) : post.bloomThreshold;
     this.bloomPass.enabled = post.enabled && post.bloomStrength > 0.001;

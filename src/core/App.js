@@ -34,6 +34,7 @@ import { Editor } from '../ui/Editor.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
 import { Dojo } from '../starwars/Dojo.js';
+import '../starwars/dojo.css';
 
 const HDR_URL = './hdri/spruit_sunrise.hdr';
 
