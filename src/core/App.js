@@ -45,6 +45,8 @@ import { BodyScanView } from '../calibration/BodyScanView.js';
 import { loadProfile, saveProfile } from '../calibration/bodyScan.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
+import { createFormClassifier } from '../forms/classifier.js';
+import { FormHUD } from '../forms/FormHUD.js';
 
 const HDR_URL = './hdri/spruit_sunrise.hdr';
 
@@ -181,7 +183,15 @@ export class App {
     this.tutorialToggle.addEventListener('click', () => this.toggleTutorial());
     this._mode = null;
     this.setMode(settings.mode);
-    this.selectElement(ELEMENTS[0]);
+    // He is the Avatar: no picker. The form he performs picks the element (src/forms/classifier.js).
+    // A hidden debug override pins one: ?element=fire, or game-control set_element (auto clears it).
+    this.forms = createFormClassifier();
+    this.formHud = new FormHUD();
+    this.formHud.setMode(this._mode);
+    this.elementOverride = null;
+    this.form = this.forms.update(null);
+    this.abilities.select(this.form.element);
+    this.selectElement(new URLSearchParams(location.search).get('element'));
 
     this._focusPoint = new Vector3();
   }
@@ -200,7 +210,6 @@ export class App {
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
-    this.input.on('element', (index) => this.selectElement(ELEMENTS[index]));
     this.input.on('action', (action) => this._handleAction(action));
 
     // One gesture, two meanings — the mode decides what a finished stroke does.
@@ -215,19 +224,11 @@ export class App {
     this.hud.onSound = async () => {
       this.hud.setSound(await this.audio.toggle());
     };
-    this.hud.onSelect = (element) => this.selectElement(element);
     this.hud.onMode = (mode) => this.setMode(mode);
   }
 
   _handleAction(action) {
-    const index = ELEMENTS.indexOf(this.abilities.selected);
     switch (action) {
-      case 'nextElement':
-        this.selectElement(ELEMENTS[(index + 1) % ELEMENTS.length]);
-        break;
-      case 'prevElement':
-        this.selectElement(ELEMENTS[(index - 1 + ELEMENTS.length) % ELEMENTS.length]);
-        break;
       case 'toggleHelp':
         this.hud.toggleHelp();
         break;
@@ -277,10 +278,32 @@ export class App {
     if (this.character.trackedPose) this.character.trackedPose.profile = profile;
   }
 
+  /** Debug override: pin an element (air = wind), or null / 'auto' to go back to form detection. */
   selectElement(element) {
-    if (!element) return;
+    const pinned = element === 'air' ? 'wind' : element;
+    this.elementOverride = ELEMENTS.includes(pinned) ? pinned : null;
+    this.applyForm(this.form);
+  }
+
+  /** The detected (or pinned) element drives moves, effects and the HUD. */
+  applyForm(form) {
+    this.form = form;
+    const element = this.elementOverride ?? form.element;
+    const changed = element !== this.abilities.selected;
     this.abilities.select(element);
-    this.hud.setElement(element);
+    this.formHud.set({ ...form, element, override: !!this.elementOverride });
+    // A soft burst in the new element's colour marks the change on his body, not just the HUD.
+    if (changed && this.character?.position && this.bursts) {
+      const color = getColor(settings[element].lightColor);
+      this.bursts.spawn(BurstMode.AIR, this.character.position.clone().add(new Vector3(0, 1, 0)), {
+        radius: .2, endRadius: .9, life: .5, opacity: .35, colorA: color, colorB: color, colorC: color
+      });
+    }
+  }
+
+  formState() {
+    const { element, confidence, scores, previous, mix, model } = this.form;
+    return { detected: element, element: this.abilities.selected, override: this.elementOverride, confidence, scores, previous, mix, model };
   }
 
   castGesture(gesture, aim, motion = {}, element = this.abilities.selected) {
@@ -341,6 +364,7 @@ export class App {
     this.force.setActive(next === 'force');
     this.forceHud.show(next !== 'walk', next === 'force');
     this.hud.setMode(next);
+    this.formHud?.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
   }
@@ -470,11 +494,16 @@ export class App {
     this.scan.update(sample, performance.now());
     const controlling = !this.paused && !this.character.isSitting ? sample : null;
     this.character.update(dt, controlling, raw);
+    if (casting) this.applyForm(this.forms.update(controlling));
     const bending = casting ? this.poseGestures.update(controlling) : null;
     if (bending) {
-      const { gesture, element, aim, side, speed } = bending;
-      const anchor = element === 'earth' || bending.path ? undefined : this.character.trackedPose?.hand(side);
-      this.castGesture(gesture, aim, { speed, anchor, form: bending }, element);
+      // The gesture says punch/push/pull/lift; his form says which element. A catalog cue
+      // (octopus, shield, flame ring) keeps its own shape only when it is that element's form.
+      const { gesture, aim, side, speed } = bending;
+      const element = this.abilities.selected;
+      const cue = bending.element === element ? bending : undefined;
+      const anchor = element === 'earth' || cue?.path ? undefined : this.character.trackedPose?.hand(side);
+      this.castGesture(gesture, aim, { speed, anchor, form: cue }, element);
     }
     this.poseHud.update(poseEnabled && casting, sample, this.pose.status);
 
@@ -534,6 +563,7 @@ export class App {
     this.lights.dispose();
     this.walk.dispose();
     this.tutorial.dispose();
+    this.formHud.dispose();
     this.spirit?.dispose();
     this.force.dispose();
     this.character.dispose();

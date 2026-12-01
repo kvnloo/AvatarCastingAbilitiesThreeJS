@@ -1,17 +1,16 @@
-import { ELEMENTS, ELEMENT_META, MODES, MODE_META } from '../config/settings.js';
-import { ELEMENT_SIGILS } from './glyphs.js';
+import { MODES, MODE_META } from '../config/settings.js';
 
 /**
- * Heads-up display: mode switch, element selector, controls, live stats and
- * toasts.
+ * Heads-up display: mode switch, controls, live stats and toasts. The element his
+ * form is bending has its own readout (src/forms/FormHUD.js).
  *
- * Plain DOM — no framework. The switches are the only interactive parts; they
- * mirror the keyboard shortcuts and report back through `onSelect` / `onMode`.
+ * Plain DOM — no framework. The mode switch is the only interactive part; it
+ * mirrors the keyboard shortcut and reports back through `onMode`. There is no
+ * element picker.
  */
 export class HUD {
   constructor(root) {
     this.root = root;
-    this.onSelect = null;
     this.onMode = null;
     this.onSound = null;
     this._statsAccumulator = 0;
@@ -37,12 +36,12 @@ export class HUD {
 
       <div class="hud__panel hud__help">
         <div><strong>Hold left mouse</strong> — draw a path on the ground</div>
-        <div><strong>Release</strong> — cast the selected element</div>
+        <div><strong>Release</strong> — cast the element your form is bending</div>
         <div><strong>Right drag</strong> — orbit the camera</div>
         <div><strong>Scroll</strong> — zoom in / out</div>
         <div style="margin-top:6px">
-          <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> elements &nbsp;
-          <kbd>Q</kbd><kbd>E</kbd> cycle
+          Element follows your form: flowing circles = water, low wide stance = earth,<br>
+          fast straight strikes = fire, circles while stepping = air
         </div>
         <div><kbd>G</kbd> editor &nbsp; <kbd>C</kbd> clear &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>H</kbd> hide</div>
         <div><kbd>T</kbd> sit / stand &nbsp; <kbd>M</kbd> cast / walk / force</div>
@@ -59,29 +58,7 @@ export class HUD {
         <span class="hud__modes-key">M</span>
       </div>
 
-      <div class="hud__elements">
-        ${ELEMENTS.map((element, index) => {
-          const meta = ELEMENT_META[element];
-          return `
-            <div class="element-card" data-element="${element}" style="--accent:${meta.accent}">
-              <div class="element-card__key">${index + 1}</div>
-              <div class="element-card__glyph">${ELEMENT_SIGILS[element] ?? meta.glyph}</div>
-              <div class="element-card__label">${meta.label}</div>
-            </div>`;
-        }).join('')}
-      </div>
-
-
     `;
-
-    this.cards = new Map();
-    for (const card of root.querySelectorAll('.element-card')) {
-      this.cards.set(card.dataset.element, card);
-      card.addEventListener('pointerdown', (event) => {
-        event.stopPropagation();
-        this.onSelect?.(card.dataset.element);
-      });
-    }
 
     this.modeCards = new Map();
     for (const card of root.querySelectorAll('.mode-card')) {
@@ -104,18 +81,9 @@ export class HUD {
     this.sound = root.querySelector('[data-sound]');
     this.sound.addEventListener('click', () => this.onSound?.());
     this.blurb = root.querySelector('[data-blurb]');
-    this.elements = root.querySelector('.hud__elements');
   }
 
-  setElement(element) {
-    for (const [key, card] of this.cards) {
-      card.classList.toggle('is-active', key === element);
-    }
-    const meta = ELEMENT_META[element];
-    if (meta) this.showToast(`${meta.hint} selected`);
-  }
-
-  /** Reflect the interaction mode. Walk mode dims the (unused) element picker. */
+  /** Reflect the interaction mode. */
   setMode(mode) {
     for (const [key, card] of this.modeCards) {
       card.classList.toggle('is-active', key === mode);
@@ -124,7 +92,6 @@ export class HUD {
     const meta = MODE_META[mode];
     if (!meta) return;
     this.blurb.textContent = meta.blurb;
-    this.elements.classList.toggle('is-dimmed', mode === 'walk');
   }
 
   toggleHelp() {

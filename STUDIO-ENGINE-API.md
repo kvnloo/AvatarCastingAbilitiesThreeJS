@@ -12,7 +12,7 @@ curl -fsS --max-time 6 -H 'Content-Type: application/json' \
 | --- | --- | --- |
 | `get_state` | None. Returns scene, element, mode, available `scenes`, `modes`, and `moves`, active moves, sensors, targets, difficulty, training wheels, and immersive settings. | `{"command":"get_state"}` |
 | `load_scene` | `id` from `get_state.scenes`. Loads the arena in Explore mode and returns `scene`. Select Watch or Duel in the picker to start a scripted fight. | `{"command":"load_scene","id":"final-agni-kai"}` |
-| `set_element` | `element`: `fire`, `water`, `earth`, or `wind`. `air` maps to `wind`. Returns `element`. | `{"command":"set_element","element":"water"}` |
+| `set_element` | Debug override; normally his form picks the element. `element`: `fire`, `water`, `earth`, or `wind` (`air` maps to `wind`) pins it; `auto` returns to form detection. Returns `element` and `override`. `get_state.form` shows the detected element, confidence and scores. | `{"command":"set_element","element":"water"}` |
 | `cast` | Exactly one of `move` from `get_state.moves` or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim` has `x` and `y` from −1 to 1. Defaults to center. Returns move and element. | `{"command":"cast","move":"water-push","aim":{"x":0,"y":0}}` |
 | `set_mode` | `mode` from `get_state.modes`. Accepted names are `cast`, `walk`, `force`, `dojo`, and `hp`. Unavailable modes return `mode_unavailable`. | `{"command":"set_mode","mode":"force"}` |
 | `spawn` | `target`: `left`, `center`, or `right`. Adds a practice marker. Returns target and `spawned`. | `{"command":"spawn","target":"center"}` |

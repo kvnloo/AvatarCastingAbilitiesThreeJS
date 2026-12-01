@@ -37,7 +37,7 @@ For relative asks, multiply the current value: "stronger" or "more" by about 1.5
 | --- | --- |
 | Make the smoothing stronger | Read `tuning.smoothing.value`, then e.g. `{"command":"tune","key":"smoothing","value":1.5}` |
 | Switch to the earth scene / show me the Agni Kai | Read `get_state.scenes`; `{"command":"load_scene","id":"..."}` only with an ID the game reports (earth: `earth-rumble`). |
-| Switch to water | `{"command":"set_element","element":"water"}` |
+| Pin water (debug; normally his form picks it) | `{"command":"set_element","element":"water"}` · back to form detection: `{"command":"set_element","element":"auto"}` |
 | Cast a water push | `{"command":"cast","move":"water-push"}` |
 | Cast a punch at screen center | `{"command":"cast","gesture":"punch","aim":{"x":0,"y":0}}` |
 | Switch to Force mode | `{"command":"set_mode","mode":"force"}` |

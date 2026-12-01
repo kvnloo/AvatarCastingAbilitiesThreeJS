@@ -151,22 +151,6 @@ body {
   font-size: 13px;
 }
 
-.hud__elements {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  pointer-events: auto;
-}
-
-/* The element picker is meaningless while walking — keep it visible but quiet. */
-.hud__elements.is-dimmed {
-  opacity: 0.32;
-  filter: saturate(0.35);
-}
-
 .hud__modes {
   position: absolute;
   left: 50%;
@@ -224,71 +208,6 @@ body {
   padding: 0 10px 0 6px;
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: var(--ui-text-dim);
-}
-
-.element-card {
-  position: relative;
-  width: 86px;
-  padding: 10px 8px 9px;
-  border-radius: var(--ui-radius);
-  border: 1px solid var(--ui-border);
-  background: var(--ui-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--ui-shadow);
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-  user-select: none;
-}
-
-.element-card:hover {
-  transform: translateY(-3px);
-  background: rgba(20, 28, 38, 0.7);
-}
-
-.element-card.is-active {
-  border-color: var(--accent, var(--ui-accent));
-  background: rgba(20, 28, 38, 0.82);
-  box-shadow: 0 0 0 1px var(--accent, var(--ui-accent)) inset, 0 8px 28px rgba(0, 0, 0, 0.5),
-    0 0 26px -6px var(--accent, var(--ui-accent));
-}
-
-.element-card__glyph {
-  font-size: 22px;
-  line-height: 1;
-  color: var(--accent, var(--ui-accent));
-  text-shadow: 0 0 14px var(--accent, var(--ui-accent));
-}
-
-/* Inline sigils: sized like the old text glyph, glow via filter instead. */
-.element-card__glyph .glyph-svg {
-  display: block;
-  width: 30px;
-  height: 30px;
-  margin: 1px auto 0;
-  filter: drop-shadow(0 0 6px var(--accent, var(--ui-accent)));
-  transition: filter 0.18s ease;
-}
-
-.element-card.is-active .glyph-svg {
-  filter: drop-shadow(0 0 10px var(--accent, var(--ui-accent)));
-}
-
-.element-card__label {
-  margin-top: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.element-card__key {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  font-size: 10px;
   color: var(--ui-text-dim);
 }
 
@@ -408,9 +327,6 @@ body {
   .hud__stats {
     display: none;
   }
-  .element-card {
-    width: 68px;
-  }
   .hud__modes {
     bottom: 108px;
   }
@@ -481,9 +397,9 @@ body {
   padding: 0.4em 0.7em;
 }
 .hud__title a { pointer-events: auto; }
-.hud__stats, .hud__help, .hud__modes-key, .element-card__key { display: none; }
+.hud__stats, .hud__help, .hud__modes-key { display: none; }
 .hud__help.is-visible { display: block; }
-.mode-card, .element-card__label, .force-panel__title, .force-panel__setup summary {
+.mode-card, .force-panel__title, .force-panel__setup summary {
   font-size: clamp(14px, 1.55vw, 25px);
 }
 .force-panel { top: 5vh; right: 4vw; left: auto; min-width: 0; max-width: min(40vw, 570px); max-height: 72vh; overflow: auto; }

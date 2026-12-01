@@ -85,6 +85,7 @@ export class GameCommands {
         return {
           mode: settings.mode === 'casting' ? 'cast' : settings.mode,
           element: app.abilities.selected,
+          form: app.formState(),
           scene: app.sceneId,
           scenes: [...app.sceneLoaders.keys()],
           modes: MODES.map((mode) => mode === 'casting' ? 'cast' : mode),
@@ -135,14 +136,15 @@ export class GameCommands {
         return { reset: scope, targets: [...this.targets.keys()] };
       }
       case 'set_element':
-        app.selectElement(command.element === 'air' ? 'wind' : command.element);
-        return { element: app.abilities.selected };
+        // Debug override only: the element normally comes from his form. 'auto' hands it back.
+        app.selectElement(command.element);
+        return { element: app.abilities.selected, override: app.elementOverride };
       case 'cast': {
         const move = command.move ? moves.get(command.move) : { gesture: command.gesture };
         if (!move) return { error: 'unknown_move' };
         if (app.paused) return { error: 'game_paused' };
-        if (move.element) app.selectElement(move.element);
-        const ability = app.castGesture(move.gesture, command.aim ?? { x: 0, y: 0 });
+        // A named move casts its own element once; it doesn't change what his form is bending.
+        const ability = app.castGesture(move.gesture, command.aim ?? { x: 0, y: 0 }, {}, move.element ?? app.abilities.selected);
         if (!ability) return { error: 'cast_unavailable' };
         if (ability === true) return { move: move.gesture, element: app.abilities.selected };
         return { move: ability.move, element: ability.element };

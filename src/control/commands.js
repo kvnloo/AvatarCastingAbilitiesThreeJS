@@ -11,7 +11,7 @@ const aim = (v) => record(v) && Object.keys(v).length === 2 && axis(v.x) && axis
 export const gestures = ['punch', 'push', 'pull', 'lift'];
 const layouts = {
   get_state: {},
-  set_element: { element: oneOf('fire', 'water', 'earth', 'wind', 'air') },
+  set_element: { element: oneOf('fire', 'water', 'earth', 'wind', 'air', 'auto') },
   cast: { 'move?': id, 'gesture?': oneOf(...gestures), 'aim?': aim },
   set_mode: { mode: oneOf('cast', 'walk', 'force', 'dojo', 'hp') },
   load_scene: { id },

@@ -12,7 +12,7 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `command` | Fields |
 | --- | --- |
 | `get_state` | None. Returns current mode, element, scene, available modes/scenes/moves, active moves, sensor status and training settings. |
-| `set_element` | `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias). |
+| `set_element` | Debug override. The element normally comes from his form (`src/forms/classifier.js`). `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias) pins one; `auto` returns to form detection. Also `?element=fire` in the URL. |
 | `cast` | Exactly one of `move` (see `get_state.moves`) or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim`: `{x,y}` in normalized screen coordinates, center by default. |
 | `set_mode` | `mode`: `cast`, `walk`, `force`, `dojo`, or `hp`. Modes absent from the current game return `mode_unavailable`. |
 | `load_scene` | `id` from `get_state.scenes`. Staging has `sandbox`; the scenes branch owns arena content and the picker. |
