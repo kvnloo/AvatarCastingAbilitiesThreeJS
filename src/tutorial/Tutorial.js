@@ -442,4 +442,20 @@ export class Tutorial {
   }
 
   dispose() { this.setActive(false); this.el.remove(); }
+
+  /** Dev hot swap (src/dev/hotSwap.js): a rebuilt overlay takes over the live one's place and state. */
+  hotRestore(prev) {
+    const { element, lesson, input, simFocus } = prev;
+    const active = !prev.el.hidden;
+    for (const key of ['assist', 'precision', 'focus', 'focus-level']) {
+      if (this.n[key].type === 'checkbox') this.n[key].checked = prev.n[key].checked;
+      else this.n[key].value = prev.n[key].value;
+    }
+    prev.el.replaceWith(this.el);
+    prev.dispose();
+    this.simFocus = simFocus;
+    this.syncRules();
+    this.selectElement(element, lesson.id);
+    if (active) { this.setActive(true); this.setInput(input); }
+  }
 }

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { readFileSync } from 'node:fs';
 import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
 import { gameControlServer } from './server/game-control.js';
+import { hotSwap, watchIgnored } from './server/hot-swap.js';
 
 /**
  * Dev-only bridges for Force mode. Both run server-side so secrets never reach
@@ -61,11 +62,13 @@ const cameras = Object.fromEntries([['s22', cameraEnv.BODY_MJPEG_URL], ['s25', c
 export default defineConfig({
   base: './',
   define: { __BODY_CAMERAS__: JSON.stringify(Object.keys(cameras)) },
-  plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
+  // hotSwap: saves patch the running game (camera, tracker and scene stay up) instead of reloading the tab.
+  plugins: [hotSwap(), bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
   server: {
     host: '127.0.0.1',
     port: 5173,
     open: false,
+    watch: { ignored: [watchIgnored(import.meta.dirname)] },
     proxy: {
       ...Object.fromEntries(Object.entries(cameras).map(([name, url]) => [
         name === 's22' ? '^/body-camera(?:\\?|$)' : `^/body-camera-${name}(?:\\?|$)`,

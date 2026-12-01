@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
-import { orientation } from '../src/force/SensorBus.js';
+import { srcModule } from './src-module.js';
 
 export function loopbackRequest(req) {
   const host = req.headers.host ?? '';
@@ -13,7 +13,9 @@ export function loopbackRequest(req) {
 export function bodySyncServer(code) {
   return {
     name: 'body-sync',
-    configureServer({ httpServer, middlewares }) {
+    configureServer(server) {
+      const { httpServer, middlewares } = server;
+      const sensors = srcModule(server, '/src/force/SensorBus.js');
       middlewares.use((req, res, next) => {
         if (/^\/(?:body-camera(?:-[a-z0-9]+)?|neuro|oura)(?:[/?]|$)/.test(req.url) && !loopbackRequest(req)) {
           res.writeHead(403).end();
@@ -41,11 +43,12 @@ export function bodySyncServer(code) {
           let last = -Infinity;
           ws.on('error', () => ws.terminate());
           ws.on('close', () => { if (peers.get(role) === ws) peers.delete(role); });
-          ws.on('message', (bytes, binary) => {
+          ws.on('message', async (bytes, binary) => {
             if (role !== 'phone' || binary || peers.get(role) !== ws) return;
             const now = performance.now();
             if (now - last < 8) return;
             try {
+              const { orientation } = await sensors();
               const pose = JSON.parse(bytes.toString());
               if (!orientation(pose)) return;
               last = now;

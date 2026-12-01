@@ -1,12 +1,12 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
-import { validCommand } from '../src/control/commands.js';
 import { loopbackRequest } from './body-sync.js';
+import { srcModule } from './src-module.js';
 
 const commandPath = '/game-control/command';
 const gamePath = '/game-control/game';
 
-async function readCommand(req) {
+async function readCommand(req, validCommand) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
@@ -23,8 +23,10 @@ export function gameControlServer({ token = '', audit = (row) => console.info('[
   const secret = Buffer.from(token);
   return {
     name: 'game-control',
-    configureServer({ httpServer, middlewares }) {
+    configureServer(server) {
+      const { httpServer, middlewares } = server;
       if (!httpServer) return;
+      const commands = srcModule(server, '/src/control/commands.js');
       const sockets = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024 });
       let game;
       let pending;
@@ -85,11 +87,18 @@ export function gameControlServer({ token = '', audit = (row) => console.info('[
         const now = performance.now();
         if (now - windowStart >= 1000) { windowStart = now; count = 0; }
         if (count >= 8 || reading >= 4) return reply(429, { error: 'rate_limited' });
+        let validCommand;
+        try {
+          ({ validCommand } = await commands());
+        } catch (error) {
+          console.error('[game-control] command schema failed to load', error);
+          return reply(500, { error: 'commands_unavailable' });
+        }
         count++;
         reading++;
         const deadline = setTimeout(() => req.destroy(), 2000);
         try {
-          command = await readCommand(req);
+          command = await readCommand(req, validCommand);
         } catch (error) {
           return reply(error.message === 'body_too_large' ? 413 : 400, { error: 'invalid_command' });
         } finally {
