@@ -1,7 +1,9 @@
 import { accelCalibration, parseWiimote } from './WiimoteReports.js';
 
 const devices = [0x0306, 0x0330].map((productId) => ({ vendorId: 0x057e, productId }));
-const matches = (id, tail) => id?.length === 6 && tail.every((byte, i) => id[i] === byte);
+const matches = (id, bytes) => id?.length === 6 && bytes.every((byte, i) => id[i] === byte);
+const motionPlusId = (id, bank, mode) =>
+  (id?.[0] === 0 || id?.[0] === 1) && matches(id, [id[0],0,bank,0x20,mode,5]);
 
 export class WiimoteSource {
   status = 'Disconnected';
@@ -103,16 +105,27 @@ export class WiimoteSource {
       await this.write(s, 0xa400f0, [0x55]);
       await this.write(s, 0xa400fb, [0]);
     }
-    const ext = s.flags || matches(motion, [0,0,0xa6,0x20,0,5]) ? await this.read(s, 0xa400fa, 6) : null;
+    const hasMotionPlus = motionPlusId(motion, 0xa6, 0);
+    const ext = s.flags || hasMotionPlus ? await this.read(s, 0xa400fa, 6) : null;
     if (matches(ext, [0,0,0xa4,0x20,0,0])) s.extension = 'nunchuk';
-    if (matches(ext, [0,0,0xa4,0x20,4,5])) s.extension = 'gyro';
-    if (matches(ext, [0,0,0xa4,0x20,5,5])) s.extension = 'gyro+nunchuk';
-    if (matches(motion, [0,0,0xa6,0x20,0,5])) {
-      const pass = s.extension === 'nunchuk';
-      await this.write(s, 0xa600fe, [pass ? 5 : 4]);
-      const active = await this.read(s, 0xa400fa, 6);
-      if (matches(active, [0,0,0xa4,0x20,pass ? 5 : 4,5])) s.extension = pass ? 'gyro+nunchuk' : 'gyro';
+    if (motionPlusId(ext, 0xa4, 4)) s.extension = 'gyro';
+    if (motionPlusId(ext, 0xa4, 5)) s.extension = 'gyro+nunchuk';
+    if (hasMotionPlus) {
+      const mode = s.extension === 'nunchuk' ? 5 : 4;
+      if (await this.write(s, 0xa600fe, [mode])) {
+        s.extension = 'none';
+        // MotionPlus can stop responding briefly while it maps to A4.
+        for (let attempt = 0; attempt < 3 && this.session === s; attempt++) {
+          const active = await this.read(s, 0xa400fa, 6);
+          if (motionPlusId(active, 0xa4, mode)) {
+            s.extension = mode === 5 ? 'gyro+nunchuk' : 'gyro';
+            break;
+          }
+          if (attempt < 2 && this.session === s) await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+      }
     }
+    if (this.session !== s) return;
     const withExtension = s.extension !== 'none';
     let ir = false;
     try {
