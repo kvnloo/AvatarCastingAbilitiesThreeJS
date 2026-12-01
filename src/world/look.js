@@ -14,7 +14,7 @@ export const look = {
   "env": 0.3,
   "fogNear": 20,
   "fogFar": 67,
-  "roughness": 0.83,
+  "roughness": 0.744,
   "metalness": 0,
   "glow": 0.85,
   "post": {
@@ -22,7 +22,7 @@ export const look = {
     "bloomStrength": 0.488,
     "bloomRadius": 0.72,
     "bloomThreshold": 0.72,
-    "vignette": 0.52,
+    "vignette": 0.572,
     "contrast": 1.12,
     "saturation": 0.977,
     "temperature": 0.02,
