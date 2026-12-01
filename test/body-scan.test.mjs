@@ -147,3 +147,27 @@ test('markCue sends him back to the scanned mark', () => {
   assert.match(markCue(off, profile), /centre/);
   assert.equal(markCue(body().image, null), '');
 });
+
+test('a T-pose hold seen by both phones saves an S25 calibration; one phone saves none', () => {
+  const side = (sample) => {
+    const a = -Math.PI / 3; // the S25 sits 60° round from the S22
+    const world = sample.world.map((p) => ({ ...p, x: Math.cos(a) * p.x + Math.sin(a) * p.z, z: -Math.sin(a) * p.x + Math.cos(a) * p.z }));
+    return { ...sample, world };
+  };
+  const scanWith = (secondary) => {
+    let scan = freshScan(), t = 0;
+    [scan, t] = run(scan, () => body(), 900, t);
+    [scan, t] = run(scan, () => body({ raise: 16 }), 600, t);
+    [scan, t] = run(scan, () => ({ ...body({ arms: 't' }), ...(secondary && { secondary: { at: t, ...side(body({ arms: 't' })) } }) }), 1600, t);
+    return scan;
+  };
+  const both = scanWith(true);
+  assert.equal(both.step, 'done');
+  const { s25 } = both.profile;
+  assert.ok(s25 && s25.rms < 1e-6, 'calibrated');
+  assert.ok(Math.abs(Math.atan2(s25.rotation[2], s25.rotation[8]) - Math.PI / 3) < 1e-6, 'the S25 is 60° round');
+  assert.ok(parseProfile(both.profile)?.s25, 'the calibration survives storage');
+  assert.equal(scanWith(false).profile.s25, undefined);
+  const broken = parseProfile({ ...both.profile, s25: { v: 1, rotation: [1, 2] } });
+  assert.ok(broken && broken.s25 === undefined, 'a bad calibration drops only the S25, not his proportions');
+});

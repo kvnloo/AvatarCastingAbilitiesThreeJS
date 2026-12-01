@@ -37,6 +37,9 @@ import { PostProcessing } from '../postprocessing/PostProcessing.js';
 import { HUD, LoadingScreen } from '../ui/HUD.js';
 import { Editor } from '../ui/Editor.js';
 import { PoseSource } from '../pose/PoseSource.js';
+import { TwoCameraFusion } from '../pose/fusion.js';
+import { s22Feed, s25Feed } from '../force/sources/CameraFeed.js';
+import { mountCameraViewport } from '../ui/CameraViewport.js';
 import { PoseHUD } from '../pose/PoseHUD.js';
 import { PoseGestures } from '../pose/PoseGestures.js';
 import { Tutorial } from '../tutorial/Tutorial.js';
@@ -150,6 +153,9 @@ export class App {
       toast: (message) => this.hud.showToast(message)
     });
     this.pose = new PoseSource();
+    // The S25 is a second view: its own tracker, fused into the S22's samples once the body scan calibrated it.
+    this.sidePose = new PoseSource(s25Feed, 'S25');
+    this.fusion = new TwoCameraFusion();
     // Body scan: his profile locks left/right in PoseSource and gives the rig his proportions as targets.
     this.profile = loadProfile(localStorage);
     this.scan = new BodyScanView(document.body, {
@@ -159,6 +165,7 @@ export class App {
     });
     document.getElementById('scan-toggle').addEventListener('click', () => this.scan.start());
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force, this.pose);
+    if (typeof __BODY_CAMERAS__ !== 'undefined' && __BODY_CAMERAS__.includes('s25')) mountCameraViewport(null, this.sidePose, { feed: s25Feed, name: 'S25' });
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
     // The tutorial is an overlay on the live game (any mode), not a mode or screen of its own.
@@ -490,8 +497,14 @@ export class App {
     // Full-body tracking runs in cast mode, in the tutorial overlay (any mode) and during the body scan.
     const casting = this._mode === 'casting';
     const poseEnabled = (casting || this.tutorial.tracking || this.scan.active) && !hand.session && !replay && !demo;
-    const sample = this.pose.read(performance.now(), poseEnabled);
-    this.scan.update(sample, performance.now());
+    const now = performance.now();
+    const primary = this.pose.read(now, poseEnabled);
+    // The S25 tracks while it is the second phone and the scan needs it or has calibrated it.
+    const sideEnabled = poseEnabled && s22Feed.source !== 's25' && (this.scan.active || !!this.profile?.s25);
+    const side = this.sidePose.read(now, sideEnabled);
+    this.scan.update(primary && side ? { ...primary, secondary: side } : primary, now);
+    // Fused samples are still suggestions: the rig clamps and blends them like any S22 sample.
+    const sample = this.fusion.update(primary, side, this.profile?.s25, now);
     const controlling = !this.paused && !this.character.isSitting ? sample : null;
     this.character.update(dt, controlling, raw);
     if (casting) this.applyForm(this.forms.update(controlling));
@@ -553,6 +566,7 @@ export class App {
   dispose() {
     this.stop();
     this.pose.stop();
+    this.sidePose.stop();
     this.scenes.dispose();
     this.input.dispose();
     this.audio.dispose();

@@ -56,8 +56,9 @@ export class BodyScanView {
     if (step === 'done' && was !== 'done') {
       this.onSave(profile);
       const cm = (m) => `${Math.round(m * 100)} cm`;
+      const s25 = profile.s25 ? ` · S25 calibrated (±${cm(profile.s25.rms)})` : this.state.s25Missed ? ' · S25 views did not match, playing on the S22' : '';
       this.n.result.textContent = `Facing ${profile.facing === 'camera' ? 'the camera' : 'away'} · left/right ${profile.swap ? 'swapped to match you' : 'as labelled'} · ` +
-        `shoulders ${cm(profile.shoulderWidth)} · arm ${cm(profile.segments.upperArm + profile.segments.forearm)} · leg ${cm(profile.segments.thigh + profile.segments.shin)}`;
+        `shoulders ${cm(profile.shoulderWidth)} · arm ${cm(profile.segments.upperArm + profile.segments.forearm)} · leg ${cm(profile.segments.thigh + profile.segments.shin)}${s25}`;
       this.n.cancel.textContent = 'Close';
       this.timer = setTimeout(() => this.stop(), 6000);
     }

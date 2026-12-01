@@ -8,19 +8,42 @@ const paths = [
   [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [17, 0]
 ];
 
-export function mountCameraViewport(hand, pose, { dashboard = false } = {}) {
+// A phone streaming but showing nothing (lens down, camera blocked) sends pure black frames under
+// DroidCam's caption strip. Below this peak brightness (0..255) the card says so instead of "live".
+const DARK_PEAK = 12;
+
+/**
+ * One phone's corner preview. `hand` (S22 only) draws hand tracking, `pose` the body skeleton;
+ * `feed` and `name` pick the phone (the S25 card stacks above the S22's).
+ */
+export function mountCameraViewport(hand, pose, { dashboard = false, feed = s22Feed, name = 'S22' } = {}) {
   const view = document.createElement('aside');
-  view.id = 's22-preview';
+  view.id = `${name.toLowerCase()}-preview`;
+  view.className = dashboard ? 'camera-preview dashboard-camera' : 'camera-preview';
   view.dataset.state = 'reconnecting';
-  view.setAttribute('aria-label', dashboard ? 'S22 camera preview' : 'S22 camera preview, V to toggle');
-  if (dashboard) view.className = 'dashboard-camera';
+  view.setAttribute('aria-label', dashboard ? `${name} camera preview` : `${name} camera preview, V to toggle`);
   view.innerHTML = `<canvas width="320" height="180" aria-hidden="true"></canvas>
-    <span class="s22-preview__tag">S22${dashboard ? '' : ' <kbd>V</kbd>'}</span>
-    <span class="s22-preview__status" role="status">Camera reconnecting</span>
-    <span class="s22-preview__cue" role="status" hidden></span>`;
+    <span class="camera-preview__tag">${name}${dashboard ? '' : ' <kbd>V</kbd>'}</span>
+    <span class="camera-preview__status" role="status">${name} reconnecting</span>
+    <span class="camera-preview__cue" role="status" hidden></span>`;
   document.body.append(view);
-  const cue = view.querySelector('.s22-preview__cue');
+  const cue = view.querySelector('.camera-preview__cue');
+  const status = view.querySelector('.camera-preview__status');
   const canvas = view.querySelector('canvas');
+  const probe = new OffscreenCanvas(16, 16).getContext('2d', { willReadFrequently: true });
+  let dark = false;
+  let probedAt = -Infinity;
+  /** About once a second: is the picture all black below the caption strip? */
+  const probeDark = (image, at) => {
+    if (at - probedAt < 1000) return;
+    probedAt = at;
+    probe.drawImage(image, 0, image.height * 0.1, image.width, image.height * 0.9, 0, 0, 16, 16);
+    const { data } = probe.getImageData(0, 0, 16, 16);
+    let peak = 0;
+    for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, data[i], data[i + 1], data[i + 2]);
+    dark = peak < DARK_PEAK;
+    status.textContent = dark ? `${name} connected · no picture (lens covered or phone lying flat?)` : `${name} reconnecting`;
+  };
   const ctx = canvas.getContext('2d');
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -81,9 +104,10 @@ export function mountCameraViewport(hand, pose, { dashboard = false } = {}) {
         dots(points.map(([px, py]) => [x + px * w, y + py * h]), 2, '#fff');
       }
     }
-    if (view.dataset.state !== 'live') view.dataset.state = 'live';
+    const state = dark ? 'dark' : 'live';
+    if (view.dataset.state !== state) view.dataset.state = state;
   };
-  const unsubscribe = hand.preview((hands, at) => {
+  const unsubscribe = hand?.preview((hands, at) => {
     sample = { hands, at };
     paint();
   });
@@ -94,14 +118,19 @@ export function mountCameraViewport(hand, pose, { dashboard = false } = {}) {
     cue.hidden = !text;
     paint();
   });
-  s22Feed.subscribe((next, at) => {
+  feed.subscribe((next, at) => {
     frame = next;
     frameAt = at;
     if (!frame) {
       sample = null;
       body = null;
+      dark = false;
+      status.textContent = `${name} reconnecting`;
       view.dataset.state = 'reconnecting';
-    } else paint();
+    } else {
+      probeDark(frame, at);
+      paint();
+    }
   }, signal);
 
   if (!dashboard) addEventListener('keydown', (event) => {
@@ -110,5 +139,5 @@ export function mountCameraViewport(hand, pose, { dashboard = false } = {}) {
     view.hidden = !view.hidden;
     if (!view.hidden) paint();
   }, { signal });
-  return { view, destroy() { unsubscribe(); lifetime.abort(); view.remove(); } };
+  return { view, destroy() { unsubscribe?.(); lifetime.abort(); view.remove(); } };
 }

@@ -30,7 +30,6 @@ function hideAbsent(data, presence) {
 }
 
 export class PoseSource {
-  status = 'Starting S22…';
   sample = null;
   presence = new BodyPresence();
   session = null;
@@ -38,6 +37,13 @@ export class PoseSource {
   /** Left/right lock from the body scan (calibration/bodyScan.js). */
   swap = false;
   #preview = null;
+
+  /** One tracker per phone: `feed` is its CameraFeed, `name` labels its status. */
+  constructor(feed = s22Feed, name = 'S22') {
+    this.feed = feed;
+    this.name = name;
+    this.status = `Starting ${name}…`;
+  }
 
   /** Every pose frame (even without a full torso) for the camera overlay; null on drop. */
   preview(emit) {
@@ -86,7 +92,7 @@ export class PoseSource {
       });
       clearTimeout(watchdog);
       signal.throwIfAborted();
-      this.status = 'Connecting to S22…';
+      this.status = `Connecting to ${this.name}…`;
       let busy = false;
       let last = -Infinity;
       let droppedAt = -Infinity;
@@ -108,7 +114,7 @@ export class PoseSource {
         }
         this.status = !presence.present && presence.epoch ? 'Out of frame · step back in' : 'Step back until shoulders and hips are visible';
       };
-      s22Feed.subscribe(async (canvas, at) => {
+      this.feed.subscribe(async (canvas, at) => {
         if (!canvas) {
           droppedAt = performance.now();
           this.sample = null;
@@ -138,7 +144,7 @@ export class PoseSource {
     console.warn('[PoseSource]', message);
     this.stop();
     this.retryAt = performance.now() + 3000;
-    this.status = 'S22 tracking unavailable · retrying';
+    this.status = `${this.name} tracking unavailable · retrying`;
   }
 
   stop() {

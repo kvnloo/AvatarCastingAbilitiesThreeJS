@@ -98,7 +98,10 @@ export class GameCommands {
           immersive: this.immersive.active,
           immersiveEnabled: this.immersive.enabled,
           tuning: tuning(),
-          camera: { source: s22Feed.source, available: cameras },
+          camera: { source: s22Feed.source, available: cameras, fusion: {
+            calibrated: !!app.profile?.s25, rms: app.profile?.s25?.rms ?? null,
+            weight: app.fusion.weight, s25: app.sidePose.session ? app.sidePose.status : 'idle'
+          } },
           tutorial: this.tutorialState(),
           scan: this.scanState()
         };

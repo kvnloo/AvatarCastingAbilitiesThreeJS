@@ -7,11 +7,12 @@ export class CameraFeed {
   #open;
   #retryMs;
 
-  #source = 's22';
+  #source;
 
-  constructor(open = (onFrame, signal, source) => new MjpegCameraSource(source).run(onFrame, signal), retryMs = 1000) {
+  constructor(open = (onFrame, signal, source) => new MjpegCameraSource(source).run(onFrame, signal), retryMs = 1000, source = 's22') {
     this.#open = open;
     this.#retryMs = retryMs;
+    this.#source = source;
   }
 
   get source() { return this.#source; }
@@ -67,3 +68,5 @@ export class CameraFeed {
 }
 
 export const s22Feed = new CameraFeed();
+/** The second phone: a side view for two-camera fusion (pose/fusion.js). */
+export const s25Feed = new CameraFeed(undefined, undefined, 's25');

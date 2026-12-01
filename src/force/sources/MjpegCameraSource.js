@@ -1,4 +1,13 @@
 const MAX_FRAME = 2 * 1024 * 1024;
+/**
+ * Where each phone's MJPEG comes from, tried in order. DroidCam serves one client at a time, so
+ * camhub (rift-jarvis/jarvis/camhub.py, 127.0.0.1:18790) holds each phone once and fans it out;
+ * the S25 tries camhub first and falls back to the dev server's /body-camera-s25 proxy.
+ */
+export const CAMERA_URLS = {
+  s22: ['./body-camera'],
+  s25: ['http://127.0.0.1:18790/s25', './body-camera-s25']
+};
 const encoder = new TextEncoder();
 
 function boundaryAt(bytes, marker, offset = 0) {
@@ -93,10 +102,21 @@ export class MjpegCameraSource {
     };
     arm();
     try {
-      const response = await fetch(this.source === 's22' ? './body-camera' : `./body-camera-${this.source}`, {
-        signal, cache: 'no-store', headers: { Accept: 'multipart/x-mixed-replace' }
-      });
-      for await (const frame of jpegFrames(response)) {
+      let frames;
+      for (const url of CAMERA_URLS[this.source] ?? [`./body-camera-${this.source}`]) {
+        // A busy DroidCam answers 200 with an HTML page: only a multipart stream counts.
+        const response = await fetch(url, { signal, cache: 'no-store', headers: { Accept: 'multipart/x-mixed-replace' } }).catch(() => {
+          signal.throwIfAborted();
+          return null;
+        });
+        if (response?.ok && response.headers.get('content-type')?.startsWith('multipart/')) {
+          frames = jpegFrames(response);
+          break;
+        }
+        await response?.body?.cancel().catch(() => {});
+      }
+      if (!frames) throw new Error(`No MJPEG stream for ${this.source}`);
+      for await (const frame of frames) {
         const at = performance.now();
         arm();
 

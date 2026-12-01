@@ -1,3 +1,5 @@
+import { calibrate } from '../pose/fusion.js';
+
 /**
  * Body scan: stand in frame → raise your LEFT hand → hold a T-pose. Pure; BodyScanView drives it.
  *
@@ -11,7 +13,10 @@
  *   torso, shoulderWidth, hipWidth,                  metres (MediaPipe world)
  *   segments: { upperArm, forearm, thigh, shin },    metres, left/right averaged
  *   floor, center, height                            image fractions (feet y, hips x, nose→ankle)
+ *   s25?                                             two-camera calibration (pose/fusion.js), when the S25 saw the hold
  * }
+ * A sample may carry `secondary`, the S25's sample from the same moment; the T-pose hold
+ * calibrates the S25 against the S22 from those pairs.
  */
 export const PROFILE_KEY = 'bending.body.profile.v1';
 export const DISTANCE = { min: 0.5, max: 0.9 };
@@ -108,11 +113,14 @@ export function advanceScan(scan, sample, now) {
   if (!next.since) return next;
   const samples = [...scan.samples, sample];
   if (next.progress < 1) return { ...next, samples };
-  const profile = { v: 1, at: new Date().toISOString(), facing: scan.facing, swap: scan.swap, ...measure(samples) };
-  return { ...next, samples: [], step: 'done', cue: 'Scan saved', profile };
+  const pairs = samples.filter((s) => s.secondary).map(({ secondary, ...primary }) => ({ primary, secondary }));
+  const s25 = pairs.length ? calibrate(pairs, { primarySwap: scan.swap }) : null;
+  const profile = { v: 1, at: new Date().toISOString(), facing: scan.facing, swap: scan.swap, ...measure(samples), ...(s25 && { s25 }) };
+  return { ...next, samples: [], step: 'done', cue: 'Scan saved', profile, s25Missed: pairs.length > 0 && !s25 };
 }
 
 const positive = (n) => Number.isFinite(n) && n > 0;
+const calibrated = (c) => c?.v === 1 && c.rotation?.length === 9 && c.rotation.every(Number.isFinite) && typeof c.swap === 'boolean' && Number.isFinite(c.rms);
 const fraction = (n) => Number.isFinite(n) && n >= 0 && n <= 1.5;
 
 /** Validate a stored profile; anything malformed reads as "no profile". */
@@ -121,7 +129,9 @@ export function parseProfile(value) {
   const ok = p?.v === 1 && ['camera', 'away'].includes(p.facing) && typeof p.swap === 'boolean' &&
     [p.torso, p.shoulderWidth, p.hipWidth].every(positive) && Object.keys(SEGMENTS).every((k) => positive(p.segments?.[k])) &&
     [p.floor, p.center, p.height].every(fraction);
-  return ok ? p : null;
+  if (!ok) return null;
+  // A bad two-camera calibration costs only the S25, never his proportions.
+  return p.s25 === undefined || calibrated(p.s25) ? p : { ...p, s25: undefined };
 }
 
 export function loadProfile(storage) {
