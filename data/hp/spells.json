@@ -1,0 +1,3948 @@
+{
+  "version": 1,
+  "coverage": "partial",
+  "motionSpace": "normalized-xy-y-down",
+  "sources": {
+    "ps10": {
+      "medium": "book",
+      "title": "Harry Potter and the Philosopher’s Stone, chapter 10: Hallowe’en",
+      "url": "https://hp-lexicon.org/source/the-harry-potter-novels/ps/ps10"
+    },
+    "film1": {
+      "medium": "film",
+      "title": "Harry Potter and the Sorcerer’s Stone (2001), Flitwick’s Charms class",
+      "url": null
+    },
+    "lumos": {
+      "medium": "reference",
+      "title": "Wand-Lighting Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/wand-lighting-charm"
+    },
+    "nox": {
+      "medium": "reference",
+      "title": "Wand-Extinguishing Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/wand-extinguishing-charm"
+    },
+    "accio": {
+      "medium": "reference",
+      "title": "Summoning Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/summoning-charm"
+    },
+    "wing": {
+      "medium": "reference",
+      "title": "Levitation Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/levitation-charm"
+    },
+    "expel": {
+      "medium": "reference",
+      "title": "Disarming Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/disarming-charm"
+    },
+    "stun": {
+      "medium": "reference",
+      "title": "Stunning Spell | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/stunning-spell"
+    },
+    "shield": {
+      "medium": "reference",
+      "title": "Shield Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/shield-charm"
+    },
+    "fire": {
+      "medium": "reference",
+      "title": "Fire-Making Spell | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/fire-making-spell"
+    },
+    "water": {
+      "medium": "reference",
+      "title": "Water-Making Spell | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/water-making-spell"
+    },
+    "patronus": {
+      "medium": "reference",
+      "title": "Patronus Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/patronus-charm"
+    },
+    "royal-water": {
+      "medium": "reference",
+      "title": "A few useful spells for summer | Wizarding World",
+      "url": "https://www.harrypotter.com/ja/features/a-few-useful-spells-it-would-be-nice-to-have-for-summer"
+    },
+    "lex-classes": {
+      "medium": "reference",
+      "title": "Charms curriculum | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/charms"
+    },
+    "list": {
+      "medium": "reference",
+      "title": "List of spells | Harry Potter Wiki, pinned revision",
+      "url": "https://harrypotter.fandom.com/wiki/List_of_spells?oldid=1266011"
+    },
+    "legacy": {
+      "medium": "game",
+      "title": "Hogwarts Legacy roster and unlock guide | Game8",
+      "url": "https://game8.co/games/Hogwarts-Legacy/archives/401482"
+    },
+    "wonder": {
+      "medium": "game",
+      "title": "Wonderbook: Book of Spells chapter list | Harry Potter Wiki",
+      "url": "https://harrypotter.fandom.com/wiki/Wonderbook:_Book_of_Spells"
+    },
+    "wonder-release": {
+      "medium": "game",
+      "title": "Wonderbook: Book of Spells launch | PlayStation",
+      "url": "https://blog.playstation.com/2012/11/13/journey-into-the-world-of-wonderbook-book-of-spells-out-today/"
+    },
+    "wonder-motion": {
+      "medium": "game",
+      "title": "Wonderbook: Book of Spells trophy guide | PlayStationTrophies",
+      "url": "https://www.playstationtrophies.org/game/wonderbook-book-of-spells/guide/"
+    },
+    "kinect": {
+      "medium": "game",
+      "title": "Harry Potter for Kinect roster | Harry Potter Wiki",
+      "url": "https://harrypotter.fandom.com/wiki/Harry_Potter_for_Kinect"
+    },
+    "unite": {
+      "medium": "game",
+      "title": "Wizards Unite launch trace list | iMore",
+      "url": "https://www.imore.com/all-spells-you-can-cast-harry-potter-wizards-unite"
+    },
+    "mystery": {
+      "medium": "game",
+      "title": "Hogwarts Mystery duelling list | Hogwarts Mystery Wiki",
+      "url": "https://hogwarts-mystery.fandom.com/wiki/Duelling"
+    },
+    "mystery2": {
+      "medium": "game",
+      "title": "Hogwarts Mystery year two lessons | BlueMoonGame",
+      "url": "https://bluemoongame.com/harry-potter-hogwarts-mystery/guides/lessons/year-2/"
+    },
+    "parks": {
+      "medium": "park",
+      "title": "Interactive wands and spell-casting in the Wizarding World | Orlando Informer",
+      "url": "https://orlandoinformer.com/universal/interactive-wands/"
+    },
+    "seal": {
+      "medium": "reference",
+      "title": "Sealing spell | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/sealing-spell/"
+    },
+    "sectum": {
+      "medium": "reference",
+      "title": "Sectumsempra | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/sectumsempra"
+    },
+    "sectum-counter": {
+      "medium": "reference",
+      "title": "Sectumsempra Countercurse | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/sectumsempra-countercurse"
+    },
+    "lock": {
+      "medium": "reference",
+      "title": "Locking Spell | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/door-locking-spell"
+    },
+    "snitch": {
+      "medium": "reference",
+      "title": "Snitch Jinx | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/snitch-jinx"
+    },
+    "boggart": {
+      "medium": "reference",
+      "title": "Boggart Banishing Spell | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/boggart-banishing-spell"
+    },
+    "airway": {
+      "medium": "reference",
+      "title": "Anapneo | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/anapneo"
+    },
+    "hbp14": {
+      "medium": "book",
+      "title": "Harry Potter and the Half-Blood Prince, chapter 14: Felix Felicis",
+      "url": "https://hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp14"
+    },
+    "hbp24": {
+      "medium": "book",
+      "title": "Harry Potter and the Half-Blood Prince, chapter 24: Sectumsempra",
+      "url": null
+    },
+    "film6": {
+      "medium": "film",
+      "title": "Harry Potter and the Half-Blood Prince (2009), bathroom duel and countercurse",
+      "url": null
+    },
+    "adaptation-alarte-ascendare": {
+      "medium": "reference",
+      "title": "Alarte Ascendare | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#alarte_ascendare"
+    },
+    "adaptation-arania-exumai": {
+      "medium": "reference",
+      "title": "Arania Exumai | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#arania_exumai"
+    },
+    "adaptation-arresto-momentum": {
+      "medium": "reference",
+      "title": "Arresto Momentum | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#arresto_momentum"
+    },
+    "adaptation-ascendio": {
+      "medium": "reference",
+      "title": "Ascendio | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#ascendio"
+    },
+    "adaptation-avifors": {
+      "medium": "reference",
+      "title": "Avifors | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#avifors"
+    },
+    "adaptation-bracchium-emendo": {
+      "medium": "reference",
+      "title": "Bracchium Emendo | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#bracchium_emendo"
+    },
+    "adaptation-carpe-retractum": {
+      "medium": "reference",
+      "title": "Carpe Retractum | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#carpe_retractum"
+    },
+    "adaptation-cistem-aperio": {
+      "medium": "reference",
+      "title": "Cistem Aperio | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#cistem_aperio"
+    },
+    "adaptation-depulso": {
+      "medium": "reference",
+      "title": "Depulso | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#depulso"
+    },
+    "adaptation-draconifors": {
+      "medium": "reference",
+      "title": "Draconifors | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#draconifors"
+    },
+    "adaptation-everte-statum": {
+      "medium": "reference",
+      "title": "Everte Statum | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#everte_statum"
+    },
+    "adaptation-fera-verto": {
+      "medium": "reference",
+      "title": "Fera Verto | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#fera_verto"
+    },
+    "adaptation-flipendo": {
+      "medium": "reference",
+      "title": "Flipendo | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#flipendo"
+    },
+    "adaptation-glacius": {
+      "medium": "reference",
+      "title": "Glacius | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#glacius"
+    },
+    "adaptation-immobulus": {
+      "medium": "reference",
+      "title": "Immobulus | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#immobulus"
+    },
+    "adaptation-lacarnum-inflamarae": {
+      "medium": "reference",
+      "title": "Lacarnum Inflamarae | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#lacarnum_inflamarae"
+    },
+    "adaptation-lapifors": {
+      "medium": "reference",
+      "title": "Lapifors | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#lapifors"
+    },
+    "adaptation-lumos-duo": {
+      "medium": "reference",
+      "title": "Lumos Duo | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#lumos_duo"
+    },
+    "adaptation-lumos-maxima": {
+      "medium": "reference",
+      "title": "Lumos Maxima | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#lumos_maxima"
+    },
+    "adaptation-lumos-solem": {
+      "medium": "reference",
+      "title": "Lumos Solem | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#lumos_solem"
+    },
+    "adaptation-oculus-reparo": {
+      "medium": "reference",
+      "title": "Oculus Reparo | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#oculus_reparo"
+    },
+    "adaptation-periculum": {
+      "medium": "reference",
+      "title": "Periculum | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#periculum"
+    },
+    "adaptation-skurge": {
+      "medium": "reference",
+      "title": "Skurge | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#skurge"
+    },
+    "adaptation-snufflifors": {
+      "medium": "reference",
+      "title": "Snufflifors | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#snufflifors"
+    },
+    "adaptation-spongify": {
+      "medium": "reference",
+      "title": "Spongify | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#spongify"
+    },
+    "adaptation-verdemillius": {
+      "medium": "reference",
+      "title": "Verdemillius | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#verdemillius"
+    },
+    "adaptation-vipera-evanesca": {
+      "medium": "reference",
+      "title": "Vipera Evanesca | Harry Potter Lexicon",
+      "url": "https://www.hp-lexicon.org/magic/spells-films-games/#vipera_evanesca"
+    },
+    "cistem-transcript": {
+      "medium": "reference",
+      "title": "Chamber of Secrets film transcript | Warner Bros. Wiki",
+      "url": "https://warnerbros.fandom.com/wiki/Harry_Potter_and_the_Chamber_of_Secrets_(film)/Transcript"
+    },
+    "novel-episkey": {
+      "medium": "reference",
+      "title": "Episkey | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/episkey"
+    },
+    "novel-muffliato": {
+      "medium": "reference",
+      "title": "Muffliato | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/muffliato"
+    },
+    "novel-salvio-hexia": {
+      "medium": "reference",
+      "title": "Salvio Hexia | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/salvio-hexia"
+    },
+    "novel-fidelius-charm": {
+      "medium": "reference",
+      "title": "Fidelius Charm | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/fidelius-charm"
+    },
+    "novel-prior-incantato": {
+      "medium": "reference",
+      "title": "Prior Incantato | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/reverse-spell-effect"
+    },
+    "novel-deletrius": {
+      "medium": "reference",
+      "title": "Deletrius | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/deletrius"
+    },
+    "novel-impervius": {
+      "medium": "reference",
+      "title": "Impervius | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/impervius"
+    },
+    "novel-sonorus": {
+      "medium": "reference",
+      "title": "Sonorus | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/sonorus"
+    },
+    "novel-quietus": {
+      "medium": "reference",
+      "title": "Quietus | Harry Potter Lexicon",
+      "url": "https://hp-lexicon.org/magic/quietus"
+    }
+  },
+  "spells": [
+    {
+      "id": "aberto",
+      "name": "Aberto",
+      "incantation": "Aberto",
+      "effect": "Opens doors.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Aberto"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "accio",
+      "name": "Summoning Charm",
+      "incantation": "Accio",
+      "effect": "Draws a named or intended target towards the caster.",
+      "citations": [
+        {
+          "source": "accio"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ˈæk.si.əʊ",
+          "cue": "AK-see-oh",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "accio"
+            }
+          ]
+        },
+        {
+          "ipa": "ˈæ.si.oʊ",
+          "cue": "AS-ee-oh",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "accio"
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw a hook towards the body.",
+          "points": [
+            [
+              0.78,
+              0.33
+            ],
+            [
+              0.64,
+              0.33
+            ],
+            [
+              0.48,
+              0.42
+            ],
+            [
+              0.47,
+              0.63
+            ],
+            [
+              0.28,
+              0.65
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 2,
+      "yearTaught": null
+    },
+    {
+      "id": "aguamenti",
+      "name": "Water-Making Spell",
+      "incantation": "Aguamenti",
+      "effect": "Conjures water from the wand.",
+      "citations": [
+        {
+          "source": "water"
+        },
+        {
+          "source": "royal-water"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ˌɑː.ɡwəˈmɛn.ti",
+          "cue": "ah-gwuh-MEN-tee",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "water"
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw a low wave.",
+          "points": [
+            [
+              0.2,
+              0.45
+            ],
+            [
+              0.35,
+              0.3
+            ],
+            [
+              0.5,
+              0.45
+            ],
+            [
+              0.65,
+              0.61
+            ],
+            [
+              0.8,
+              0.45
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 3,
+      "yearTaught": {
+        "value": 6,
+        "citations": [
+          {
+            "source": "lex-classes",
+            "locator": "Sixth Year"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alarte-ascendare",
+      "name": "Alarte Ascendare",
+      "incantation": "Alarte Ascendare",
+      "effect": "Throws the target upward.",
+      "citations": [
+        {
+          "source": "adaptation-alarte-ascendare",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "alohomora",
+      "name": "Alohomora",
+      "incantation": "Alohomora",
+      "effect": "Unlocks locks.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Alohomora"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "altering-spell",
+      "name": "Altering Spell",
+      "incantation": null,
+      "effect": "Changes the placed object.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Altering Spell"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "anapneo",
+      "name": "Anapneo",
+      "incantation": "Anapneo",
+      "effect": "Clears a blocked airway.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Anapneo"
+        },
+        {
+          "source": "airway",
+          "locator": "Half-Blood Prince, chapter 7"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "ancient-magic",
+      "name": "Ancient Magic",
+      "incantation": null,
+      "effect": "Applies a high-power attack.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Ancient Magic"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "ancient-magic-throw",
+      "name": "Ancient Magic Throw",
+      "incantation": null,
+      "effect": "Throws nearby objects with magic.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Ancient Magic Throw"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "aparecium",
+      "name": "Aparecium",
+      "incantation": "Aparecium",
+      "effect": "Reveals invisible writing.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 2"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "arania-exumai",
+      "name": "Arania Exumai",
+      "incantation": "Arania Exumai",
+      "effect": "Repels spiders.",
+      "citations": [
+        {
+          "source": "adaptation-arania-exumai",
+          "locator": "Chamber of Secrets, Acromantula attack"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "arresto-momentum",
+      "name": "Arresto Momentum",
+      "incantation": "Arresto Momentum",
+      "effect": "Slows targets.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Arresto Momentum"
+        },
+        {
+          "source": "adaptation-arresto-momentum",
+          "locator": "Prisoner of Azkaban, Quidditch fall"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "ascendio",
+      "name": "Ascendio",
+      "incantation": "Ascendio",
+      "effect": "Propels the caster upward.",
+      "citations": [
+        {
+          "source": "adaptation-ascendio",
+          "locator": "Goblet of Fire, second task"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "avada-kedavra",
+      "name": "Avada Kedavra",
+      "incantation": "Avada Kedavra",
+      "effect": "Kills the target in the story.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Avada Kedavra"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "avifors",
+      "name": "Avifors",
+      "incantation": "Avifors",
+      "effect": "Animates bird statues.",
+      "citations": [
+        {
+          "source": "adaptation-avifors",
+          "locator": "Chamber of Secrets game, non-PC versions as described by the index"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "avis",
+      "name": "Avis",
+      "incantation": "Avis",
+      "effect": "Conjures birds.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 2"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "basic-cast",
+      "name": "Basic Cast",
+      "incantation": null,
+      "effect": "Basic magic attack.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Basic Cast"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "bat-bogey-hex",
+      "name": "Bat-Bogey Hex",
+      "incantation": null,
+      "effect": "Turns bogeys into bat-like attackers.",
+      "citations": [
+        {
+          "source": "mystery",
+          "locator": "Halloween 2019 event"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "beast-feed",
+      "name": "Beast Feed",
+      "incantation": null,
+      "effect": "Feeds a beast.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Beast Feed"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "beast-petting-brush",
+      "name": "Beast Petting Brush",
+      "incantation": null,
+      "effect": "Grooms a beast.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Beast Petting Brush"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "bombarda",
+      "name": "Bombarda",
+      "incantation": "Bombarda",
+      "effect": "Creates an explosion.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Bombarda"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "bracchium-emendo",
+      "name": "Bracchium Emendo",
+      "incantation": "Bracchium Emendo",
+      "effect": "Attempts to heal a broken arm.",
+      "citations": [
+        {
+          "source": "adaptation-bracchium-emendo",
+          "locator": "Chamber of Secrets, Lockhart treats Harry’s broken arm"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "cantis",
+      "name": "Cantis",
+      "incantation": "Cantis",
+      "effect": "Makes the target sing.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Cantis"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "carpe-retractum",
+      "name": "Carpe Retractum",
+      "incantation": "Carpe Retractum",
+      "effect": "Pulls a target or pulls the caster towards it.",
+      "citations": [
+        {
+          "source": "adaptation-carpe-retractum",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "cistem-aperio",
+      "name": "Cistem Aperio",
+      "incantation": "Cistem Aperio",
+      "effect": "Opens the crate holding Aragog.",
+      "citations": [
+        {
+          "source": "adaptation-cistem-aperio",
+          "locator": "Chamber of Secrets, Riddle’s diary memory; the index labels this as a game appearance"
+        },
+        {
+          "source": "cistem-transcript",
+          "locator": "Riddle opens Hagrid’s crate in the diary memory"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "colloportus",
+      "name": "Locking Spell",
+      "incantation": "Colloportus",
+      "effect": "Seals a door.",
+      "citations": [
+        {
+          "source": "lock"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "confringo",
+      "name": "Confringo",
+      "incantation": "Confringo",
+      "effect": "Blasts a target at range.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Confringo"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "conjuring-spell",
+      "name": "Conjuring Spell",
+      "incantation": null,
+      "effect": "Places an object in the Room of Requirement.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Conjuring Spell"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "crucio",
+      "name": "Crucio",
+      "incantation": "Crucio",
+      "effect": "Causes intense pain in the story.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Crucio"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "defodio",
+      "name": "Defodio",
+      "incantation": "Defodio",
+      "effect": "Gouges earth or stone.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 3"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "deletrius",
+      "name": "Deletrius",
+      "incantation": "Deletrius",
+      "effect": "Dispels the image of a prior spell.",
+      "citations": [
+        {
+          "source": "novel-deletrius",
+          "locator": "Goblet of Fire, chapter 9"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "depulso",
+      "name": "Depulso",
+      "incantation": "Depulso",
+      "effect": "Pushes targets away.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Depulso"
+        },
+        {
+          "source": "adaptation-depulso",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "descendo",
+      "name": "Descendo",
+      "incantation": "Descendo",
+      "effect": "Drives the target downward.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Descendo"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "diffindo",
+      "name": "Diffindo",
+      "incantation": "Diffindo",
+      "effect": "Cuts the target.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Diffindo"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "disillusionment",
+      "name": "Disillusionment",
+      "incantation": null,
+      "effect": "Camouflages the caster.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Disillusionment"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "draconifors",
+      "name": "Draconifors",
+      "incantation": "Draconifors",
+      "effect": "Animates dragon statues.",
+      "citations": [
+        {
+          "source": "adaptation-draconifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "duro",
+      "name": "Duro",
+      "incantation": "Duro",
+      "effect": "Hardens the target.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 4"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "ebublio",
+      "name": "Ebublio",
+      "incantation": "Ebublio",
+      "effect": "Traps a target in a bubble.",
+      "citations": [
+        {
+          "source": "unite"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "engorgio",
+      "name": "Engorgio",
+      "incantation": "Engorgio",
+      "effect": "Enlarges the target.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 2"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "episkey",
+      "name": "Episkey",
+      "incantation": "Episkey",
+      "effect": "Repairs an injury.",
+      "citations": [
+        {
+          "source": "novel-episkey",
+          "locator": "Half-Blood Prince, chapter 8"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "evanesco",
+      "name": "Evanesco",
+      "incantation": "Evanesco",
+      "effect": "Vanishes an object.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Evanesco"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "everte-statum",
+      "name": "Everte Statum",
+      "incantation": "Everte Statum",
+      "effect": "Throws a duelling opponent backward.",
+      "citations": [
+        {
+          "source": "adaptation-everte-statum",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "expecto-patronum",
+      "name": "Patronus Charm",
+      "incantation": "Expecto Patronum",
+      "effect": "Conjures a guardian that repels Dementors.",
+      "citations": [
+        {
+          "source": "patronus"
+        },
+        {
+          "source": "wonder-release"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ɛkˈspɛk.təʊ pəˈtrəʊ.nəm",
+          "cue": "ek-SPEK-toh puh-TROH-nuhm",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw a circle that curls inward.",
+          "points": [
+            [
+              0.5,
+              0.22
+            ],
+            [
+              0.7,
+              0.28
+            ],
+            [
+              0.8,
+              0.48
+            ],
+            [
+              0.7,
+              0.68
+            ],
+            [
+              0.5,
+              0.76
+            ],
+            [
+              0.3,
+              0.68
+            ],
+            [
+              0.22,
+              0.48
+            ],
+            [
+              0.32,
+              0.31
+            ],
+            [
+              0.5,
+              0.37
+            ],
+            [
+              0.55,
+              0.53
+            ]
+          ],
+          "citations": []
+        },
+        {
+          "status": "adaptation-rendering",
+          "description": "Six loops approximate one documented Wonderbook practice motion. The guide does not establish start angle or direction.",
+          "points": [
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ],
+            [
+              0.7121,
+              0.7121
+            ],
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.2879,
+              0.7121
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              0.2879,
+              0.2879
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.7121,
+              0.2879
+            ],
+            [
+              0.8,
+              0.5
+            ]
+          ],
+          "citations": [
+            {
+              "source": "wonder-motion"
+            }
+          ]
+        }
+      ],
+      "difficulty": 5,
+      "yearTaught": null
+    },
+    {
+      "id": "expelliarmus",
+      "name": "Disarming Charm",
+      "incantation": "Expelliarmus",
+      "effect": "Disarms a target.",
+      "citations": [
+        {
+          "source": "expel"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ɪkˌspɛl.iˈɑː.məs",
+          "cue": "ik-spel-ee-AH-muhs",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "expel"
+            }
+          ]
+        },
+        {
+          "ipa": "ɪkˌspɛl.iˈɑɹ.məs",
+          "cue": "ik-spel-ee-AR-muhs",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "expel"
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Slash upward, then flick across.",
+          "points": [
+            [
+              0.2,
+              0.72
+            ],
+            [
+              0.46,
+              0.26
+            ],
+            [
+              0.6,
+              0.48
+            ],
+            [
+              0.8,
+              0.43
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 3,
+      "yearTaught": null
+    },
+    {
+      "id": "fera-verto",
+      "name": "Fera Verto",
+      "incantation": "Fera Verto",
+      "effect": "Transfigures an animal into a goblet.",
+      "citations": [
+        {
+          "source": "adaptation-fera-verto",
+          "locator": "Chamber of Secrets, Transfiguration lesson; subtitle spelling reported as Vera Verto"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "fidelius-charm",
+      "name": "Fidelius Charm",
+      "incantation": null,
+      "effect": "Hides a secret in a Secret-Keeper.",
+      "citations": [
+        {
+          "source": "novel-fidelius-charm",
+          "locator": "Prisoner of Azkaban, chapter 10"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "finite",
+      "name": "Finite",
+      "incantation": "Finite",
+      "effect": "Ends an ongoing spell effect.",
+      "citations": [
+        {
+          "source": "unite"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "flipendo",
+      "name": "Flipendo",
+      "incantation": "Flipendo",
+      "effect": "Flips or knocks back a target.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Flipendo"
+        },
+        {
+          "source": "adaptation-flipendo",
+          "locator": "Philosopher’s Stone and Chamber of Secrets games"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "glacius",
+      "name": "Glacius",
+      "incantation": "Glacius",
+      "effect": "Freezes targets.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Glacius"
+        },
+        {
+          "source": "adaptation-glacius",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "immobulus",
+      "name": "Immobulus",
+      "incantation": "Immobulus",
+      "effect": "Immobilizes the target.",
+      "citations": [
+        {
+          "source": "kinect"
+        },
+        {
+          "source": "adaptation-immobulus",
+          "locator": "Chamber of Secrets, Cornish pixies; the book does not give this incantation"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "impedimenta",
+      "name": "Impedimenta",
+      "incantation": "Impedimenta",
+      "effect": "Slows or stops a target.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 4"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "imperio",
+      "name": "Imperio",
+      "incantation": "Imperio",
+      "effect": "Controls the target in the story.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Imperio"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "impervius",
+      "name": "Impervius",
+      "incantation": "Impervius",
+      "effect": "Makes a target repel water.",
+      "citations": [
+        {
+          "source": "novel-impervius",
+          "locator": "Prisoner of Azkaban, chapter 9"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "incendio",
+      "name": "Fire-Making Spell",
+      "incantation": "Incendio",
+      "effect": "Conjures fire.",
+      "citations": [
+        {
+          "source": "fire"
+        },
+        {
+          "source": "wonder-release",
+          "locator": "Spells mentioned at launch"
+        },
+        {
+          "source": "parks",
+          "locator": "Diagon Alley: Flimflam’s Lanterns"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ɪnˈsɛn.di.əʊ",
+          "cue": "in-SEN-dee-oh",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw two rising peaks.",
+          "points": [
+            [
+              0.26,
+              0.76
+            ],
+            [
+              0.38,
+              0.48
+            ],
+            [
+              0.49,
+              0.64
+            ],
+            [
+              0.6,
+              0.26
+            ],
+            [
+              0.73,
+              0.69
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 3,
+      "yearTaught": null
+    },
+    {
+      "id": "lacarnum-inflamarae",
+      "name": "Lacarnum Inflamarae",
+      "incantation": "Lacarnum Inflamarae",
+      "effect": "Ignites robes.",
+      "citations": [
+        {
+          "source": "adaptation-lacarnum-inflamarae",
+          "locator": "Philosopher’s Stone, Quidditch match"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "lapifors",
+      "name": "Lapifors",
+      "incantation": "Lapifors",
+      "effect": "Animates rabbit statues.",
+      "citations": [
+        {
+          "source": "adaptation-lapifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "leek-jinx",
+      "name": "Leek Jinx",
+      "incantation": null,
+      "effect": "Produces leeks from the target’s ears.",
+      "citations": [
+        {
+          "source": "mystery",
+          "locator": "Spring 2019 event"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "levicorpus",
+      "name": "Levicorpus",
+      "incantation": "Levicorpus",
+      "effect": "Suspends a target by the ankle.",
+      "citations": [
+        {
+          "source": "kinect"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "levioso",
+      "name": "Levioso",
+      "incantation": "Levioso",
+      "effect": "Lifts targets.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Levioso"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "locomotor",
+      "name": "Movement Charm",
+      "incantation": "Locomotor",
+      "effect": "Moves a target.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Locomotor"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "locomotor-mortis",
+      "name": "Leg-Locker Curse",
+      "incantation": "Locomotor Mortis",
+      "effect": "Locks the target’s legs together.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Locomotor Mortis"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "lumos",
+      "name": "Wand-Lighting Charm",
+      "incantation": "Lumos",
+      "effect": "Lights the wand tip.",
+      "citations": [
+        {
+          "source": "lumos"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ˈluː.məʊs",
+          "cue": "LOO-mohs",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "lumos"
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Lift and hook right.",
+          "points": [
+            [
+              0.5,
+              0.8
+            ],
+            [
+              0.5,
+              0.52
+            ],
+            [
+              0.56,
+              0.33
+            ],
+            [
+              0.7,
+              0.25
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 1,
+      "yearTaught": null
+    },
+    {
+      "id": "lumos-duo",
+      "name": "Lumos Duo",
+      "incantation": "Lumos Duo",
+      "effect": "Focuses light from the wand.",
+      "citations": [
+        {
+          "source": "adaptation-lumos-duo",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "lumos-maxima",
+      "name": "Lumos Maxima",
+      "incantation": "Lumos Maxima",
+      "effect": "Makes a bright light.",
+      "citations": [
+        {
+          "source": "adaptation-lumos-maxima",
+          "locator": "Prisoner of Azkaban, opening scene"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "lumos-solem",
+      "name": "Lumos Solem",
+      "incantation": "Lumos Solem",
+      "effect": "Produces a bright flash that repels Devil’s Snare.",
+      "citations": [
+        {
+          "source": "adaptation-lumos-solem",
+          "locator": "Philosopher’s Stone, Devil’s Snare"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "meteolojinx-recanto",
+      "name": "Meteolojinx Recanto",
+      "incantation": "Meteolojinx Recanto",
+      "effect": "Counters weather-changing magic.",
+      "citations": [
+        {
+          "source": "unite"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "muffliato",
+      "name": "Muffliato",
+      "incantation": "Muffliato",
+      "effect": "Masks nearby conversation with a buzz.",
+      "citations": [
+        {
+          "source": "novel-muffliato",
+          "locator": "Half-Blood Prince, chapter 12"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "nab-sack",
+      "name": "Nab-Sack",
+      "incantation": null,
+      "effect": "Collects a beast in a magical bag.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Nab-Sack"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "nox",
+      "name": "Wand-Extinguishing Charm",
+      "incantation": "Nox",
+      "effect": "Extinguishes the wand light.",
+      "citations": [
+        {
+          "source": "nox"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "nɒks",
+          "cue": "NOKS",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        },
+        {
+          "ipa": "nɑks",
+          "cue": "NAHKS",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Pull down and left.",
+          "points": [
+            [
+              0.65,
+              0.25
+            ],
+            [
+              0.45,
+              0.43
+            ],
+            [
+              0.37,
+              0.66
+            ],
+            [
+              0.37,
+              0.8
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 1,
+      "yearTaught": null
+    },
+    {
+      "id": "obliviate",
+      "name": "Memory Charm",
+      "incantation": "Obliviate",
+      "effect": "Erases memories.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Obliviate"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "obscuro",
+      "name": "Obscuro",
+      "incantation": "Obscuro",
+      "effect": "Covers the target’s eyes.",
+      "citations": [
+        {
+          "source": "mystery",
+          "locator": "Spring 2019 event"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "oculus-reparo",
+      "name": "Oculus Reparo",
+      "incantation": "Oculus Reparo",
+      "effect": "Repairs spectacles.",
+      "citations": [
+        {
+          "source": "adaptation-oculus-reparo",
+          "locator": "Philosopher’s Stone, Hogwarts Express"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "oppugno",
+      "name": "Oppugno",
+      "incantation": "Oppugno",
+      "effect": "Directs conjured birds to attack a target.",
+      "citations": [
+        {
+          "source": "hbp14",
+          "locator": "Hermione directs birds at Ron"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "periculum",
+      "name": "Periculum",
+      "incantation": "Periculum",
+      "effect": "Sends up distress sparks.",
+      "citations": [
+        {
+          "source": "adaptation-periculum",
+          "locator": "Goblet of Fire, third task"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "petrificus-totalus",
+      "name": "Petrificus Totalus",
+      "incantation": "Petrificus Totalus",
+      "effect": "Temporarily immobilizes a target.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Petrificus Totalus"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "prior-incantato",
+      "name": "Prior Incantato",
+      "incantation": "Prior Incantato",
+      "effect": "Makes a wand reveal its prior spell.",
+      "citations": [
+        {
+          "source": "novel-prior-incantato",
+          "locator": "Goblet of Fire, chapter 9; distinct from the twin-core effect"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "protego",
+      "name": "Shield Charm",
+      "incantation": "Protego",
+      "effect": "Creates a barrier that deflects some spells.",
+      "citations": [
+        {
+          "source": "shield"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "prəˈteɪ.ɡəʊ",
+          "cue": "pruh-TAY-goh",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw an arch from left to right.",
+          "points": [
+            [
+              0.22,
+              0.68
+            ],
+            [
+              0.28,
+              0.39
+            ],
+            [
+              0.5,
+              0.25
+            ],
+            [
+              0.72,
+              0.39
+            ],
+            [
+              0.78,
+              0.68
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 2,
+      "yearTaught": null
+    },
+    {
+      "id": "quietus",
+      "name": "Quietus",
+      "incantation": "Quietus",
+      "effect": "Returns an amplified voice to normal.",
+      "citations": [
+        {
+          "source": "novel-quietus",
+          "locator": "Goblet of Fire, chapter 8"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "reducio",
+      "name": "Reducio",
+      "incantation": "Reducio",
+      "effect": "Shrinks the target.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 2"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "reducto",
+      "name": "Reducto",
+      "incantation": "Reducto",
+      "effect": "Blasts solid obstacles apart.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 5"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "relashio",
+      "name": "Relashio",
+      "incantation": "Relashio",
+      "effect": "Forces a release.",
+      "citations": [
+        {
+          "source": "mystery",
+          "locator": "Fred friendship reward"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "reparifarge",
+      "name": "Reparifarge",
+      "incantation": "Reparifarge",
+      "effect": "Reverses faulty Transfiguration.",
+      "citations": [
+        {
+          "source": "mystery2",
+          "locator": "Year 2 lessons"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "reparo",
+      "name": "Reparo",
+      "incantation": "Reparo",
+      "effect": "Repairs broken objects.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Reparo"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "revelio",
+      "name": "Revelio",
+      "incantation": "Revelio",
+      "effect": "Reveals nearby objects and secrets.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Revelio"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "rictusempra",
+      "name": "Tickling Charm",
+      "incantation": "Rictusempra",
+      "effect": "Tickles the target.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Rictusempra"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "riddikulus",
+      "name": "Riddikulus",
+      "incantation": "Riddikulus",
+      "effect": "Changes a Boggart into a funny form.",
+      "citations": [
+        {
+          "source": "unite"
+        },
+        {
+          "source": "boggart"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "salvio-hexia",
+      "name": "Salvio Hexia",
+      "incantation": "Salvio Hexia",
+      "effect": "Part of a group of campsite wards. Its individual effect is unspecified.",
+      "citations": [
+        {
+          "source": "novel-salvio-hexia",
+          "locator": "Deathly Hallows, chapter 14"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "scourgify",
+      "name": "Scourgify",
+      "incantation": "Scourgify",
+      "effect": "Cleans the target.",
+      "citations": [
+        {
+          "source": "wonder",
+          "locator": "Chapter 3"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "sealing-spell",
+      "name": "Sealing Spell",
+      "incantation": null,
+      "effect": "Seals parchment with a touch.",
+      "citations": [
+        {
+          "source": "seal"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "sectumsempra",
+      "name": "Sectumsempra",
+      "incantation": "Sectumsempra",
+      "effect": "Inflicts severe cuts on a target.",
+      "citations": [
+        {
+          "source": "sectum"
+        },
+        {
+          "source": "hbp24"
+        },
+        {
+          "source": "film6"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "sectumsempra-countercurse",
+      "name": "Sectumsempra countercurse",
+      "incantation": null,
+      "effect": "Closes wounds caused by Sectumsempra.",
+      "citations": [
+        {
+          "source": "sectum-counter"
+        },
+        {
+          "source": "hbp24"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "serpensortia",
+      "name": "Snake Summons Spell",
+      "incantation": "Serpensortia",
+      "effect": "Conjures a snake.",
+      "citations": [
+        {
+          "source": "list",
+          "locator": "Serpensortia"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "skurge",
+      "name": "Skurge",
+      "incantation": "Skurge",
+      "effect": "Clears ectoplasm.",
+      "citations": [
+        {
+          "source": "adaptation-skurge",
+          "locator": "Chamber of Secrets game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "snitch-jinx",
+      "name": "Snitch Jinx",
+      "incantation": null,
+      "effect": "Marks a signatory who betrays the group.",
+      "citations": [
+        {
+          "source": "snitch"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "snufflifors",
+      "name": "Snufflifors",
+      "incantation": "Snufflifors",
+      "effect": "Transfigures small books into mice.",
+      "citations": [
+        {
+          "source": "adaptation-snufflifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "softening-charm",
+      "name": "Softening Charm",
+      "incantation": null,
+      "effect": "Softens a hard target.",
+      "citations": [
+        {
+          "source": "mystery2",
+          "locator": "Year 2 lessons"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "sonorus",
+      "name": "Sonorus",
+      "incantation": "Sonorus",
+      "effect": "Amplifies the caster’s voice.",
+      "citations": [
+        {
+          "source": "novel-sonorus",
+          "locator": "Goblet of Fire, chapter 8"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "spongify",
+      "name": "Spongify",
+      "incantation": "Spongify",
+      "effect": "Turns an in-game pad into a springboard.",
+      "citations": [
+        {
+          "source": "adaptation-spongify",
+          "locator": "Chamber of Secrets game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "stupefy",
+      "name": "Stunning Spell",
+      "incantation": "Stupefy",
+      "effect": "Stuns the target with a red bolt.",
+      "citations": [
+        {
+          "source": "stun"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "ˈstuː.pə.faɪ",
+          "cue": "STOO-puh-fy",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        },
+        {
+          "ipa": "ˈstjuː.pɪ.faɪ",
+          "cue": "STYOO-pih-fy",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "practice",
+          "description": "Draw a quick angular step.",
+          "points": [
+            [
+              0.25,
+              0.7
+            ],
+            [
+              0.53,
+              0.7
+            ],
+            [
+              0.4,
+              0.37
+            ],
+            [
+              0.73,
+              0.37
+            ]
+          ],
+          "citations": []
+        }
+      ],
+      "difficulty": 2,
+      "yearTaught": null
+    },
+    {
+      "id": "transformation",
+      "name": "Transformation",
+      "incantation": null,
+      "effect": "Transforms targets into other forms.",
+      "citations": [
+        {
+          "source": "legacy",
+          "locator": "Transformation"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "verdemillius",
+      "name": "Verdemillius",
+      "incantation": "Verdemillius",
+      "effect": "Reveals platforms in one version and strikes with green lightning in another.",
+      "citations": [
+        {
+          "source": "adaptation-verdemillius",
+          "locator": "Philosopher’s Stone PlayStation game and Prisoner of Azkaban Game Boy game"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "vipera-evanesca",
+      "name": "Vipera Evanesca",
+      "incantation": "Vipera Evanesca",
+      "effect": "Vanishes a snake.",
+      "citations": [
+        {
+          "source": "adaptation-vipera-evanesca",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "vulnera-sanentur",
+      "name": "Vulnera Sanentur",
+      "incantation": "Vulnera Sanentur",
+      "effect": "Heals wounds caused by Sectumsempra in the film.",
+      "citations": [
+        {
+          "source": "film6",
+          "locator": "Snape treats Draco"
+        }
+      ],
+      "pronunciations": [],
+      "motions": [],
+      "difficulty": null,
+      "yearTaught": null
+    },
+    {
+      "id": "wingardium-leviosa",
+      "name": "Levitation Charm",
+      "incantation": "Wingardium Leviosa",
+      "effect": "Makes the target float.",
+      "citations": [
+        {
+          "source": "wing"
+        },
+        {
+          "source": "ps10"
+        },
+        {
+          "source": "film1"
+        }
+      ],
+      "pronunciations": [
+        {
+          "ipa": "wɪŋˈɡɑː.di.əm ˌlɛv.iˈəʊ.sə",
+          "cue": "win-GAR-dee-um lev-ee-OH-suh",
+          "evidence": "editorial-transcription",
+          "citations": [
+            {
+              "source": "wing"
+            }
+          ]
+        },
+        {
+          "ipa": "wɪŋˈɡɑɹ.di.əm ˌlɛv.iˈoʊ.sə",
+          "cue": "win-GAR-dee-um lev-ee-OH-suh",
+          "evidence": "editorial-coaching-target",
+          "citations": []
+        }
+      ],
+      "motions": [
+        {
+          "status": "rendering",
+          "description": "Swish, then flick. The novel does not specify coordinates.",
+          "points": [
+            [
+              0.2,
+              0.52
+            ],
+            [
+              0.34,
+              0.61
+            ],
+            [
+              0.52,
+              0.62
+            ],
+            [
+              0.68,
+              0.53
+            ],
+            [
+              0.78,
+              0.32
+            ]
+          ],
+          "citations": [
+            {
+              "source": "ps10"
+            }
+          ]
+        }
+      ],
+      "difficulty": 2,
+      "yearTaught": {
+        "value": 1,
+        "citations": [
+          {
+            "source": "ps10",
+            "locator": "Flitwick’s first-year Charms class"
+          }
+        ]
+      }
+    }
+  ],
+  "gameAppendix": {
+    "hogwarts-legacy": {
+      "status": "reference-roster",
+      "source": "legacy",
+      "entries": [
+        {
+          "spellId": "basic-cast",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Basic Cast"
+            }
+          ]
+        },
+        {
+          "spellId": "revelio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Revelio"
+            }
+          ]
+        },
+        {
+          "spellId": "protego",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Protego"
+            }
+          ]
+        },
+        {
+          "spellId": "stupefy",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Stupefy"
+            }
+          ]
+        },
+        {
+          "spellId": "ancient-magic",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Ancient Magic"
+            }
+          ]
+        },
+        {
+          "spellId": "ancient-magic-throw",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Ancient Magic Throw"
+            }
+          ]
+        },
+        {
+          "spellId": "petrificus-totalus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Petrificus Totalus"
+            }
+          ]
+        },
+        {
+          "spellId": "alohomora",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Alohomora"
+            }
+          ]
+        },
+        {
+          "spellId": "arresto-momentum",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Arresto Momentum"
+            }
+          ]
+        },
+        {
+          "spellId": "glacius",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Glacius"
+            }
+          ]
+        },
+        {
+          "spellId": "levioso",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Levioso"
+            }
+          ]
+        },
+        {
+          "spellId": "transformation",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Transformation"
+            }
+          ]
+        },
+        {
+          "spellId": "accio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Accio"
+            }
+          ]
+        },
+        {
+          "spellId": "depulso",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Depulso"
+            }
+          ]
+        },
+        {
+          "spellId": "descendo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Descendo"
+            }
+          ]
+        },
+        {
+          "spellId": "flipendo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Flipendo"
+            }
+          ]
+        },
+        {
+          "spellId": "confringo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Confringo"
+            }
+          ]
+        },
+        {
+          "spellId": "diffindo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Diffindo"
+            }
+          ]
+        },
+        {
+          "spellId": "expelliarmus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Expelliarmus"
+            }
+          ]
+        },
+        {
+          "spellId": "bombarda",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Bombarda"
+            }
+          ]
+        },
+        {
+          "spellId": "incendio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Incendio"
+            }
+          ]
+        },
+        {
+          "spellId": "disillusionment",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Disillusionment"
+            }
+          ]
+        },
+        {
+          "spellId": "lumos",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Lumos"
+            }
+          ]
+        },
+        {
+          "spellId": "reparo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Reparo"
+            }
+          ]
+        },
+        {
+          "spellId": "wingardium-leviosa",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Wingardium Leviosa"
+            }
+          ]
+        },
+        {
+          "spellId": "conjuring-spell",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Conjuring Spell"
+            }
+          ]
+        },
+        {
+          "spellId": "altering-spell",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Altering Spell"
+            }
+          ]
+        },
+        {
+          "spellId": "evanesco",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Evanesco"
+            }
+          ]
+        },
+        {
+          "spellId": "avada-kedavra",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Avada Kedavra"
+            }
+          ]
+        },
+        {
+          "spellId": "crucio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Crucio"
+            }
+          ]
+        },
+        {
+          "spellId": "imperio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Imperio"
+            }
+          ]
+        },
+        {
+          "spellId": "beast-feed",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Beast Feed"
+            }
+          ]
+        },
+        {
+          "spellId": "beast-petting-brush",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Beast Petting Brush"
+            }
+          ]
+        },
+        {
+          "spellId": "nab-sack",
+          "role": "ui-action",
+          "citations": [
+            {
+              "source": "legacy",
+              "locator": "Nab-Sack"
+            }
+          ]
+        }
+      ]
+    },
+    "wonderbook": {
+      "status": "partial",
+      "source": "wonder",
+      "entries": [
+        {
+          "spellId": "wingardium-leviosa",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 1"
+            }
+          ]
+        },
+        {
+          "spellId": "aguamenti",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 1"
+            }
+          ]
+        },
+        {
+          "spellId": "lumos",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 1"
+            }
+          ]
+        },
+        {
+          "spellId": "alohomora",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 1"
+            }
+          ]
+        },
+        {
+          "spellId": "incendio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 2"
+            }
+          ]
+        },
+        {
+          "spellId": "avis",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 2"
+            }
+          ]
+        },
+        {
+          "spellId": "aparecium",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 2"
+            }
+          ]
+        },
+        {
+          "spellId": "engorgio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 2"
+            }
+          ]
+        },
+        {
+          "spellId": "reducio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 2"
+            }
+          ]
+        },
+        {
+          "spellId": "defodio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 3"
+            }
+          ]
+        },
+        {
+          "spellId": "reparo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 3"
+            }
+          ]
+        },
+        {
+          "spellId": "scourgify",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 3"
+            }
+          ]
+        },
+        {
+          "spellId": "protego",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 3"
+            }
+          ]
+        },
+        {
+          "spellId": "accio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 4"
+            }
+          ]
+        },
+        {
+          "spellId": "diffindo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 4"
+            }
+          ]
+        },
+        {
+          "spellId": "impedimenta",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 4"
+            }
+          ]
+        },
+        {
+          "spellId": "duro",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 4"
+            }
+          ]
+        },
+        {
+          "spellId": "expelliarmus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 5"
+            }
+          ]
+        },
+        {
+          "spellId": "reducto",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 5"
+            }
+          ]
+        },
+        {
+          "spellId": "stupefy",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 5"
+            }
+          ]
+        },
+        {
+          "spellId": "expecto-patronum",
+          "role": "player",
+          "citations": [
+            {
+              "source": "wonder",
+              "locator": "Chapter 5"
+            }
+          ]
+        }
+      ]
+    },
+    "kinect": {
+      "status": "partial",
+      "source": "kinect",
+      "entries": [
+        {
+          "spellId": "wingardium-leviosa",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "expecto-patronum",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "stupefy",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "protego",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "immobulus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "incendio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "expelliarmus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "levicorpus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "crucio",
+          "role": "appearance",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        },
+        {
+          "spellId": "avada-kedavra",
+          "role": "appearance",
+          "citations": [
+            {
+              "source": "kinect"
+            }
+          ]
+        }
+      ]
+    },
+    "wizards-unite": {
+      "status": "launch-sample",
+      "source": "unite",
+      "entries": [
+        {
+          "spellId": "accio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "aguamenti",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "alohomora",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "arresto-momentum",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "bombarda",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "diffindo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "ebublio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "expecto-patronum",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "finite",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "flipendo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "incendio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "meteolojinx-recanto",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        },
+        {
+          "spellId": "riddikulus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "unite"
+            }
+          ]
+        }
+      ]
+    },
+    "hogwarts-mystery": {
+      "status": "partial",
+      "source": "mystery",
+      "entries": [
+        {
+          "spellId": "expelliarmus",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Y1C4"
+            }
+          ]
+        },
+        {
+          "spellId": "incendio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Y2C6"
+            }
+          ]
+        },
+        {
+          "spellId": "depulso",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Y3C4"
+            }
+          ]
+        },
+        {
+          "spellId": "confringo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Y4C4"
+            }
+          ]
+        },
+        {
+          "spellId": "stupefy",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Y5C9"
+            }
+          ]
+        },
+        {
+          "spellId": "relashio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Fred friendship reward"
+            }
+          ]
+        },
+        {
+          "spellId": "obscuro",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Spring 2019 event"
+            }
+          ]
+        },
+        {
+          "spellId": "leek-jinx",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Spring 2019 event"
+            }
+          ]
+        },
+        {
+          "spellId": "bat-bogey-hex",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery",
+              "locator": "Halloween 2019 event"
+            }
+          ]
+        },
+        {
+          "spellId": "engorgio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        },
+        {
+          "spellId": "reducio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        },
+        {
+          "spellId": "reparo",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        },
+        {
+          "spellId": "revelio",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        },
+        {
+          "spellId": "reparifarge",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        },
+        {
+          "spellId": "softening-charm",
+          "role": "player",
+          "citations": [
+            {
+              "source": "mystery2",
+              "locator": "Year 2 lessons"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reconciliation": {
+    "adaptationIndex": "https://www.hp-lexicon.org/magic/spells-films-games/",
+    "entries": [
+      {
+        "anchor": "alarte_ascendare",
+        "medium": "film",
+        "spellId": "alarte-ascendare",
+        "citation": {
+          "source": "adaptation-alarte-ascendare",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      },
+      {
+        "anchor": "arania_exumai",
+        "medium": "film",
+        "spellId": "arania-exumai",
+        "citation": {
+          "source": "adaptation-arania-exumai",
+          "locator": "Chamber of Secrets, Acromantula attack"
+        }
+      },
+      {
+        "anchor": "arresto_momentum",
+        "medium": "film",
+        "spellId": "arresto-momentum",
+        "citation": {
+          "source": "adaptation-arresto-momentum",
+          "locator": "Prisoner of Azkaban, Quidditch fall"
+        }
+      },
+      {
+        "anchor": "ascendio",
+        "medium": "film",
+        "spellId": "ascendio",
+        "citation": {
+          "source": "adaptation-ascendio",
+          "locator": "Goblet of Fire, second task"
+        }
+      },
+      {
+        "anchor": "avifors",
+        "medium": "game",
+        "spellId": "avifors",
+        "citation": {
+          "source": "adaptation-avifors",
+          "locator": "Chamber of Secrets game, non-PC versions as described by the index"
+        }
+      },
+      {
+        "anchor": "baubillius",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "bracchium_emendo",
+        "medium": "film",
+        "spellId": "bracchium-emendo",
+        "citation": {
+          "source": "adaptation-bracchium-emendo",
+          "locator": "Chamber of Secrets, Lockhart treats Harry’s broken arm"
+        }
+      },
+      {
+        "anchor": "carpe_retractum",
+        "medium": "game",
+        "spellId": "carpe-retractum",
+        "citation": {
+          "source": "adaptation-carpe-retractum",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "cistem_aperio",
+        "medium": "film",
+        "spellId": "cistem-aperio",
+        "citation": {
+          "source": "adaptation-cistem-aperio",
+          "locator": "Chamber of Secrets, Riddle’s diary memory; the index labels this as a game appearance"
+        }
+      },
+      {
+        "anchor": "depulso",
+        "medium": "game",
+        "spellId": "depulso",
+        "citation": {
+          "source": "adaptation-depulso",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "draconifors",
+        "medium": "game",
+        "spellId": "draconifors",
+        "citation": {
+          "source": "adaptation-draconifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "epoximise",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "evanesce",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "everte_statum",
+        "medium": "film",
+        "spellId": "everte-statum",
+        "citation": {
+          "source": "adaptation-everte-statum",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      },
+      {
+        "anchor": "fera_verto",
+        "medium": "film",
+        "spellId": "fera-verto",
+        "citation": {
+          "source": "adaptation-fera-verto",
+          "locator": "Chamber of Secrets, Transfiguration lesson; subtitle spelling reported as Vera Verto"
+        }
+      },
+      {
+        "anchor": "flipendo",
+        "medium": "game",
+        "spellId": "flipendo",
+        "citation": {
+          "source": "adaptation-flipendo",
+          "locator": "Philosopher’s Stone and Chamber of Secrets games"
+        }
+      },
+      {
+        "anchor": "fumos",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "glacius",
+        "medium": "game",
+        "spellId": "glacius",
+        "citation": {
+          "source": "adaptation-glacius",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "illegibilus",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "immobulus",
+        "medium": "film",
+        "spellId": "immobulus",
+        "citation": {
+          "source": "adaptation-immobulus",
+          "locator": "Chamber of Secrets, Cornish pixies; the book does not give this incantation"
+        }
+      },
+      {
+        "anchor": "incarcifors",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "lacarnum_inflamarae",
+        "medium": "film",
+        "spellId": "lacarnum-inflamarae",
+        "citation": {
+          "source": "adaptation-lacarnum-inflamarae",
+          "locator": "Philosopher’s Stone, Quidditch match"
+        }
+      },
+      {
+        "anchor": "lapifors",
+        "medium": "game",
+        "spellId": "lapifors",
+        "citation": {
+          "source": "adaptation-lapifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "lumos_duo",
+        "medium": "game",
+        "spellId": "lumos-duo",
+        "citation": {
+          "source": "adaptation-lumos-duo",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "lumos_maxima",
+        "medium": "film",
+        "spellId": "lumos-maxima",
+        "citation": {
+          "source": "adaptation-lumos-maxima",
+          "locator": "Prisoner of Azkaban, opening scene"
+        }
+      },
+      {
+        "anchor": "lumos_solem",
+        "medium": "film",
+        "spellId": "lumos-solem",
+        "citation": {
+          "source": "adaptation-lumos-solem",
+          "locator": "Philosopher’s Stone, Devil’s Snare"
+        }
+      },
+      {
+        "anchor": "oculus_reparo",
+        "medium": "film",
+        "spellId": "oculus-reparo",
+        "citation": {
+          "source": "adaptation-oculus-reparo",
+          "locator": "Philosopher’s Stone, Hogwarts Express"
+        }
+      },
+      {
+        "anchor": "periculum",
+        "medium": "film",
+        "spellId": "periculum",
+        "citation": {
+          "source": "adaptation-periculum",
+          "locator": "Goblet of Fire, third task"
+        }
+      },
+      {
+        "anchor": "rose_growth",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "skurge",
+        "medium": "game",
+        "spellId": "skurge",
+        "citation": {
+          "source": "adaptation-skurge",
+          "locator": "Chamber of Secrets game"
+        }
+      },
+      {
+        "anchor": "snufflifors",
+        "medium": "game",
+        "spellId": "snufflifors",
+        "citation": {
+          "source": "adaptation-snufflifors",
+          "locator": "Prisoner of Azkaban game"
+        }
+      },
+      {
+        "anchor": "spongify",
+        "medium": "game",
+        "spellId": "spongify",
+        "citation": {
+          "source": "adaptation-spongify",
+          "locator": "Chamber of Secrets game"
+        }
+      },
+      {
+        "anchor": "titillando",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "transmogrify",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "vera_verto",
+        "medium": "alias",
+        "spellId": "fera-verto"
+      },
+      {
+        "anchor": "verdemillius",
+        "medium": "game",
+        "spellId": "verdemillius",
+        "citation": {
+          "source": "adaptation-verdemillius",
+          "locator": "Philosopher’s Stone PlayStation game and Prisoner of Azkaban Game Boy game"
+        }
+      },
+      {
+        "anchor": "vermillius",
+        "medium": "out-of-scope",
+        "reason": "This heading cites a trading card; it does not establish an appearance in the requested media."
+      },
+      {
+        "anchor": "vipera_evanesca",
+        "medium": "film",
+        "spellId": "vipera-evanesca",
+        "citation": {
+          "source": "adaptation-vipera-evanesca",
+          "locator": "Chamber of Secrets, Duelling Club"
+        }
+      }
+    ]
+  }
+}

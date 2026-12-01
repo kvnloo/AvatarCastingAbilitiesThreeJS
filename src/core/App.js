@@ -34,6 +34,7 @@ import { getColor } from '../utils/color.js';
 import { AbilityManager } from '../abilities/AbilityManager.js';
 import { ForceTrainer } from '../force/ForceTrainer.js';
 import { ForceHUD } from '../force/ForceHUD.js';
+import { SpellClass } from '../hp/SpellClass.js';
 import { PostProcessing } from '../postprocessing/PostProcessing.js';
 
 import { HUD, LoadingScreen } from '../ui/HUD.js';
@@ -149,9 +150,13 @@ export class App {
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
     this.scenes = new SceneDirector(this);
+    this.spells = new SpellClass(this.hud.root, {
+      scene: this.scene, camera: this.camera, character: this.character, body: this.force.body
+    });
 
     this._bindEvents();
     this._mode = null;
+    this._lastWorkshopRender = -Infinity;
     this.setMode(settings.mode);
     this.selectElement(ELEMENTS[0]);
 
@@ -168,7 +173,7 @@ export class App {
     });
 
     // Force mode has no strokes: the pointer only aims.
-    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && !this.scenes.clock && this.pathDrawer.begin(pointer));
+    this.input.on('draw:start', (pointer) => (settings.mode === 'casting' || settings.mode === 'walk') && !this.scenes.clock && this.pathDrawer.begin(pointer));
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
@@ -288,7 +293,9 @@ export class App {
 
     if (next !== 'walk') this.walk.cancel();
     this.force.setActive(next === 'force');
-    this.forceHud.show(next !== 'walk', next === 'force');
+    this.forceHud.show(next !== 'walk' && next !== 'hp', next === 'force');
+    this.spells.setActive(next === 'hp');
+    this.hud.root.classList.toggle('is-spell-mode', next === 'hp');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
@@ -418,6 +425,7 @@ export class App {
     this.force.update(dt, this.elapsed, this._mode !== 'walk');
     const cues = this.paused || this._mode === 'walk' || this.scenes.clock ? [] : this.force.body.handCues;
     this.handWisps.update(cues, this._wispAnchor, settings[this.abilities.selected].lightColor, raw, this.motion.matches);
+    this.spells.update(dt, this.elapsed);
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -431,14 +439,21 @@ export class App {
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
     this.scenes.frameCamera(this.camera);
 
-    this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
-    this.contactShadows.render(this.scene);
-
-    /* ---- render ---- */
-    // Exactly one cascade shadow update per frame (see Renderer).
-    gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed);
-    this.post.render();
+    if (this._mode === 'hp') {
+      // Leave compositor time for the workshop HUD without slowing input or simulation.
+      const now = performance.now();
+      if (now - this._lastWorkshopRender >= 31) {
+        this._lastWorkshopRender = now;
+        gl.shadowMap.needsUpdate = true;
+        gl.render(this.scene, this.camera);
+      }
+    } else {
+      this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
+      this.contactShadows.render(this.scene);
+      gl.shadowMap.needsUpdate = true;
+      this.post.sync(this.elapsed);
+      this.post.render();
+    }
 
     this.forceHud.update();
     this.hud.update(raw, () => ({
@@ -464,6 +479,7 @@ export class App {
     this.lights.dispose();
     this.walk.dispose();
     this.force.dispose();
+    this.spells.dispose();
     this.character.dispose();
     this.ground.dispose();
     this.dust.dispose();
