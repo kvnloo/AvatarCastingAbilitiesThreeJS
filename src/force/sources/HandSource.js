@@ -11,7 +11,14 @@ export class HandSource {
     this.session = session;
     this.status = 'loading hand model';
     try {
-      const worker = new Worker(`${import.meta.env.BASE_URL}hand-worker.js`);
+      const [{ default: vision }, { default: runner }] = await Promise.all([
+        import('../../../node_modules/@mediapipe/tasks-vision/vision_bundle.cjs?raw'),
+        import('./hand.worker.js?raw')
+      ]);
+      signal.throwIfAborted();
+      const url = URL.createObjectURL(new Blob(['self.exports = {};\n', vision, '\n', runner], { type: 'text/javascript' }));
+      const worker = new Worker(url);
+      URL.revokeObjectURL(url);
       signal.addEventListener('abort', () => worker.terminate(), { once: true });
       await new Promise((resolve, reject) => {
         signal.addEventListener('abort', () => reject(signal.reason), { once: true });
