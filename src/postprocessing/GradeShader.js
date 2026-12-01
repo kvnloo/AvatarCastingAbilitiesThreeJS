@@ -3,7 +3,7 @@
  *
  * Combines the cheap-but-high-impact grading operations into one pass so the
  * frame is only resampled once: chromatic aberration, lift/gain/contrast/
- * saturation/temperature grading, vignette, film grain and the impact flash.
+ * saturation/temperature grading, vignette, and film grain.
  */
 export const GradeShader = {
   name: 'GradeShader',
@@ -18,9 +18,7 @@ export const GradeShader = {
     uTemperature: { value: 0.05 },
     uLift: { value: 0.0 },
     uGain: { value: 1.0 },
-    uGrain: { value: 0.03 },
-    uFlashColor: { value: null },
-    uFlashStrength: { value: 0 }
+    uGrain: { value: 0.03 }
   },
 
   vertexShader: /* glsl */ `
@@ -42,8 +40,6 @@ export const GradeShader = {
     uniform float uLift;
     uniform float uGain;
     uniform float uGrain;
-    uniform vec3  uFlashColor;
-    uniform float uFlashStrength;
 
     varying vec2 vUv;
 
@@ -84,11 +80,6 @@ export const GradeShader = {
       // Falls off from the centre and reaches (1 - uVignette) in the corners,
       // so the control maps directly onto "how much darker the corners are".
       color *= 1.0 - uVignette * smoothstep(0.15, 0.72, r2 * 1.9);
-
-      // ---- impact flash --------------------------------------------------
-      if (uFlashStrength > 0.001) {
-        color = mix(color, uFlashColor, clamp(uFlashStrength, 0.0, 1.0) * 0.75);
-      }
 
       // ---- grain ---------------------------------------------------------
       if (uGrain > 0.0005) {

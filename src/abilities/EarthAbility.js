@@ -860,7 +860,6 @@ export class EarthAbility extends Ability {
 
     /* the ground shake this element is known for */
     if (!this.intent) this.ctx.shake.add(0.55 * c.shakeIntensity * g.explosionIntensity, 1 / Math.max(0.1, c.shakeDuration), 17);
-    this.ctx.flash.trigger(getColor(c.colorRock), c.explosionFlash * g.explosionIntensity * 0.3);
     this.lightBoost = c.lightIntensity * 1.5 * g.explosionIntensity;
   }
 

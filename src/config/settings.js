@@ -270,7 +270,6 @@ export const settings = {
     lift: -0.008,
     gain: 1.0,
     grain: 0,
-    flashStrength: 1.0 // multiplier for ability screen flashes
   },
 
   /* ================================================================== */
@@ -362,11 +361,6 @@ export const settings = {
     emberSize: 0.075,
     emberSpeed: 4.55,
     emberLifetime: 2.75,
-    // Smoke
-    smokeDensity: 1.05,
-    smokeSpeed: 1.28,
-    smokeSize: 0.76,
-    smokeLifetime: 4.75,
     // Sparks
     sparkRate: 200,
     sparkSpeed: 7.0,
@@ -381,7 +375,6 @@ export const settings = {
     explosionSize: 3.0,
     explosionBrightness: 2.2,
     explosionShake: 1.0,
-    explosionFlash: 0.55
   },
 
   /* ================================================================== */
@@ -464,7 +457,6 @@ export const settings = {
     foamSpread: 5.0, // radius of the foam left on the ground
     foamLingering: 3.4, // how long that foam takes to drain away
     explosionShake: 0.6,
-    explosionFlash: 0.12
   },
 
   /* ================================================================== */
@@ -524,7 +516,6 @@ export const settings = {
     towerRockRadius: 2.0,
     shakeIntensity: 1.5,
     shakeDuration: 1.38,
-    explosionFlash: 0.15
   },
 
   /* ================================================================== */
@@ -586,7 +577,6 @@ export const settings = {
     tornadoLean: 0.55,
     burstIntensity: 1.5,
     explosionShake: 0.42,
-    explosionFlash: 0.2
   }
 };
 

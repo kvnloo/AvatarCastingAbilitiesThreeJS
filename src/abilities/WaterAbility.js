@@ -428,7 +428,7 @@ export class WaterAbility extends Ability {
     const c = settings.water;
     const g = settings.global;
     const time = frame.uTime.value;
-    const scale = c.splashSize * g.explosionIntensity;
+    const scale = Math.min(3, c.splashSize * g.explosionIntensity);
     const countScale = g.particleCount;
 
     const deep = getColor(c.colorDeep);
@@ -437,29 +437,18 @@ export class WaterAbility extends Ability {
 
     _pos.copy(this.position);
 
-    /* splash dome + the white core of the collapse */
+    /* splash dome */
     this.ctx.bursts.spawn(BurstMode.WATER, _pos, {
       radius: scale * 0.18,
       endRadius: scale,
-      life: 0.85,
-      intensity: c.splashIntensity * g.glow,
+      life: 0.5,
+      intensity: Math.min(1, c.splashIntensity * g.glow),
+      opacity: 0.7,
       fresnel: c.fresnel * g.fresnel,
       displace: 0.42,
       squash: 0.65,
       colorA: deep,
       colorB: shallow,
-      colorC: foam
-    });
-    this.ctx.bursts.spawn(BurstMode.WATER, _pos, {
-      radius: scale * 0.1,
-      endRadius: scale * 0.5,
-      life: 0.4,
-      intensity: c.splashIntensity * 1.8 * g.glow,
-      fresnel: 1.2,
-      displace: 0.25,
-      squash: 1.1,
-      colorA: shallow,
-      colorB: foam,
       colorC: foam
     });
 
@@ -564,7 +553,6 @@ export class WaterAbility extends Ability {
     this.mist.emit(Math.round(80 * countScale), _emit);
 
     if (!this.intent) this.ctx.shake.add(0.28 * c.explosionShake * g.explosionIntensity, 2.4, 20);
-    this.ctx.flash.trigger(shallow, c.explosionFlash * g.explosionIntensity * 0.35);
     this.lightBoost = c.lightIntensity * 1.4 * g.explosionIntensity;
   }
 

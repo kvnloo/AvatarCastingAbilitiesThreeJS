@@ -1,4 +1,4 @@
-import { Mesh, Vector3, Color } from 'three';
+import { Mesh, Vector3 } from 'three';
 import { Ability } from './Ability.js';
 import { RibbonGeometry, RibbonMode } from '../effects/RibbonGeometry.js';
 import { VolumetricFireMaterial, fireHullReach } from '../materials/VolumetricFireMaterial.js';
@@ -17,10 +17,6 @@ const _emit = {}; // scratch emission descriptor — reused, never allocated
 const _pos = new Vector3();
 const _dir = new Vector3();
 const _inherit = new Vector3();
-const _gradA = new Color();
-const _gradB = new Color();
-const _gradC = new Color();
-const _gradD = new Color();
 
 /**
  * Radius profile along the stream, 0 = tail, 1 = head, in units of `flameWidth`.
@@ -44,8 +40,8 @@ function radiusProfile(u, headSize, wakeSpread) {
  *    VolumetricFireMaterial raymarches the actual flame (emission + soot
  *    absorption, clipped by the scene depth)
  *  - the same hull rendered into the distortion buffer for heat haze
- *  - embers rising, sparks falling out of the underside, smoke left behind
- *  - an airborne detonation, pressure shell, scorch mark below, shake and flash
+ *  - embers rising and sparks falling out of the underside
+ *  - an airborne detonation, pressure shell, scorch mark below, camera shake
  */
 export class FireAbility extends Ability {
   constructor(context) {
@@ -65,7 +61,7 @@ export class FireAbility extends Ability {
     this.fireMesh = new Mesh(this.ribbon.geometry, this.fireMaterial);
     this.fireMesh.layers.set(LAYER.VFX);
     // Before the additive particle systems (12) so embers in front of the flame
-    // are not dimmed by its absorption, after the non-additive smoke (10).
+    // are not dimmed by its absorption, after the non-additive particles (10).
     this.fireMesh.renderOrder = 11;
 
     this.distortionMaterial = new DistortionMaterial({ stream: true, frequency: 2.1, speed: 1.5 });
@@ -105,21 +101,7 @@ export class FireAbility extends Ability {
     this.sparks.uniforms.uEndSize.value = 0.25;
     this.sparks.uniforms.uStretch.value = 0.12;
 
-    this.smoke = particles.get('fire.smoke', {
-      capacity: 1400,
-      shape: ParticleShape.SMOKE,
-      additive: false,
-      curl: true,
-      softFade: 1.2
-    });
-    this.smoke.uniforms.uGravity.value.set(0, 0.75, 0);
-    this.smoke.uniforms.uDrag.value = 1.6;
-    this.smoke.uniforms.uEndSize.value = 3.4;
-    this.smoke.uniforms.uFadeIn.value = 0.18;
-    this.smoke.uniforms.uFadeOut.value = 0.35;
-
     this.emberEmitter = new RateEmitter();
-    this.smokeEmitter = new RateEmitter();
     this.sparkEmitter = new RateEmitter();
   }
 
@@ -148,7 +130,6 @@ export class FireAbility extends Ability {
 
   onSpawn() {
     this.emberEmitter.reset();
-    this.smokeEmitter.reset();
     this.sparkEmitter.reset();
     this.fireMaterial.uniforms.uHeadFade.value = 0;
     this.fireMaterial.uniforms.uSeed.value = Math.random() * 20;
@@ -185,23 +166,6 @@ export class FireAbility extends Ability {
     this.sparks.uniforms.uLifeScale.value = g.particleLifetime;
     this.sparks.uniforms.uSpeedScale.value = g.particleSpeed;
     this.sparks.uniforms.uGlow.value = c.glow * 0.9;
-
-    // Smoke starts as cooling embers, is lit from below by the fire that made
-    // it, and only then settles into soot. The bright middle stop is the whole
-    // point: against this stage's near-black backdrop, smoke rendered in its own
-    // soot colour is invisible, and the plume that should be the biggest shape
-    // on screen simply never appears.
-    this.smoke.setGradient(
-      _gradA.copy(edge).multiplyScalar(0.14),
-      _gradB.copy(smoke).multiplyScalar(5.5),
-      _gradC.copy(smoke).multiplyScalar(3.0),
-      _gradD.copy(smoke).multiplyScalar(1.2)
-    );
-    this.smoke.uniforms.uSizeScale.value = c.smokeSize * g.particleSize;
-    this.smoke.uniforms.uLifeScale.value = g.particleLifetime;
-    this.smoke.uniforms.uOpacity.value = c.smokeDensity * g.opacity;
-    this.smoke.uniforms.uGlow.value = 1;
-    this.smoke.uniforms.uTurbulence.value = 0.5 * g.turbulence;
   }
 
   onTravel(dt) {
@@ -347,44 +311,6 @@ export class FireAbility extends Ability {
       _emit.time = time;
       this.sparks.emit(sparkCount, _emit);
     }
-
-    /* ---- smoke: shed behind the fireball, then left to rise ---- */
-    const smokeCount = Math.round(this.smokeEmitter.tick(dt, 55 * c.smokeDensity) * countScale);
-    if (smokeCount > 0) {
-      _emit.position = _pos
-        .copy(this.position)
-        .addScaledVector(this.tangent, -radius * c.headSize * 1.1);
-      _pos.y += radius * 0.5;
-      _emit.radius = radius * 0.8;
-      _emit.direction = _dir.set(0, 1, 0);
-      _emit.speed = c.smokeSpeed;
-      _emit.speedVariance = 0.5;
-      _emit.spread = 0.65;
-      _emit.inherit = _inherit;
-      _emit.size = 0.9;
-      _emit.sizeVariance = 0.4;
-      _emit.life = c.smokeLifetime;
-      _emit.lifeVariance = 0.35;
-      _emit.spin = 1.2;
-      _emit.tint = null;
-      _emit.time = time;
-      this.smoke.emit(Math.ceil(smokeCount * 0.55), _emit);
-
-      // The burning tail smokes too, and it is the part that has had time to
-      // climb — this is what builds the plume trailing above the flight path
-      // instead of a thin ribbon of puffs stuck to the head.
-      if (this.trailCount > 4) {
-        const index = Math.floor(randRange(0, this.trailCount - 1));
-        _emit.position = _pos.copy(this.trailPoints[index]);
-        _pos.y += radius * 0.8;
-        _emit.radius = radius * 1.3;
-        _emit.speed = c.smokeSpeed * 0.7;
-        _emit.spread = 0.9;
-        _emit.inherit = null;
-        _emit.size = 1.15;
-        this.smoke.emit(Math.floor(smokeCount * 0.45), _emit);
-      }
-    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -393,7 +319,7 @@ export class FireAbility extends Ability {
     const c = settings.fire;
     const g = settings.global;
     const time = frame.uTime.value;
-    const scale = c.explosionSize * g.explosionIntensity;
+    const scale = Math.min(2, c.explosionSize * g.explosionIntensity);
 
     const core = getColor(c.colorCore);
     const mid = getColor(c.colorMid);
@@ -408,33 +334,22 @@ export class FireAbility extends Ability {
     this.ctx.bursts.spawn(BurstMode.FIRE, _pos, {
       radius: scale * 0.25,
       endRadius: scale,
-      life: 0.85,
-      intensity: c.explosionBrightness * g.glow,
+      life: 0.38,
+      intensity: Math.min(1.2, c.explosionBrightness * g.glow),
       displace: 0.5,
       turbulence: c.flameTurbulence * 0.5,
       colorA: core,
       colorB: mid,
       colorC: edge
     });
-    // A faster inner flash sells the detonation.
-    this.ctx.bursts.spawn(BurstMode.FIRE, _pos, {
-      radius: scale * 0.1,
-      endRadius: scale * 0.55,
-      life: 0.35,
-      intensity: c.explosionBrightness * 2.2 * g.glow,
-      displace: 0.2,
-      colorA: core,
-      colorB: core,
-      colorC: mid
-    });
     // An airborne blast needs a pressure shell instead of a ground shockwave.
     this.ctx.bursts.spawn(BurstMode.AIR, _pos, {
       radius: scale * 0.3,
-      endRadius: scale * 2.1,
+      endRadius: scale * 1.4,
       life: 0.45,
-      intensity: 1.6 * g.glow,
+      intensity: Math.min(0.75, g.glow),
       fresnel: 1.6,
-      opacity: 0.7,
+      opacity: 0.4,
       displace: 0.12,
       colorA: core,
       colorB: mid,
@@ -472,7 +387,7 @@ export class FireAbility extends Ability {
     _emit.anchor = null;
     _emit.size = 0.2;
     _emit.sizeVariance = 0.6;
-    _emit.life = 1.5;
+    _emit.life = 2.0;
     _emit.lifeVariance = 0.5;
     _emit.spin = 0;
     _emit.tint = null;
@@ -487,19 +402,9 @@ export class FireAbility extends Ability {
     _emit.spread = 1.0;
     this.sparks.emit(Math.round(160 * countScale), _emit);
 
-    _emit.position = _pos;
-    _emit.direction = _dir.set(0, 0.5, 0);
-    _emit.speed = 3.2;
-    _emit.spread = 0.9;
-    _emit.size = 1.5;
-    _emit.life = c.smokeLifetime * 1.6;
-    _emit.spin = 1.0;
-    this.smoke.emit(Math.round(70 * countScale), _emit);
-
-    /* camera + screen */
+    /* camera */
     if (!this.intent) this.ctx.shake.add(0.42 * c.explosionShake * g.explosionIntensity, 1.9, 26);
-    this.ctx.flash.trigger(mid, c.explosionFlash * g.explosionIntensity * 0.5);
-    this.lightBoost = c.lightIntensity * 2.4 * g.explosionIntensity;
+    this.lightBoost = Math.min(2, c.lightIntensity * g.explosionIntensity);
   }
 
   onFade(dt, t) {

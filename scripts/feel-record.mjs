@@ -5,8 +5,11 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createServer } from 'vite';
 
-const [executable, output, ...selection] = process.argv.slice(2);
-assert(executable && output, 'Usage: node scripts/feel-record.mjs CHROME OUTPUT_DIRECTORY');
+const [executable, output, ...args] = process.argv.slice(2);
+const benchmark = args.includes('--benchmark');
+const selection = args.filter(arg => arg !== '--benchmark');
+const [width, height] = benchmark ? [1920, 1080] : [800, 500];
+assert(executable && output, 'Usage: node scripts/feel-record.mjs CHROME OUTPUT_DIRECTORY [--benchmark] [ELEMENT ...]');
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chrome-'));
 const elements = ['fire', 'water', 'earth', 'wind'];
@@ -28,12 +31,15 @@ const receive = async (req, res, next) => {
   res.writeHead(204).end();
 };
 const server = await createServer({
+  root: process.env.FEEL_ROOT,
+  configFile: process.env.FEEL_ROOT ? false : undefined,
   plugins: [{ name: 'cast-capture', configureServer: ({ middlewares }) => { middlewares.use(receive); } }],
-  server: { host: '127.0.0.1', port: 5189, open: false, hmr: false, watch: null }
+  server: { host: '127.0.0.1', port: Number(process.env.FEEL_PORT ?? 5189), strictPort: true, open: false, hmr: false, watch: null }
 });
 await server.listen();
-const mode = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal'];
+const mode = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu', '--use-angle=metal'];
 const chrome = spawn(executable, ['--headless=new', '--no-sandbox', ...mode, '--no-first-run',
+  `--window-size=${width},${height}`, '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
   '--disable-background-networking', '--disable-renderer-backgrounding', '--remote-debugging-port=0', '--autoplay-policy=no-user-gesture-required',
   `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore'] });
 let ws;
@@ -56,13 +62,16 @@ try {
   const issues = [];
   ws.onmessage = ({ data }) => {
     const msg = JSON.parse(data);
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'info') {
+      console.log(...msg.params.args.map(a => a.value));
+    }
     if (msg.method === 'Runtime.exceptionThrown') issues.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
     if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') issues.push(msg.params.args.map(a => a.description ?? a.value).join(' '));
     if (msg.id) pending.get(msg.id)?.(msg);
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++serial;
-    const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 75000);
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 300000);
     pending.set(id, (msg) => { clearTimeout(timer); pending.delete(id); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); });
     ws.send(JSON.stringify({ id, method, params }));
   });
@@ -72,7 +81,8 @@ try {
     return result.result.value;
   };
   await send('Runtime.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 800, height: 500, deviceScaleFactor: 1, mobile: false });
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/` });
   try { await poll(() => run('!!window.app')); }
   catch (error) { throw new Error(`${await run('document.querySelector("#loader-status")?.textContent')}\n${issues.join('\n')}`, { cause: error }); }
@@ -80,6 +90,87 @@ try {
   console.log(renderer);
   await run(`app.setMode('casting'); document.querySelector('[data-sound]').click(); undefined`);
   await poll(() => run('app.audio.enabled'));
+  if (process.env.FEEL_DIAG === '1') {
+    const control = await run(`(async () => {
+      const post = app.post, gl = app.renderer.gl, contact = app.contactShadows;
+      const { render, sync, _renderDepth, _renderDistortion } = post;
+      const contactRender = contact.render, noop = () => {};
+      const raf = () => new Promise(requestAnimationFrame);
+      const result = {};
+      for (const variant of ['full', 'noShadow', 'noContact', 'noBloom', 'noDepthOrDistortion', 'direct', 'noRender', 'repeat', 'noApp']) {
+        if (variant === 'noApp') app.stop();
+        gl.shadowMap.enabled = variant !== 'noShadow';
+        contact.render = ['noContact','noRender'].includes(variant) ? noop : contactRender;
+        post.sync = function (...args) { sync.apply(this,args); if (variant === 'noBloom') this.bloomPass.enabled = false; };
+        post._renderDepth = variant === 'noDepthOrDistortion' ? noop : _renderDepth;
+        post._renderDistortion = variant === 'noDepthOrDistortion' ? noop : _renderDistortion;
+        post.render = variant === 'noRender' ? noop : variant === 'direct' ? () => gl.render(app.scene, app.camera) : render;
+        const samples = []; let last = await raf(); const end = last + 1600;
+        while (last < end) { const now = await raf(); samples.push(now-last); last = now; }
+        samples.sort((a,b)=>a-b);
+        result[variant] = [samples.length, samples[Math.floor(samples.length/2)], samples[Math.ceil(samples.length*.95)-1], samples.at(-1)];
+      }
+      return result;
+    })()`);
+    console.log(control);
+    await writeFile(join(output, 'idle-frame-controls.json'), JSON.stringify({ renderer, control, issues }, null, 2));
+  } else if (benchmark) {
+    const result = await run(`(async () => {
+      const forms = [];
+      const raf = () => new Promise(requestAnimationFrame);
+      for (const element of ${JSON.stringify(selection.length ? selection : elements)}) {
+        app.selectElement(element);
+        for (const gesture of ['punch', 'push', 'lift', 'pull']) {
+          app.clearEffects();
+          let previous = await raf();
+          const idle = [], frames = [];
+          for (let i = 0; i < 20; i++) {
+            const now = await raf(); idle.push(now - previous); previous = now;
+          }
+          const cast = app.castGesture(gesture, { x: -0.18, y: 0.06 }, { speed: 2.4, focus: 0.7, heartRate: 92 });
+          let aftermathAt = Infinity;
+          const deadline = previous + 12500;
+          while (previous < Math.min(deadline, aftermathAt + 720)) {
+            const now = await raf();
+            frames.push([now - previous, cast.phase]);
+            if (cast.phase === 'aftermath') aftermathAt = Math.min(aftermathAt, now);
+            previous = now;
+          }
+          console.info(element, gesture, frames.length, Math.max(...frames.map(([ms]) => ms)));
+          forms.push({ element, gesture, idle, frames });
+        }
+      }
+      return { forms, viewport: [innerWidth, innerHeight], canvas: [app.canvas.width, app.canvas.height] };
+    })()`);
+    const stats = (values) => {
+      const sorted = values.toSorted((a, b) => a - b);
+      const q = p => +sorted[Math.ceil(sorted.length * p) - 1].toFixed(3);
+      return { p50: q(0.5), p95: q(0.95), max: q(1), samples: sorted.length };
+    };
+    for (const form of result.forms) {
+      form.summary = stats(form.frames.map(([interval]) => interval));
+      form.idleSummary = stats(form.idle);
+    }
+    const first = result.forms[0];
+    const firstCast = {
+      element: first.element, gesture: first.gesture,
+      firstInterval: +first.frames[0][0].toFixed(3),
+      firstSixMax: +Math.max(...first.frames.slice(0, 6).map(([interval]) => interval)).toFixed(3),
+      ...first.summary
+    };
+    const budget = { p95: 16.7, max: 33 };
+    const formsMeetingBudget = result.forms.filter(({ summary }) => summary.p95 <= budget.p95 && summary.max <= budget.max).length;
+    const entry = await run(`document.querySelector('script[type="module"][src]')?.getAttribute('src')`);
+    await writeFile(join(output, 'uncaptured-frame-times.json'), JSON.stringify({ renderer, entry, ...result, firstCast, budget, formsMeetingBudget, issues }, null, 2));
+    console.log({ firstCast, formsMeetingBudget, entry });
+    console.table(result.forms.map(({ element, gesture, summary, idleSummary }) => ({ element, gesture, ...summary, idleP95: idleSummary.p95 })));
+    assert.deepEqual(result.viewport, [width, height]);
+    assert.deepEqual(result.canvas, [width, height]);
+    for (const { element, gesture, frames } of result.forms) {
+      for (const phase of ['charge', 'release', 'impact', 'aftermath']) assert(frames.some(([, p]) => p === phase), `${element} ${gesture} did not show ${phase}`);
+    }
+    assert.deepEqual(issues, []);
+  } else {
   await delay(400);
   const still = await send('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(output, 'studio-hud.png'), Buffer.from(still.data, 'base64'));
@@ -150,6 +241,7 @@ try {
     }
   }
   assert.deepEqual(issues, []);
+  }
 } finally {
   ws?.close();
   chrome.kill();
