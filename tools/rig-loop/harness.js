@@ -56,8 +56,9 @@ async function load() {
   if (clip) mixer.clipAction(clip).play();
 }
 
+const modules = {};
 function fresh(tune, impl) {
-  const TrackedPose = impl === 'baseline' ? Baseline : Current;
+  const TrackedPose = impl === 'baseline' ? Baseline : modules[impl] ?? Current;
   deepAssign(TUNE, defaults);
   if (tune) deepAssign(TUNE, tune);
   // Back to the bind pose, then a new tracker (fresh filters and state) on the same rig.
@@ -119,6 +120,7 @@ window.rig = {
   TUNE, defaults, get pose() { return pose; }, get critic() { return critic; }, get sitting() { return sitting; },
   /** Replay a clip. `frames`: indices to capture as composite JPEG data URLs. */
   async run(clip, { tune = null, frames = [], label = '', impl = 'current' } = {}) {
+    if (impl.startsWith('/') && !modules[impl]) modules[impl] = (await import(/* @vite-ignore */ impl)).TrackedPose;
     fresh(tune, impl);
     const dt = 1 / (clip.fps ?? 30);
     const presence = new BodyPresence();
