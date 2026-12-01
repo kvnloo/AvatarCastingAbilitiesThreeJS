@@ -11,7 +11,7 @@ const url = process.env.HP_URL ?? 'http://127.0.0.1:5179/';
 const out = resolve(process.argv[2] ?? '.git/hp-evidence');
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args: ['--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'], headless: true });
+  args: ['--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--window-size=1200,850'], headless: true });
 const errors = [];
 const events = [];
 const frames = [];

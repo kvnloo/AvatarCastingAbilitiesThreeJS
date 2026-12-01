@@ -37,10 +37,11 @@
 .hp-trace { stroke: #c8a6ff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px #a375ff); }
 .hp-tip, .hp-ghost { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #e5cdff; transform: translate(-50%, -50%); box-shadow: 0 0 12px 4px #a06de0; pointer-events: none; }
 .hp-ghost { background: #fff0bb; box-shadow: 0 0 12px 4px #dfa537; }
-.is-spell-mode .hud__elements, .is-spell-mode .hud__help,
+.is-spell-mode .hud__elements, .is-spell-mode .hud__help, .is-spell-mode .hud__stats,
 body:has(.is-spell-mode) .lil-gui.lil-root { display: none; }
 .is-spell-mode .hud__modes { bottom: 24px; z-index: 3; }
 @media (max-width: 760px) {
+  .lil-gui.lil-root.autoPlace { z-index: 19; }
   .hp-panel { top: auto; bottom: 70px; right: 12px; width: calc(100% - 24px); max-height: min(51dvh, 370px); padding: 13px 15px; }
   .hp h1 { font-size: 25px; margin-bottom: 6px; }
   .hp-lesson { margin-top: 7px; }
