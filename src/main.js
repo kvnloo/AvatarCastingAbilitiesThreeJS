@@ -46,6 +46,9 @@ async function boot() {
 
     // Handy for poking at the scene from the console.
     window.app = app;
+    // Point-and-click with the hand (raised open palm arms it); reads the running hand tracker.
+    const { HandCursor } = await import('./ui/handCursor.js');
+    app.handCursor = new HandCursor(app).start();
     window.load_scene = (id, mode) => app.load_scene(id, mode);
   } catch (error) {
     console.error('[boot] failed to start', error);
