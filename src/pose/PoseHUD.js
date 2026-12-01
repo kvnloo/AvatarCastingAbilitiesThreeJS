@@ -41,8 +41,9 @@ export class PoseHUD {
     for (const [a, b] of links) {
       const p = sample.image[a], q = sample.image[b];
       if (!visible(p) || !visible(q)) continue;
-      ctx.moveTo((1 - p.x) * w, p.y * h);
-      ctx.lineTo((1 - q.x) * w, q.y * h);
+      // Samples are already in avatar (mirrored) space, so this draws a selfie view.
+      ctx.moveTo(p.x * w, p.y * h);
+      ctx.lineTo(q.x * w, q.y * h);
     }
     ctx.stroke();
   }

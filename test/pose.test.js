@@ -68,7 +68,7 @@ test('occlusion or tracking loss does not trigger an old punch', () => {
   assert.equal(stale.update(pose(400, jab)), null);
 });
 
-test('rig mirrors the left wrist into the right arm and returns to idle on loss', () => {
+test('rig drives the right arm from avatar-space landmarks 11/13/15 and returns to idle on loss', () => {
   const tilt = new Group();
   const arm = new Bone(), forearm = new Bone(), hand = new Bone();
   tilt.add(arm);

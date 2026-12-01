@@ -4,6 +4,22 @@ import { s22Feed } from '../force/sources/CameraFeed.js';
 export const visible = (point) => point?.visibility >= 0.55;
 const torso = [11, 12, 23, 24];
 
+/** MediaPipe's left/right landmark pairs (0 is the nose, which has no twin). */
+const twin = Array.from({ length: 33 }, (_, i) => i);
+for (const [a, b] of [[1,4],[2,5],[3,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],
+  [19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[31,32]]) [twin[a], twin[b]] = [b, a];
+
+/**
+ * The single place camera space becomes avatar space. The rig, gestures and
+ * skeleton HUD read the avatar as the player's reflection, so a raw (unmirrored)
+ * camera frame is reflected here: sides swap and x flips. Net effect: the
+ * player's right arm drives the avatar's right arm and casts from its right hand.
+ */
+export function toAvatarSpace(data) {
+  const reflect = (points, flip) => twin.map((i) => ({ ...points[i], x: flip(points[i].x) }));
+  return { ...data, image: reflect(data.image, (x) => 1 - x), world: reflect(data.world, (x) => -x) };
+}
+
 export class PoseSource {
   status = 'Starting S22…';
   sample = null;
@@ -70,7 +86,11 @@ export class PoseSource {
         if (data.error) return this.fail(data.error);
         if (data.at <= droppedAt) return;
         this.#preview?.(data.image?.length === 33 ? data : null);
-        this.sample = data.world?.length === 33 && data.image?.length === 33 && torso.every((i) => visible(data.image[i])) ? data : null;
+        // A frame that loses the torso keeps the last good sample until read() ages
+        // it out, so one bad frame doesn't snap the whole body to idle and back.
+        if (data.world?.length === 33 && data.image?.length === 33 && torso.every((i) => visible(data.image[i]))) {
+          this.sample = toAvatarSpace(data);
+        }
         this.status = 'Step back until shoulders and hips are visible';
       };
       s22Feed.subscribe(async (canvas, at) => {
