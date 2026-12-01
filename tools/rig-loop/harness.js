@@ -175,3 +175,14 @@ window.rig.landmarks = async (urls, { model = 'lite', video = true } = {}) => {
   landmarker.close();
   return out;
 };
+
+/** Score a tune on the synthetic set, built in the page (clip × seed). Returns per-clip results. */
+window.rig.evalSet = async ({ tune = null, impl = 'current', seeds = [1, 2, 3], moves = null } = {}) => {
+  const { syntheticClip, MOVES } = await import('./clips.mjs');
+  const out = [];
+  for (const name of moves ?? Object.keys(MOVES)) for (const seed of seeds) {
+    const r = await window.rig.run(syntheticClip(name, { seed }), { tune, impl });
+    out.push({ name, seed, score: r.score, metrics: r.metrics });
+  }
+  return out;
+};
