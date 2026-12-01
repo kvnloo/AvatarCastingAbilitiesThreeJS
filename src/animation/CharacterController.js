@@ -161,8 +161,8 @@ export class CharacterController {
 
         // FBX gives us Phong/Lambert; move to Standard so IBL and CSM apply.
         // The FBX references its own textures by absolute local path, so they
-        // never resolve — the authored atlas is substituted wholesale, with a
-        // white base colour so the map's tones come through untinted.
+        // never resolve. Tint the authored atlas neutrally to keep Aang's
+        // highlights below the bloom threshold in the Fire Nation arena.
         const standard = new MeshStandardMaterial({
           name: material.name,
           color: 0xffffff,
@@ -175,6 +175,7 @@ export class CharacterController {
           side: material.side
         });
 
+        standard.color.multiplyScalar(0.66);
         this.environment.registerShadowCaster(standard);
         material.dispose();
         converted.set(material, standard);
