@@ -67,6 +67,8 @@ export class App {
 
     this.environment = new Environment(this.renderer, this.camera);
     this.scene = this.environment.scene;
+    this.sceneId = 'sandbox';
+    this.sceneLoaders = new Map([['sandbox', () => {}]]);
 
     /* ---- world ---- */
     this.ground = new Ground(this.environment);
@@ -290,6 +292,16 @@ export class App {
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
+  }
+
+  async loadScene(id) {
+    const load = this.sceneLoaders.get(id);
+    if (!load) return false;
+    if (id !== this.sceneId) {
+      await load();
+      this.sceneId = id;
+    }
+    return true;
   }
 
   clearEffects() {

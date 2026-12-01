@@ -492,3 +492,21 @@ body {
   .force-panel__rows > div { flex-wrap: wrap; }
   .hud__title a { display: inline-block; margin: 0.4em 0 0; }
 }
+#immersive-toggle, #immersive-hint, #game-caption {
+  position: fixed;
+  z-index: 45;
+  padding: 8px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: #101722ed;
+  color: #fff;
+  font: 14px var(--ui-font);
+}
+#immersive-toggle { top: 16px; left: 50%; transform: translateX(-50%); cursor: pointer; }
+#immersive-toggle:focus-visible { outline: 2px solid #8fd8ff; }
+#immersive-hint, #game-caption { left: 50%; transform: translateX(-50%); pointer-events: none; }
+#immersive-hint { top: 60px; }
+#game-caption { bottom: 24%; max-width: 75vw; text-align: center; overflow-wrap: anywhere; }
+body.immersive > :not(#viewport, #immersive-hint, #game-caption) { display: none !important; }
+body.immersive, body.immersive #viewport { cursor: none; }
+body.immersive #viewport { outline: none; }

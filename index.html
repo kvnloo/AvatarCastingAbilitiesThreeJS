@@ -9,7 +9,10 @@
     <link rel="stylesheet" href="./src/ui/styles.css" />
   </head>
   <body>
-    <canvas id="viewport"></canvas>
+    <canvas id="viewport" tabindex="0" aria-label="Bending game"></canvas>
+    <button id="immersive-toggle" type="button" title="Fullscreen (I)">Fullscreen</button>
+    <div id="immersive-hint" role="status" hidden></div>
+    <div id="game-caption" role="status" hidden></div>
 
     <!-- Boot / loading veil -->
     <div id="loader" class="loader">
