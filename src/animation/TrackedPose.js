@@ -40,12 +40,12 @@ export const RANGE = {
  *   per-frame catch-up, max the largest hip shift in metres.
  */
 export const TUNE = {
-  torso: { yaw: 100, twist: 45, full: 0 },
+  torso: { yaw: 96.934, twist: 45, full: 0 },
   foot: { yaw: 60, up: 25, down: 45, pitch0: 0, kneeFollow: 0.6 },
   hold: 400,
   ground: { on: 1, rate: 0.417, max: 0.5 },
   gates: { arm: [0.55, 0.4], leg: [0.7, 0.5], foot: [0.6, 0.45] },
-  filters: { arm: { minCutoff: 0.3, beta: 2 }, body: { minCutoff: 0.3, beta: 5 } }
+  filters: { arm: { minCutoff: 0.3, beta: 2 }, body: { minCutoff: 0.05, beta: 5 } }
 };
 /** A suggestion this far outside its range is a bad landmark, not a pose: the bone keeps the character's own animation. */
 export const IMPLAUSIBLE = 30;
