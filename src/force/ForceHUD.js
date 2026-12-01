@@ -7,9 +7,9 @@ import { mountCameraViewport } from '../ui/CameraViewport.js';
  * signal source with its connect control. Plain DOM, like the rest of the HUD.
  */
 export class ForceHUD {
-  constructor(root, trainer) {
+  constructor(root, trainer, pose) {
     this.trainer = trainer;
-    mountCameraViewport(trainer.body.hand);
+    mountCameraViewport(trainer.body.hand, pose);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `

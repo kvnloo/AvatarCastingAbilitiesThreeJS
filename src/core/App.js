@@ -143,8 +143,8 @@ export class App {
       onLand: (power) => this.audio.play('earth', 'impact', power),
       toast: (message) => this.hud.showToast(message)
     });
-    this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
     this.pose = new PoseSource();
+    this.forceHud = new ForceHUD(document.getElementById('hud'), this.force, this.pose);
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
     this.scenes = new SceneDirector(this);

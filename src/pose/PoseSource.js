@@ -9,6 +9,12 @@ export class PoseSource {
   sample = null;
   session = null;
   retryAt = 0;
+  #preview = null;
+
+  /** Every pose frame (even without a full torso) for the camera overlay; null on drop. */
+  preview(emit) {
+    this.#preview = emit;
+  }
 
   read(now, enabled) {
     if (!enabled) {
@@ -63,6 +69,7 @@ export class PoseSource {
         busy = false;
         if (data.error) return this.fail(data.error);
         if (data.at <= droppedAt) return;
+        this.#preview?.(data.image?.length === 33 ? data : null);
         this.sample = data.world?.length === 33 && data.image?.length === 33 && torso.every((i) => visible(data.image[i])) ? data : null;
         this.status = 'Step back until shoulders and hips are visible';
       };
@@ -70,6 +77,7 @@ export class PoseSource {
         if (!canvas) {
           droppedAt = performance.now();
           this.sample = null;
+          this.#preview?.(null);
           this.status = 'Camera reconnecting…';
           return;
         }
@@ -101,5 +109,6 @@ export class PoseSource {
     this.session?.abort();
     this.session = null;
     this.sample = null;
+    this.#preview?.(null);
   }
 }
