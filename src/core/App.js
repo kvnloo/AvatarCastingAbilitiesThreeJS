@@ -16,6 +16,7 @@ import { WalkController } from '../animation/WalkController.js';
 
 import { InputManager } from '../input/InputManager.js';
 import { PathDrawer } from '../input/PathDrawer.js';
+import { SceneDirector } from '../scenes/SceneDirector.js';
 
 import { ParticleEngine } from '../particles/ParticleEngine.js';
 import { LightPool } from '../effects/LightPool.js';
@@ -146,6 +147,7 @@ export class App {
     this.pose = new PoseSource();
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
+    this.scenes = new SceneDirector(this);
 
     this._bindEvents();
     this._mode = null;
@@ -165,7 +167,7 @@ export class App {
     });
 
     // Force mode has no strokes: the pointer only aims.
-    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && this.pathDrawer.begin(pointer));
+    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && !this.scenes.clock && this.pathDrawer.begin(pointer));
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
@@ -242,6 +244,7 @@ export class App {
 
   castGesture(gesture, aim, motion = {}, element = this.abilities.selected) {
     if (this.paused || this._mode === 'walk') return;
+    if (this.scenes.clock) return this.scenes.counter(element, gesture);
     const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
     const anchor = motion.anchor ?? (motion.hand ? this.handAnchor(motion.hand) : origin);
@@ -265,6 +268,7 @@ export class App {
   castPhase({ element, phase, intent, position, tangent, power, config }) {
     this.hud.showCast(intent.move.name, phase);
     this.audio.play(element, phase, power, intent.pan, intent.focus, intent.gesture);
+    if (phase === 'impact') this.scenes.arena?.cast(element, position);
     if (phase === 'charge') {
       const color = getColor(config.lightColor);
       this.bursts.spawn(BurstMode.AIR, position, {
@@ -290,6 +294,7 @@ export class App {
     const changed = this._mode !== next;
     this._mode = next;
     settings.mode = next;
+    if (next !== 'casting' && this.scenes.clock) this.scenes.load(this.scenes.fight.id, 'explore', false);
 
     if (next !== 'walk') this.walk.cancel();
     this.force.setActive(next === 'force');
@@ -314,6 +319,17 @@ export class App {
 
   /* ------------------------------------------------------------------ */
 
+  load_scene(id, mode = 'explore') {
+    return this.scenes.load(id, mode);
+  }
+
+  performSceneCast(element, gesture, origin, direction, { power, name }) {
+    const intent = castIntent(element, gesture, { anchor: origin, pan: origin.x / 5 });
+    intent.power = power;
+    intent.name = name.replaceAll('-', ' ');
+    this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
+  }
+
   /** Load assets, warm the shader cache, then start the loop. */
   async load() {
     const assets = new AssetLoader();
@@ -325,6 +341,7 @@ export class App {
 
     this.loading.setProgress(0.5, 'Loading character…');
     await this.character.load(assets);
+    this.scenes.load('final-agni-kai', 'explore', false);
 
     this.loading.setProgress(0.85, 'Compiling shaders…');
     const origin = new Vector3();
@@ -389,6 +406,8 @@ export class App {
 
     this.environment.setFocus(this.character.position.x, this.character.position.z);
     this.environment.update();
+    this.scenes.applyLighting(this.environment);
+    this.scenes.update(dt);
     // Walk mode places the character; the controller then animates him there.
     this.walk.update(dt);
     const { hand, replay, demo } = this.force.body;
@@ -421,6 +440,7 @@ export class App {
     this.rig.setAnchor(this.character.position.x, 0, this.character.position.z);
     this.shake.update(raw);
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
+    this.scenes.frameCamera(this.camera);
 
     this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
     this.contactShadows.render(this.scene);
@@ -444,6 +464,7 @@ export class App {
   dispose() {
     this.stop();
     this.pose.stop();
+    this.scenes.dispose();
     this.input.dispose();
     this.audio.dispose();
     this.pathDrawer.dispose();
