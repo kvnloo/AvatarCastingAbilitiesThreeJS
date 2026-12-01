@@ -4,7 +4,7 @@ Owner: Kanban `t_b5b69b6a`. Live branch: `studio/live-5180-t_f3e200bb`. Kevin's 
 
 | Priority | Feature | Card | Branch or pinned input | State | Proof or next gate |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Body and hands drive Aang in Cast mode | `t_8308097c` | `studio/body-sync-t_f3e200bb` at `db9bd52` | merged | Already in live ancestry. Headless Chrome at `de40d0d` raised Aang's hand and cast Fire from injected pose landmarks. Physical S22 arm raise and punch on the TV remain unverified. |
+| 1 | Body and hands drive Aang in Cast mode | `t_8308097c` | `studio/body-sync-t_f3e200bb` at `db9bd52` | merged | PR #12's pose core and rig hook are already live. At `2a62cc8`, 41 tests and an offline build passed. Chrome on :5180 mirrored an injected arm raise and cast Fire Blast. The physical S22-to-TV check is open. |
 | 2 | Hands-only Force without EEG | `t_1f9691a3` | `studio/body-sync-t_f3e200bb` at `db9bd52` | merged | Already in live ancestry. On `de40d0d`, a synthetic palm lifted a stone and cast Fire without Space or Muse. The physical push and keyboard shortcut still need proof. |
 | 3 | Full-body skeleton over the camera and low-light filter | `t_b5511ebe` | No candidate pinned | building | Live has a mirrored viewport and separate skeleton panel. It does not have the requested overlay and filter together. |
 | 4 | Canon forms beyond the seven mapped | `t_8308097c`, catalog `t_5fac51c6` | `bending-dataset` PR #4 at `a065afc` (catalog only) | building | Live has the 82-move catalog and seven gesture mappings. The catalog alone does not make the other forms playable. |
