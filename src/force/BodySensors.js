@@ -41,8 +41,18 @@ export class BodySensors {
   toggleCamera() {
     if (this.replay) return;
     this.bus.clear('hands');
+    this.cameraOptOut = !!this.hand.session;
     if (this.hand.session) this.hand.stop();
     else return this.hand.start((data, at) => this.bus.push('hands', data, 'live', at));
+  }
+
+  /**
+   * Force mode reads the camera's hands without a click (the camera button is hidden in immersive
+   * mode). It joins the hand tracker the game already runs; turning the camera off with the button sticks.
+   */
+  ensureCamera() {
+    if (this.replay || this.hand.session || this.cameraOptOut) return;
+    return this.hand.start((data, at) => this.bus.push('hands', data, 'live', at));
   }
 
   toggleMuse() {

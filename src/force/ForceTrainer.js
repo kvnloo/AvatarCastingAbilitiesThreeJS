@@ -195,6 +195,7 @@ export class ForceTrainer {
 
   update(dt, elapsed, casting = this.active) {
     if (!casting) return;
+    if (this.active) void this.body.ensureCamera();
     const cfg = settings.force;
     const now = performance.now();
     const t = now / 1000;

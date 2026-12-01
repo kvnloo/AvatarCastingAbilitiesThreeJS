@@ -105,3 +105,21 @@ test('explicit simulator keeps the EEG lift gate; Hands-only toggles back to the
   step();
   assert.equal(trainer.readout.eegKind, 'sim');
 });
+
+test('Force mode connects the camera hands by itself, once, and respects turning the camera off', (t) => {
+  fakeMuse(t);
+  const { trainer } = trainerFor(t);
+  const calls = [];
+  trainer.body.hand = { session: null, start(emit) { calls.push('start'); this.session = {}; this.emit = emit; }, stop() { calls.push('stop'); this.session = null; } };
+  trainer.update(1 / 60, 0);
+  assert.deepEqual(calls, [], 'not in Force mode: no camera');
+  trainer.setActive(true);
+  trainer.update(1 / 60, 0);
+  trainer.update(1 / 60, 0);
+  assert.deepEqual(calls, ['start'], 'Force mode starts the camera hands once');
+  trainer.body.hand.emit([{ side: 'Right', points: [] }], performance.now());
+  assert.equal(trainer.body.bus.latest.get('hands')?.origin, 'live', 'camera frames reach the Force bus');
+  trainer.body.toggleCamera();
+  trainer.update(1 / 60, 0);
+  assert.deepEqual(calls, ['start', 'stop'], 'the camera button still turns it off and it stays off');
+});
