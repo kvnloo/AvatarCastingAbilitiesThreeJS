@@ -1,3 +1,5 @@
+import { sfx } from './sfxManifest.js';
+
 const elements = ['fire', 'water', 'earth', 'wind'];
 const cues = {
   charge: { at: 0, length: 0.27, level: 0.25, lowpass: 700 },
@@ -61,7 +63,28 @@ export class AudioEngine {
     }
   }
 
+  /** A generated slot sound, loaded on first use and reloaded when its manifest file changes. */
+  slot(key) {
+    const entry = sfx[key];
+    if (!entry || !this.context) return null;
+    this.slots ??= new Map();
+    const held = this.slots.get(key);
+    if (held?.file === entry.file) return held.buffer;
+    if (held?.loading === entry.file) return held.buffer ?? null;
+    this.slots.set(key, { ...held, loading: entry.file });
+    fetch(`${import.meta.env.BASE_URL}${entry.file}`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((data) => this.context.decodeAudioData(data))
+      .then((buffer) => this.slots.set(key, { file: entry.file, buffer }))
+      .catch((error) => { console.warn('[foley] slot', key, error); this.slots.set(key, held ?? {}); });
+    return held?.buffer ?? null;
+  }
+
   play(element, phase, power = 1, pan = 0, focus = 0.5, gesture) {
+    const generated = this.slot(`${element}-${phase}`);
+    if (generated && this.enabled && cues[phase] && this.voices.size < 16) {
+      return this.playGenerated(generated, cues[phase], power, pan, gesture);
+    }
     const buffer = this.buffers.get(element);
     const cue = cues[phase];
     if (!this.enabled || !buffer || !cue || this.voices.size >= 16) return;
@@ -89,6 +112,21 @@ export class AudioEngine {
       gain.disconnect();
     };
     source.start(now, cue.at + variation * 0.28, cue.length);
+  }
+
+  playGenerated(buffer, cue, power, pan, gesture) {
+    const c = this.context;
+    const source = c.createBufferSource();
+    const panner = c.createStereoPanner();
+    const gain = c.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = (pitches[gesture] ?? 1) * 2 ** ((Math.random() * 2 - 1) / 12);
+    panner.pan.value = pan * 0.7;
+    gain.gain.value = Math.min(1.2, (0.35 + cue.level * 0.65) * power);
+    source.connect(panner).connect(gain).connect(this.master);
+    this.voices.add(source);
+    source.onended = () => { this.voices.delete(source); gain.disconnect(); };
+    source.start();
   }
 
   dispose() {
