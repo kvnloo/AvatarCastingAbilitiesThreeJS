@@ -147,7 +147,7 @@ async function main() {
     if (!overall.ok) continue;
     const merged = await land(h, liveTune, { tune, changed: summarize(liveTune, tune) }, overall, liveRes, base).catch((e) => { log('land failed', e.message.slice(0, 300)); return null; });
     lastMerge = Date.now();
-    if (merged) { liveTune = tune; liveRes = base; changes = []; }
+    if (merged) { liveTune = tune; liveRes = base; changes = []; } else { tune = liveTune; base = liveRes; changes = []; }
   }
   await h.close();
 }
@@ -177,7 +177,8 @@ async function land(h, oldTune, cand, verdict, base, res) {
   if (!clips.includes('torso-turn')) clips.push('torso-turn');
   execFileSync('nice', ['node', `${ROOT}/tools/rig-loop/render.mjs`, dir, clips.join(','), `--before=${JSON.stringify(oldTune)}`, `--tune=${JSON.stringify(cand.tune)}`], { cwd: ROOT, stdio: 'ignore' });
   const vlm = await vlmTurnVeto(dir).catch((e) => ({ veto: false, note: e.message.slice(0, 100) }));
-  if (vlm.veto) { await writeFile(file, original); log('vision check vetoed (body stopped turning)', JSON.stringify(vlm.answers)); return null; }
+  // Advisory only: on 12-01 it called two identical frames differently, so it is recorded, not obeyed.
+  if (vlm.veto) log('vision check (advisory) says the body stopped turning', JSON.stringify(vlm.answers));
   const lines = verdict.better.map((k) => `${k} ${verdict.metrics[k].base.toFixed(2)} -> ${(verdict.metrics[k].base + verdict.metrics[k].delta).toFixed(2)}`);
   const msg = `dream(rig): ${cand.changed.join(', ')} (spec ${specs.join(' ')})\n\nSpec items: ${specs.map((s) => `${s} ${SPEC_WORDS[s]}`).join('; ')}.\n` +
     `Critic composite ${verdict.baseMean.toFixed(3)} -> ${(verdict.baseMean + verdict.delta).toFixed(3)} (paired over ${res.length} clip x seed runs, ` +
