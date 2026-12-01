@@ -42,8 +42,9 @@ try {
   vite = await createServer({ server: { port: 0, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
   await vite.listen();
   const profile = await mkdtemp(join(tmpdir(), 'body-sync-chrome-'));
-  chrome = spawn(chromePath, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader',
-    '--use-angle=swiftshader', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+  const renderer = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
+  chrome = spawn(chromePath, ['--headless=new', '--no-sandbox', ...renderer,
+    '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
     '--window-size=960,650', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   chrome.stderr.on('data', (chunk) => { if (errors.length < 25) errors.push(String(chunk)); });
   const port = await poll(async () => readFile(join(profile, 'DevToolsActivePort'), 'utf8').then((s) => s.split('\n')[0], () => null));

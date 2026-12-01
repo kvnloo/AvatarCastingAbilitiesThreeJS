@@ -39,7 +39,7 @@ const _pos = new Vector3();
  * Owns no render loop of its own; App calls `update(dt, elapsed)` once a frame.
  */
 export class ForceTrainer {
-  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, flash, input, character, toast } */
+  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, input, character, toast } */
   constructor(ctx) {
     this.ctx = ctx;
     this.active = false;
@@ -115,7 +115,7 @@ export class ForceTrainer {
       this.eeg?.dispose();
       this.eeg = null;
       this._eegKind = null;
-      this.body.stop();
+
     }
   }
 
@@ -177,8 +177,8 @@ export class ForceTrainer {
     }
   }
 
-  update(dt, elapsed) {
-    if (!this.active) return;
+  update(dt, elapsed, casting = this.active) {
+    if (!casting) return;
     const cfg = settings.force;
     const now = performance.now();
     const t = now / 1000;
@@ -203,11 +203,14 @@ export class ForceTrainer {
       }
       if (sample.source === 'heart' && sample.origin !== 'sim') this.model.pushHeartRate(sample.data, seconds, 'whoop');
       if (sample.source === 'readiness') this.model.setReadiness(sample.data);
-    }, this.ctx.cast);
+    }, (gesture, aim, motion) => this.ctx.cast(gesture, aim, {
+      ...motion, focus: this.model.lift, heartRate: this.model.heartRate
+    }));
     // Biosignals live in wall-clock time; the sim clock may be slowed or clamped.
     const wallDt = Math.min(0.5, t - (this._lastT ?? t));
     this._lastT = t;
     this.model.update(wallDt, t);
+    if (!this.active) return;
     this._pickTarget();
 
     // With the camera on, the Force flows through an open palm only.
@@ -300,7 +303,6 @@ export class ForceTrainer {
       this.level += 1;
       const aura = getColor(cfg.auraColor);
       this.ctx.bursts.spawn(BurstMode.AIR, rock.mesh.position, { radius: 0.3, endRadius: 3.5, life: 0.9, colorA: aura, colorB: aura, colorC: aura });
-      this.ctx.flash.trigger(aura, 0.35);
       this.ctx.toast(`Trial passed — level ${this.level}`);
     }
   }
@@ -308,6 +310,7 @@ export class ForceTrainer {
   _land(rock, speed) {
     const cfg = settings.force;
     const strength = Math.min(1, speed / 8);
+    this.ctx.onLand?.(strength);
     this.ctx.shake.add(cfg.landShake * strength, 4, 17);
     this.ctx.decals.spawn(DecalType.DUSTRING, _pos.set(rock.x, 0, rock.z), {
       radius: rock.size * 2,

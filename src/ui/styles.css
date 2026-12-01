@@ -362,26 +362,7 @@ body {
   text-transform: none;
 }
 
-.hud__toast {
-  position: absolute;
-  left: 50%;
-  top: 76px;
-  transform: translate(-50%, -12px);
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--ui-border);
-  background: var(--ui-bg-solid);
-  box-shadow: var(--ui-shadow);
-  opacity: 0;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
 
-.hud__toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
 
 /* ------------------------------------------------------------------ *
  * lil-gui theming
@@ -471,4 +452,43 @@ body {
 .force-cam {
   position: fixed; left: 356px; top: 100px; width: 160px; transform: scaleX(-1);
   border-radius: 10px; border: 1px solid var(--ui-border); opacity: 0.85;
+}
+
+
+.hud__title {
+  max-width: min(52vw, 640px);
+  font-size: clamp(17px, 2.2vw, 34px);
+  background: #10151eea;
+}
+.hud__title span, .hud__title strong, .hud__title a, .hud__title button {
+  font-size: clamp(12px, 1.45vw, 24px);
+  color: #eef6ff;
+  letter-spacing: normal;
+}
+.hud__title strong:not(:empty), .hud__title [data-status]:not(:empty) { display: block; margin-block: 0.25em; }
+.hud__title [data-status]:empty { display: none; }
+.hud__title a { margin-left: 0.65em; }
+.hud__title button, .force-panel__setup summary {
+  cursor: pointer;
+  pointer-events: auto;
+  background: #202c42;
+  border: 1px solid #8ba2cb;
+  border-radius: 8px;
+  padding: 0.4em 0.7em;
+}
+.hud__title a { pointer-events: auto; }
+.hud__stats, .hud__help, .hud__modes-key, .element-card__key { display: none; }
+.hud__help.is-visible { display: block; }
+.mode-card, .element-card__label, .force-panel__title, .force-panel__setup summary {
+  font-size: clamp(14px, 1.55vw, 25px);
+}
+.force-panel { top: 5vh; right: 4vw; left: auto; min-width: 0; max-width: min(40vw, 570px); max-height: 72vh; overflow: auto; }
+.force-panel__setup summary { color: #eef6ff; }
+.force-panel[data-force="false"] :is([data-f="level"], [data-f="status"], .force-meter) { display: none; }
+.force-panel__setup [hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .hud__title { max-width: 54vw; }
+  .force-panel { max-width: 42vw; right: 2vw; }
+  .force-panel__rows > div { flex-wrap: wrap; }
+  .hud__title a { display: inline-block; margin: 0.4em 0 0; }
 }

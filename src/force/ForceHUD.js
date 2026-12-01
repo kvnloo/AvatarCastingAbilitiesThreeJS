@@ -11,7 +11,8 @@ export class ForceHUD {
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `
-      <div class="force-panel__title">The Force <span data-f="level"></span></div>
+      <div class="force-panel__title"><span data-f="heading">The Force</span> <span data-f="level"></span></div>
+      <details class="force-panel__setup"><summary>Sensor setup</summary>
       <div class="force-panel__status" data-f="status"></div>
       ${meter('Power', 'power')}
       ${meter('Calm', 'calm')}
@@ -26,7 +27,9 @@ export class ForceHUD {
         <div>Muse IMU <b data-f="imu"></b>
           <button data-a="imu">Toggle</button></div>
         <div>Phone <b data-f="phone"></b>
-          <button data-a="phone">Connect</button></div>
+          <button data-a="phone">Connect</button>
+          <form data-a="phone-form" hidden><label>Phone session code <input type="password" required autocomplete="off" minlength="16" /></label>
+          <button type="submit">Pair phone</button></form></div>
         <div>Readiness <b data-f="readiness">—</b>
           <input data-a="readiness" type="number" min="0" max="100" placeholder="Oura" /></div>
       </div>
@@ -36,6 +39,7 @@ export class ForceHUD {
           <button data-a="replay">Replay</button><input type="file" data-a="file" accept=".json,application/json" hidden /></div>
       </div>
       <div class="force-panel__hint"><kbd>Space</kbd> focus (sim) · <kbd>R</kbd> recalibrate · raise both palms to recenter</div>
+      </details>
     `;
     root.appendChild(this.el);
     this.f = Object.fromEntries([...this.el.querySelectorAll('[data-f]')].map((n) => [n.dataset.f, n]));
@@ -49,10 +53,19 @@ export class ForceHUD {
     const { body } = trainer;
     on('camera', 'click', () => body.toggleCamera());
     on('imu', 'click', () => body.toggleMuse());
+    const form = this.el.querySelector('[data-a="phone-form"]');
+    const code = form.querySelector('input');
+    form.addEventListener('keydown', (e) => e.stopPropagation());
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!body.replay && code.value.trim().length >= 16) body.connectPhone(code.value.trim());
+      code.value = '';
+      form.hidden = true;
+    });
     on('phone', 'click', () => {
       if (body.replay) return;
       if (body.phone.ws) body.connectPhone('');
-      else body.connectPhone(window.prompt('Enter the body-sync session code used on the phone.')?.trim());
+      else { form.hidden = !form.hidden; if (!form.hidden) code.focus(); }
     });
     on('demo', 'click', () => body.toggleDemo());
     on('center', 'click', () => body.recenter());
@@ -75,7 +88,7 @@ export class ForceHUD {
       try {
         if (picked.size > 32 * 1024 * 1024) throw new Error('Recording too large');
         const recording = JSON.parse(await picked.text());
-        if (trainer.active && !body.bus.recording) trainer.play(recording);
+        if (!body.bus.recording) trainer.play(recording);
       } catch {
         trainer.ctx.toast('Could not read body-sync recording');
       }
@@ -98,7 +111,9 @@ export class ForceHUD {
       .catch(() => {});
   }
 
-  show(visible) {
+  show(visible, force) {
+    this.el.dataset.force = String(force);
+    this.f.heading.textContent = force ? 'The Force' : 'Body tracking';
     this.el.classList.toggle('is-hidden', !visible);
   }
 

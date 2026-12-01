@@ -254,7 +254,7 @@ export class WaterAbility extends Ability {
       return;
     }
 
-    const radius = c.radius * widthScale;
+    const radius = c.radius * widthScale * (this.move?.width ?? 1) * this.power;
     const headSize = c.headSize;
     const headRadius = radius * headSize;
     const tailPad = radius * TAIL_RADIUS * 1.25;
@@ -289,7 +289,8 @@ export class WaterAbility extends Ability {
 
     // The cross-section is stretched upward and the waves push past the tube, so
     // the hull has to be wider than the body is round.
-    const cover = 1.2 * Math.max(1, c.crest) * (1 + c.waveAmplitude);
+    u.uCrest.value *= this.move?.crest ?? 1;
+    const cover = 1.2 * Math.max(1, u.uCrest.value) * (1 + c.waveAmplitude);
 
     this.ribbon.build(hull, {
       count: count + 2,
@@ -427,7 +428,8 @@ export class WaterAbility extends Ability {
     const c = settings.water;
     const g = settings.global;
     const time = frame.uTime.value;
-    const scale = c.splashSize * g.explosionIntensity;
+    const recall = this.intent?.gesture === 'pull';
+    const scale = Math.min(recall ? 1.1 : 3, c.splashSize * g.explosionIntensity);
     const countScale = g.particleCount;
 
     const deep = getColor(c.colorDeep);
@@ -436,12 +438,13 @@ export class WaterAbility extends Ability {
 
     _pos.copy(this.position);
 
-    /* splash dome + the white core of the collapse */
+    /* splash dome */
     this.ctx.bursts.spawn(BurstMode.WATER, _pos, {
       radius: scale * 0.18,
       endRadius: scale,
-      life: 0.85,
-      intensity: c.splashIntensity * g.glow,
+      life: recall ? 0.3 : 0.5,
+      intensity: Math.min(recall ? 0.48 : 1, c.splashIntensity * g.glow),
+      opacity: recall ? 0.42 : 0.7,
       fresnel: c.fresnel * g.fresnel,
       displace: 0.42,
       squash: 0.65,
@@ -449,22 +452,10 @@ export class WaterAbility extends Ability {
       colorB: shallow,
       colorC: foam
     });
-    this.ctx.bursts.spawn(BurstMode.WATER, _pos, {
-      radius: scale * 0.1,
-      endRadius: scale * 0.5,
-      life: 0.4,
-      intensity: c.splashIntensity * 1.8 * g.glow,
-      fresnel: 1.2,
-      displace: 0.25,
-      squash: 1.1,
-      colorA: shallow,
-      colorB: foam,
-      colorC: foam
-    });
 
     /* foam washing outward over wet stone, then two rings and the slap */
     this.ctx.decals.spawn(DecalType.FOAM, this.position, {
-      radius: c.foamSpread * 0.5 * g.explosionIntensity,
+      radius: c.foamSpread * (recall ? 0.26 : 0.5) * g.explosionIntensity,
       life: c.foamLingering,
       intensity: 1.0,
       height: 0.015,
@@ -562,8 +553,7 @@ export class WaterAbility extends Ability {
     _emit.spin = 0.6;
     this.mist.emit(Math.round(80 * countScale), _emit);
 
-    this.ctx.shake.add(0.28 * c.explosionShake * g.explosionIntensity, 2.4, 20);
-    this.ctx.flash.trigger(shallow, c.explosionFlash * g.explosionIntensity * 0.35);
+    if (!this.intent) this.ctx.shake.add(0.28 * c.explosionShake * g.explosionIntensity, 2.4, 20);
     this.lightBoost = c.lightIntensity * 1.4 * g.explosionIntensity;
   }
 

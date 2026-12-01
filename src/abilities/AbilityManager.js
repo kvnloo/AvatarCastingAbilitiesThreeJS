@@ -25,7 +25,7 @@ const MAX_CONCURRENT = 8;
 export class AbilityManager {
   /**
    * @param {object} context shared systems handed to every ability:
-   *   { scene, camera, environment, particles, lights, decals, bursts, shake, flash }
+   *   { scene, camera, environment, particles, lights, decals, bursts, shake }
    */
   constructor(context) {
     this.ctx = context;
@@ -41,7 +41,7 @@ export class AbilityManager {
           this.ctx.scene.add(ability.group);
           ability.group.visible = false;
           return ability;
-        })
+        }, null, 1)
       );
     }
   }
@@ -55,7 +55,7 @@ export class AbilityManager {
    * Cast the currently selected element along `curve`.
    * @returns {import('./Ability.js').Ability|null}
    */
-  cast(curve, element = this.selected) {
+  cast(curve, element = this.selected, intent = null) {
     if (!ABILITY_TYPES[element]) return null;
 
     // Retire the oldest cast rather than letting the scene grow without bound.
@@ -66,7 +66,7 @@ export class AbilityManager {
     }
 
     const ability = this.pools.get(element).acquire();
-    ability.spawn(curve);
+    ability.spawn(curve, intent);
     this.active.push(ability);
     return ability;
   }
