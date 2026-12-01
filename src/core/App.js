@@ -141,6 +141,7 @@ export class App {
 
     this._bindEvents();
     this._mode = null;
+    this._lastWorkshopRender = -Infinity;
     this.setMode(settings.mode);
     this.selectElement(ELEMENTS[0]);
 
@@ -359,10 +360,16 @@ export class App {
     this.flash.update(raw);
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
 
-    gl.shadowMap.needsUpdate = true;
     if (this._mode === 'hp') {
-      gl.render(this.scene, this.camera);
+      // Leave compositor time for the workshop HUD without slowing input or simulation.
+      const now = performance.now();
+      if (now - this._lastWorkshopRender >= 31) {
+        this._lastWorkshopRender = now;
+        gl.shadowMap.needsUpdate = true;
+        gl.render(this.scene, this.camera);
+      }
     } else {
+      gl.shadowMap.needsUpdate = true;
       this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
       this.contactShadows.render(this.scene);
       this.post.sync(this.elapsed, this.flash);
