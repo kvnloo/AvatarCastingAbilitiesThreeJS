@@ -39,6 +39,7 @@ import { Editor } from '../ui/Editor.js';
 import { PoseSource } from '../pose/PoseSource.js';
 import { PoseHUD } from '../pose/PoseHUD.js';
 import { PoseGestures } from '../pose/PoseGestures.js';
+import { Tutorial } from '../tutorial/Tutorial.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
 
@@ -147,10 +148,23 @@ export class App {
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force, this.pose);
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
+    this.tutorial = new Tutorial(this.hud.root, {
+      force: this.force, character: this.character, reduced: this.motion,
+      leave: () => { this.setMode('casting'); this.hud.modeCards.get('tutorial').focus(); },
+      celebrate: (element, power) => {
+        const key = element === 'air' || element === 'energy' ? 'wind' : element;
+        const color = getColor(settings[key].lightColor);
+        this.bursts.spawn(BurstMode.AIR, this.character.position.clone().add(new Vector3(0, 1, 0)), {
+          radius: .18, endRadius: .45 + power * .7, life: .6, opacity: .4 + power * .35, colorA: color, colorB: color, colorC: color
+        });
+        this.audio.play(key, 'impact', .3 + power * .55);
+      }
+    });
     this.scenes = new SceneDirector(this);
     this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
 
     this._bindEvents();
+    document.getElementById('touch-tutorial').addEventListener('click', () => this.setMode('tutorial'));
     this._mode = null;
     this.setMode(settings.mode);
     this.selectElement(ELEMENTS[0]);
@@ -244,7 +258,7 @@ export class App {
   }
 
   castGesture(gesture, aim, motion = {}, element = this.abilities.selected) {
-    if (this.paused || this._mode === 'walk') return;
+    if (this.paused || this._mode === 'walk' || this._mode === 'tutorial') return;
     if (this.scenes.clock) return this.scenes.counter(element, gesture);
     const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
@@ -298,8 +312,11 @@ export class App {
     if (next !== 'casting' && this.scenes.clock) this.scenes.load(this.scenes.fight.id, 'explore', false);
 
     if (next !== 'walk') this.walk.cancel();
+    if (next !== 'tutorial') this.tutorial.setActive(false);
     this.force.setActive(next === 'force');
-    this.forceHud.show(next !== 'walk', next === 'force');
+    this.forceHud.show(!['walk', 'tutorial'].includes(next), next === 'force');
+    if (next === 'tutorial') this.tutorial.setActive(true);
+    this.hud.root.classList.toggle('is-tutorial', next === 'tutorial');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
@@ -420,17 +437,19 @@ export class App {
     // Walk mode places the character; the controller then animates him there.
     this.walk.update(dt);
     const { hand, replay, demo } = this.force.body;
-    const poseEnabled = this._mode === 'casting' && !hand.session && !replay && !demo;
+    // Full-body tracking runs in cast mode and in the tutorial once its camera is on.
+    const casting = this._mode === 'casting';
+    const poseEnabled = (casting || this.tutorial.tracking) && !hand.session && !replay && !demo;
     const sample = this.pose.read(performance.now(), poseEnabled);
     const controlling = !this.paused && !this.character.isSitting ? sample : null;
     this.character.update(dt, controlling, raw);
-    const bending = this.poseGestures.update(controlling);
+    const bending = casting ? this.poseGestures.update(controlling) : null;
     if (bending) {
       const { gesture, element, aim, side, speed } = bending;
       const anchor = element === 'earth' || bending.path ? undefined : this.character.trackedPose?.hand(side);
       this.castGesture(gesture, aim, { speed, anchor, form: bending }, element);
     }
-    this.poseHud.update(poseEnabled, sample, this.pose.status);
+    this.poseHud.update(poseEnabled && casting, sample, this.pose.status);
 
     this.ground.update(this.elapsed);
     this.dust.update(this.elapsed, this.character.position);
@@ -438,6 +457,7 @@ export class App {
     this.pathDrawer.update(raw); // the preview keeps animating while paused
     this.abilities.update(dt);
     this.force.update(dt, this.elapsed, this._mode !== 'walk');
+    this.tutorial.update(performance.now(), controlling, this.pose.status);
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -457,8 +477,12 @@ export class App {
     /* ---- render ---- */
     // Exactly one cascade shadow update per frame (see Renderer).
     gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed);
-    this.post.render();
+    if (this._mode === 'tutorial') {
+      this.tutorial.render(gl, this.scene);
+    } else {
+      this.post.sync(this.elapsed);
+      this.post.render();
+    }
 
     this.forceHud.update();
     this.hud.update(raw, () => ({
@@ -483,6 +507,7 @@ export class App {
     this.bursts.dispose();
     this.lights.dispose();
     this.walk.dispose();
+    this.tutorial.dispose();
     this.force.dispose();
     this.character.dispose();
     this.ground.dispose();

@@ -52,9 +52,9 @@ export class HUD {
         ${MODES.map((mode) => {
           const meta = MODE_META[mode];
           return `
-            <div class="mode-card" data-mode="${mode}">
-              <span class="mode-card__glyph">${meta.glyph}</span>${meta.label}
-            </div>`;
+            <button type="button" class="mode-card" data-mode="${mode}">
+              <span class="mode-card__glyph" aria-hidden="true">${meta.glyph}</span>${meta.label}
+            </button>`;
         }).join('')}
         <span class="hud__modes-key">M</span>
       </div>
@@ -86,7 +86,7 @@ export class HUD {
     this.modeCards = new Map();
     for (const card of root.querySelectorAll('.mode-card')) {
       this.modeCards.set(card.dataset.mode, card);
-      card.addEventListener('pointerdown', (event) => {
+      card.addEventListener('click', (event) => {
         event.stopPropagation();
         this.onMode?.(card.dataset.mode);
       });
@@ -119,6 +119,7 @@ export class HUD {
   setMode(mode) {
     for (const [key, card] of this.modeCards) {
       card.classList.toggle('is-active', key === mode);
+      card.setAttribute('aria-pressed', String(key === mode));
     }
     const meta = MODE_META[mode];
     if (!meta) return;

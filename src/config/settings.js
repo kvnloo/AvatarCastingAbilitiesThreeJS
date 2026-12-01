@@ -584,13 +584,14 @@ export const settings = {
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind'];
 
 /** Interaction modes, in toggle order (key M). */
-export const MODES = ['casting', 'walk', 'force'];
+export const MODES = ['casting', 'walk', 'force', 'tutorial'];
 
 /** Presentation metadata for the HUD's mode switch. */
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
   walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
-  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' }
+  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' },
+  tutorial: { label: 'Tutorial', glyph: '◇', hint: 'Bending tutorial', blurb: 'Follow the ghost through the four-nations forms, then the move codex.' }
 };
 
 /** Presentation metadata for the HUD. */

@@ -186,6 +186,10 @@ body {
 }
 
 .mode-card {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
   display: flex;
   align-items: center;
   gap: 7px;

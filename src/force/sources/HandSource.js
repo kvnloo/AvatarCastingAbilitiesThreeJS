@@ -51,6 +51,7 @@ export class HandSource {
         if (signal.aborted) return;
         if (data.error) this.#fail('tracking failed');
         else if (data.at > droppedAt) {
+          this.latest = { hands: data.hands, at: data.at };
           this.#preview?.(data.hands, data.at);
           this.#emit?.(data.hands, data.at);
         }
