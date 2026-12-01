@@ -93,7 +93,7 @@ export default defineConfig({
     }
   },
   build: {
-    rollupOptions: { input: ['index.html', 'body-phone.html', 'dashboard.html'] },
+    rollupOptions: { input: ['index.html', 'body-phone.html', 'dashboard.html', 'camera-panel.html'] },
     target: 'es2022',
     sourcemap: true,
     chunkSizeWarningLimit: 2000

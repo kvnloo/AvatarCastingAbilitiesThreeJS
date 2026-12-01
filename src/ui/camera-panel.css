@@ -1,0 +1,8 @@
+/* The in-app camera card (camera-viewport.css) filling a desktop panel window. Only placement changes;
+   frame, border, tag, status, cue and skeleton come from the card itself. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+/* Ids: #s25-preview's stacking offset (camera-viewport.css) has id specificity. */
+body > :is(#s22-preview, #s25-preview).panel-camera { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none; box-shadow: none; }
+/* JarvisCam's gesture state, shown on the border like the old native panel. */
+:root[data-jarvis="armed"] .panel-camera { border-color: #6ee7a8; box-shadow: inset 0 0 0 1px #6ee7a8; }
+:root[data-jarvis="kill"] .panel-camera { border-color: #ff6b6b; box-shadow: inset 0 0 0 1px #ff6b6b; }

@@ -165,7 +165,11 @@ export class App {
     });
     document.getElementById('scan-toggle').addEventListener('click', () => this.scan.start());
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force, this.pose);
-    if (typeof __BODY_CAMERAS__ !== 'undefined' && __BODY_CAMERAS__.includes('s25')) mountCameraViewport(null, this.sidePose, { feed: s25Feed, name: 'S25' });
+    // One S25 view (Kevin 12-01): it lives on the desktop panel (JarvisCam loads camera-panel.html, this
+    // same card). The in-app S25 card stays available behind ?s25card for debugging; tracking and fusion are unaffected.
+    if (typeof __BODY_CAMERAS__ !== 'undefined' && __BODY_CAMERAS__.includes('s25') && new URLSearchParams(location.search).has('s25card')) {
+      mountCameraViewport(null, this.sidePose, { feed: s25Feed, name: 'S25' });
+    }
     this.poseHud = new PoseHUD(document.getElementById('hud'));
     this.poseGestures = new PoseGestures();
     // The tutorial is an overlay on the live game (any mode), not a mode or screen of its own.
