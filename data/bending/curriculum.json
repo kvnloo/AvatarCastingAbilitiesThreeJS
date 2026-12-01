@@ -14,6 +14,7 @@
     "water-canoe-propulsion",
     "water-mud",
     "water-pro-bending-shot",
+    "water-ice-ring-restraint",
     "water-octopus",
     "water-parting",
     "water-vault-unlock",
@@ -28,6 +29,7 @@
     "earth-move-rock",
     "earth-wall",
     "earth-pillar",
+    "earth-stone-inscription",
     "earth-rock-projectile",
     "earth-launch",
     "earth-tile-pull",
@@ -38,6 +40,9 @@
     "earth-sand-sailer",
     "earth-sand-pillar",
     "earth-pro-bending-disk",
+    "earth-structural-brace",
+    "earth-sand-shelter",
+    "earth-quicksand-restraint",
     "earth-metal-deform",
     "earth-lava-divert",
     "earth-sand-model",
@@ -80,6 +85,7 @@
     "air-kick",
     "air-sail-propulsion",
     "air-impact-wave",
+    "air-precision-whirlwind",
     "air-tether",
     "air-flight",
     "air-spiritual-projection"
@@ -89,6 +95,7 @@
     "energy-restore",
     "energy-grant",
     "energy-anomaly",
-    "energy-deflect-beam"
+    "energy-deflect-beam",
+    "energy-hold-anomaly"
   ]
 }

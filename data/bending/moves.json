@@ -243,6 +243,30 @@
         "scene": "Pakku sends three water balls during a lesson and Aang catches and disperses them.",
         "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
         "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 2,
+        "title": "Warriors",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "In river practice, Katara separates a ball of water and sends it into a tree.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Warriors_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 1,
+        "title": "The Boy in the Iceberg",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "While fishing, Katara moves a bubble of seawater with a fish inside.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Boy_in_the_Iceberg",
+        "status": "source-supported"
       }
     ]
   },
@@ -373,6 +397,30 @@
         ],
         "scene": "Aang wraps a stream of water around Ozai during their duel.",
         "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 3,
+        "title": "Omashu",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara successfully practices the Water Whip with Jet at the treehouse.",
+        "url": "https://avatar.fandom.com/wiki/Netflix:Omashu_(episode)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 3,
+        "title": "Omashu",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "Katara uses the Water Whip to put out the flaming arrow before it reaches the parcel.",
+        "url": "https://avatar.fandom.com/wiki/Netflix:Omashu_(episode)",
         "status": "source-supported"
       }
     ]
@@ -585,6 +633,18 @@
         "scene": "Tahno illegally freezes Korra's foot in place during the championship match.",
         "url": "https://avatar.fandom.com/wiki/Transcript:And_the_Winner_Is...",
         "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 12,
+        "title": "The Dome",
+        "characters": [
+          "Ulan"
+        ],
+        "scene": "During the breakout Ulan anchors guards in place with ice.",
+        "url": "https://tvtropes.org/pmwiki/pmwiki.php/Awesome/AvatarSevenHavens",
+        "status": "source-supported"
       }
     ]
   },
@@ -670,6 +730,18 @@
         ],
         "scene": "Aang raises a massive wave above the fleet and lets it return to the ocean.",
         "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 1,
+        "title": "The Boy in the Iceberg",
+        "characters": [
+          "Katara"
+        ],
+        "scene": "An involuntary wave from Katara breaks the larger iceberg and exposes the inner dome.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Boy_in_the_Iceberg",
         "status": "source-supported"
       }
     ]
@@ -794,6 +866,19 @@
         ],
         "scene": "Katara restores the group using the spiritual waters of the islands.",
         "url": "https://avatar.fandom.com/wiki/Avatar_Aang:_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 1,
+        "title": "Somewhere Safe",
+        "characters": [
+          "Katara",
+          "Aang"
+        ],
+        "scene": "After the fight at Serpent’s Pass, Katara teaches Aang to heal the injured serpent; they waterbend together.",
+        "url": "https://scrapsfromtheloft.com/tv-series/avatar-the-last-airbender-s02e01-somewhere-safe-transcript/",
         "status": "source-supported"
       }
     ]
@@ -1235,6 +1320,55 @@
         "scene": "The twins raise walls around Hamka to build a rock maze.",
         "url": "https://avatar.fandom.com/wiki/Transcript:The_One_Left_Behind",
         "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 12,
+        "title": "The Dome",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi raises stone walls to fend off a crowd while Nisha deals with the dome.",
+        "url": "https://avatar.fandom.com/wiki/Pavi#Earthbending",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 4,
+        "title": "The Faceless",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "Nisha raises a curved earth wall to redirect the fleeing camodillo herd.",
+        "url": "https://avatar.fandom.com/wiki/The_Faceless#Summary",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 4,
+        "title": "The Faceless",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "Near the Western Gate, the twins bend an earth enclosure around the herd.",
+        "url": "https://avatar.fandom.com/wiki/The_Faceless#Summary",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 6,
+        "title": "Imprisoned",
+        "characters": [
+          "Tyro"
+        ],
+        "scene": "On the prison deck, Tyro raises a wall of coal.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Imprisoned",
+        "status": "source-supported"
       }
     ]
   },
@@ -1313,6 +1447,30 @@
         ],
         "scene": "During the prison uprising an earthbender sends a raised rock at a soldier.",
         "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 5,
+        "title": "The King of Omashu",
+        "characters": [
+          "Bumi"
+        ],
+        "scene": "In the duel, Bumi drives a boulder into the ceiling.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_King_of_Omashu",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 7,
+        "title": "Winter Solstice, Part 1: The Spirit World",
+        "characters": [
+          "Earth Kingdom captain"
+        ],
+        "scene": "The captain launches rocks in the clash with Zuko and Iroh.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Winter_Solstice,_Part_1:_The_Spirit_World",
         "status": "source-supported"
       }
     ]
@@ -1578,6 +1736,54 @@
         ],
         "scene": "Toph detects Yuddah before shielding herself in Republic City.",
         "url": "https://avatar.fandom.com/wiki/History_of_Toph_Beifong_(c._110_AG)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 3,
+        "title": "City of Walls and Secrets",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "At the Outer Wall, Toph senses the refugees individually in cells along the wall.",
+        "url": "https://scrapsfromtheloft.com/tv-series/avatar-the-last-airbender-s02e03-city-of-walls-and-secrets-transcript/",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 6,
+        "title": "The Parable of the Two Dragons",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang senses Appa through the floor after the group splits up.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-6-recap/",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 7,
+        "title": "What Lies Beneath",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "At the hospital Pavi senses something beneath the ground near the Anomaly crystals; Jae explains sensory earthbending.",
+        "url": "https://avatar.fandom.com/wiki/What_Lies_Beneath#Summary",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 10,
+        "title": "Ghosts and Spirits",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi uses sensory earthbending to locate her family home beneath the sand.",
+        "url": "https://avatar.fandom.com/wiki/Pavi#Earthbending",
         "status": "source-supported"
       }
     ]
@@ -2115,6 +2321,30 @@
         "scene": "Azula strikes Aang with lightning while he is in the Avatar State.",
         "url": "https://www.netflix.com/tudum/articles/avatar-the-last-airbender-season-3",
         "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 2,
+        "title": "A Fight, Once Begun",
+        "characters": [
+          "Azula"
+        ],
+        "scene": "Azula generates lightning during the market fight; Iroh is struck.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-2-recap/",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 5,
+        "title": "Ten Thousand Things",
+        "characters": [
+          "Azula"
+        ],
+        "scene": "Azula uses lightning against Joo Dee to draw out whoever controls the Dai Li.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-5-recap/",
+        "status": "source-supported"
       }
     ]
   },
@@ -2449,6 +2679,78 @@
         "scene": "Aang sends Ozai into a pillar using a blast of air.",
         "url": "https://avatar.fandom.com/wiki/Transcript:Sozin%27s_Comet,_Part_4:_Avatar_Aang",
         "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 4,
+        "title": "The Faceless",
+        "characters": [
+          "Jae"
+        ],
+        "scene": "During the mill raid, Jae sends a bandit airborne and into a wall with airbending.",
+        "url": "https://avatar.fandom.com/wiki/The_Faceless#Summary",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 2,
+        "title": "Warriors",
+        "characters": [
+          "Kyoshi"
+        ],
+        "scene": "At the brook confrontation, Kyoshi disperses Zuko’s fire and drives him away with air.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Warriors_(Netflix)",
+        "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 1,
+        "episode": 6,
+        "title": "Masks",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang sends a gust at Zuko in the barn.",
+        "url": "https://avatar.fandom.com/wiki/Netflix:Masks",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 1,
+        "title": "The Boy in the Iceberg",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "Aang sneezes and launches himself upward on a blast of air.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Boy_in_the_Iceberg",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 4,
+        "title": "The Warriors of Kyoshi",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "In town, Aang sends a gust with the fans he just lifted.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Warriors_of_Kyoshi",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 5,
+        "title": "The King of Omashu",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "In the waterfall challenge, Aang sends a separate gust to accelerate the stalagmite he cut loose.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_King_of_Omashu",
+        "status": "source-supported"
       }
     ]
   },
@@ -2573,6 +2875,18 @@
         "scene": "Jae rides a skimmer out of the underground Brigade facility and crashes in front of Karthik.",
         "url": "https://avatar.fandom.com/wiki/The_Order",
         "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 11,
+        "title": "Battle of the Ruins",
+        "characters": [
+          "Jae"
+        ],
+        "scene": "Jae rides his air skimmer out of the collapsing ruins with an unconscious Agam.",
+        "url": "https://avatar.fandom.com/wiki/Jae#Airbending",
+        "status": "source-supported"
       }
     ]
   },
@@ -2684,6 +2998,18 @@
         ],
         "scene": "Aang creates a spinning sphere in the Avatar State that throws sand into the air.",
         "url": "https://avatar.fandom.com/wiki/Transcript:The_Desert",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 3,
+        "title": "The Southern Air Temple",
+        "characters": [
+          "Aang"
+        ],
+        "scene": "After finding Gyatso, Aang enters the Avatar State and an enclosing sphere of wind grows into a tornado.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Southern_Air_Temple",
         "status": "source-supported"
       }
     ]
@@ -2946,6 +3272,18 @@
         ],
         "scene": "The twins energybend the Anomaly at the hospital and see a shared vision before it dissipates.",
         "url": "https://avatar.fandom.com/wiki/Night_of_the_Afflicted",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 13,
+        "title": "The Root Chakra",
+        "characters": [
+          "Pavi"
+        ],
+        "scene": "Pavi redirects the Anomaly dome’s energy into the sky, ending the threat to Ellora.",
+        "url": "https://en.wikipedia.org/wiki/Avatar:_Seven_Havens#Episodes",
         "status": "source-supported"
       }
     ]
@@ -3700,6 +4038,78 @@
         "scene": "Korra sends fire and air into the cockpit immediately after breaching the hatch.",
         "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
         "status": "source-supported"
+      },
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 2,
+        "title": "A Fight, Once Begun",
+        "characters": [
+          "Azula"
+        ],
+        "scene": "In the market fight Azula projects blue fire; the recap does not give a distinct form.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-2-recap/",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 4,
+        "title": "The Faceless",
+        "characters": [
+          "Unnamed Faceless firebender"
+        ],
+        "scene": "During the mill raid, an unnamed firebender sends Uki into a pipe with a blast of fire.",
+        "url": "https://avatar.fandom.com/wiki/The_Faceless#Summary",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 3,
+        "title": "The Southern Air Temple",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko sends fire with a kick during his Agni Kai against Zhao.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Southern_Air_Temple",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 3,
+        "title": "The Southern Air Temple",
+        "characters": [
+          "Zhao"
+        ],
+        "scene": "Zhao returns fire in the Agni Kai.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Southern_Air_Temple",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 4,
+        "title": "The Warriors of Kyoshi",
+        "characters": [
+          "Zuko"
+        ],
+        "scene": "Zuko sends two fireballs during the fight in town.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:The_Warriors_of_Kyoshi",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 7,
+        "title": "Winter Solstice, Part 1: The Spirit World",
+        "characters": [
+          "Iroh"
+        ],
+        "scene": "Iroh sends fire during the clash with his Earth Kingdom captors.",
+        "url": "https://avatar.fandom.com/wiki/Transcript:Winter_Solstice,_Part_1:_The_Spirit_World",
+        "status": "source-supported"
       }
     ]
   },
@@ -3754,6 +4164,18 @@
         ],
         "scene": "Iroh diverts Zhao's flames to both sides of the bridge to protect Zuko and himself.",
         "url": "https://avatar.fandom.com/wiki/Film:Synopsis_of_The_Last_Airbender",
+        "status": "source-supported"
+      },
+      {
+        "series": "atla",
+        "season": 1,
+        "episode": 8,
+        "title": "Winter Solstice, Part 2: Avatar Roku",
+        "characters": [
+          "Roku"
+        ],
+        "scene": "Manifesting through Aang, Roku redirects the soldiers’ flames.",
+        "url": "https://avatar.fandom.com/wiki/Winter_Solstice,_Part_2:_Avatar_Roku",
         "status": "source-supported"
       }
     ]
@@ -4541,6 +4963,278 @@
         ],
         "scene": "In the Avatar State, Korra bends the spirit-energy beam away from Kuvira. A new spirit portal opens.",
         "url": "https://avatar.fandom.com/wiki/Transcript:The_Last_Stand",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-stone-inscription",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Stone Inscription",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-4-recap/"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 2,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 4,
+        "title": "The Water Falls, the Stones Emerge",
+        "characters": [
+          "Unnamed earthbender"
+        ],
+        "scene": "An earthbender inscribes the names of the dead into the outer wall of Ba Sing Se.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-4-recap/",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-structural-brace",
+    "element": "earth",
+    "subSkill": "base",
+    "name": {
+      "label": "Earthbent Structural Brace",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-5-recap/"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "netflix",
+        "season": 2,
+        "episode": 5,
+        "title": "Ten Thousand Things",
+        "characters": [
+          "Toph"
+        ],
+        "scene": "Toph uses earthbending to hold up the collapsing structure at the Spirit Library entrance so the others can escape.",
+        "url": "https://readysteadycut.com/2026/06/25/avatar-the-last-airbender-season-2-episode-5-recap/",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "air-precision-whirlwind",
+    "element": "air",
+    "subSkill": "base",
+    "name": {
+      "label": "Feather Trial Whirlwind",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Nisha#Airbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 8,
+        "title": "The Envoys: Part One",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "During the White Lotus trial Nisha bends a whirlwind around a person without displacing the feather they hold.",
+        "url": "https://avatar.fandom.com/wiki/Nisha#Airbending",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-sand-shelter",
+    "element": "earth",
+    "subSkill": "sandbending",
+    "name": {
+      "label": "Sand Shelter",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://tvtropes.org/pmwiki/pmwiki.php/Awesome/AvatarSevenHavens"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 10,
+        "title": "Ghosts and Spirits",
+        "characters": [
+          "Agam"
+        ],
+        "scene": "Agam forms a sphere of sand around the twins to shelter them from the sandstorm.",
+        "url": "https://tvtropes.org/pmwiki/pmwiki.php/Awesome/AvatarSevenHavens",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "energy-hold-anomaly",
+    "element": "energy",
+    "subSkill": "energybending",
+    "name": {
+      "label": "Hold Back the Anomaly",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Avatar:_Seven_Havens#Episodes"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 5,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 12,
+        "title": "The Dome",
+        "characters": [
+          "Nisha"
+        ],
+        "scene": "Nisha uses energybending to halt the advancing dome until Kayoko pulls her away.",
+        "url": "https://en.wikipedia.org/wiki/Avatar:_Seven_Havens#Episodes",
+        "status": "source-supported"
+      },
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 11,
+        "title": "Battle of the Ruins",
+        "characters": [
+          "Pavi",
+          "Nisha"
+        ],
+        "scene": "At the ruins, the twins hold back the spirit-energy flood together until it overwhelms them.",
+        "url": "https://avatar.fandom.com/wiki/Pavi#Battle_of_the_Ruins",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "water-ice-ring-restraint",
+    "element": "water",
+    "subSkill": "phase-change",
+    "name": {
+      "label": "Ice Ring Restraint",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/The_Faceless#Summary"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 4,
+        "title": "The Faceless",
+        "characters": [
+          "Daemin"
+        ],
+        "scene": "At the mill, Daemin bends ice rings around two bandits to pin their arms.",
+        "url": "https://avatar.fandom.com/wiki/The_Faceless#Summary",
+        "status": "source-supported"
+      }
+    ]
+  },
+  {
+    "id": "earth-quicksand-restraint",
+    "element": "earth",
+    "subSkill": "sandbending",
+    "name": {
+      "label": "Quicksand Restraint",
+      "kind": "descriptive",
+      "aliases": []
+    },
+    "sources": [
+      "https://avatar.fandom.com/wiki/Agam#Sandbending"
+    ],
+    "martialArtBasis": {
+      "elementContext": null,
+      "moveAttribution": null
+    },
+    "difficulty": 3,
+    "prerequisites": [],
+    "poseStatus": "unavailable",
+    "stance": null,
+    "mechanics": [],
+    "keyPoses": [],
+    "appearances": [
+      {
+        "series": "havens",
+        "season": 1,
+        "episode": 9,
+        "title": "The Envoys: Part Two",
+        "characters": [
+          "Agam"
+        ],
+        "scene": "In the summit duel, Agam hardens the quicksand that has trapped Nisha.",
+        "url": "https://avatar.fandom.com/wiki/Agam#Sandbending",
         "status": "source-supported"
       }
     ]
