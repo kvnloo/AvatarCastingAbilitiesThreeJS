@@ -9,5 +9,9 @@ export const sfx = {
   "fire-charge": {
     "file": "audio/sfx/fire-charge-20261201-135805.ogg",
     "score": 0.4308
+  },
+  "fire-impact": {
+    "file": "audio/sfx/fire-impact-20261201-135811.ogg",
+    "score": 0.4047
   }
 };
