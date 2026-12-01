@@ -1,4 +1,14 @@
-# Run body sync in Force mode
+# Use body tracking and Force sensors
+
+## Mirror Aang in Cast mode
+
+With `BODY_MJPEG_URL` configured, **Cast** starts full-body tracking automatically. Face the S22 from about 3 m away and fit your whole body in the frame. In the normal HUD, **Tracking you** confirms a fresh pose. Click **Skeleton** to see the mirrored joints. Exit immersive mode to show the HUD again.
+
+Raise an arm to see Aang mirror it. Punch for Fire Blast, push or pull with both hands for Water Push and Pull, lift or stomp a foot for Earth Pillar, or sweep an arm for Air Blast. Three advanced cues are also available: raise and spread both arms for Octopus Form, cross both arms at chest height for Air Shield, or lower and spread both arms for Flame Ring. These are gameplay cues, not measured choreography. Other catalog moves are not yet mapped.
+
+Pose tracking shares the S22 stream with the preview. It does not open another camera. If tracking drops, Aang returns to idle. The pose tracker yields to the Force hand tracker, replay, and demo.
+
+## Try Force mode
 
 1. Run `npm ci` and `npm run dev`. Open the loopback URL printed by Vite in Chrome.
 2. Select **Force**, then select an element. Click **Demo** to try two simulated hands, Muse head look, and phone aim without pairing a device.
