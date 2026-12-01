@@ -116,6 +116,7 @@ export class HUD {
     const meta = MODE_META[mode];
     if (!meta) return;
     this.blurb.textContent = meta.blurb;
+    this.root.classList.toggle('in-dojo', mode === 'dojo');
     this.elements.classList.toggle('is-dimmed', mode !== 'casting');
   }
 
