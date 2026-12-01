@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { readFileSync } from 'node:fs';
 import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
 import { gameControlServer } from './server/game-control.js';
@@ -48,24 +48,29 @@ function ouraReadiness() {
   };
 }
 
-const cameraUrl = process.env.BODY_MJPEG_URL ? new URL(process.env.BODY_MJPEG_URL) : null;
-if (cameraUrl && !['http:', 'https:'].includes(cameraUrl.protocol)) throw new Error('BODY_MJPEG_URL must be HTTP(S)');
+// Phone MJPEG feeds: BODY_MJPEG_URL is the S22 (/body-camera), BODY_MJPEG_URL_S25 the S25
+// (/body-camera-s25). Either may come from the environment or a gitignored .env.local.
+const cameraEnv = { ...loadEnv('development', process.cwd(), 'BODY_MJPEG_URL'), ...process.env };
+const cameras = Object.fromEntries([['s22', cameraEnv.BODY_MJPEG_URL], ['s25', cameraEnv.BODY_MJPEG_URL_S25]]
+  .filter(([, url]) => url).map(([name, url]) => {
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(`BODY_MJPEG_URL for ${name} must be HTTP(S)`);
+    return [name, parsed];
+  }));
 
 export default defineConfig({
   base: './',
+  define: { __BODY_CAMERAS__: JSON.stringify(Object.keys(cameras)) },
   plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
   server: {
     host: '127.0.0.1',
     port: 5173,
     open: false,
     proxy: {
-      ...(cameraUrl && {
-        '^/body-camera(?:\\?|$)': {
-          target: cameraUrl.origin,
-          changeOrigin: true,
-          rewrite: () => cameraUrl.pathname + cameraUrl.search
-        }
-      }),
+      ...Object.fromEntries(Object.entries(cameras).map(([name, url]) => [
+        name === 's22' ? '^/body-camera(?:\\?|$)' : `^/body-camera-${name}(?:\\?|$)`,
+        { target: url.origin, changeOrigin: true, rewrite: () => url.pathname + url.search }
+      ])),
       '^/neuro(?:[/?]|$)': {
         target: NEURO_URL,
         ws: true,

@@ -1,5 +1,6 @@
 import { Vector3, Quaternion } from 'three';
 import { OneEuro } from '../pose/oneEuro.js';
+import { settings } from '../config/settings.js';
 import { LIMB_OF, limbPresent } from '../pose/presence.js';
 
 // Landmarks arrive in avatar space (PoseSource.toAvatarSpace): 11/13/15 are the
@@ -60,12 +61,23 @@ export class TrackedPose {
     if (sample.at === this.at) return this.points;
     if (this.at === null || sample.at - this.at > 500) for (const axes of this.filters) for (const f of axes) f.reset();
     this.resetReturning(sample.presence);
+    this.applySmoothing(settings.tracking.smoothing);
     this.at = sample.at;
     this.points = sample.world.map((p, i) => {
       const [fx, fy, fz] = this.filters[i];
       return { x: fx.filter(p.x, sample.at), y: fy.filter(p.y, sample.at), z: fz.filter(p.z, sample.at) };
     });
     return this.points;
+  }
+
+  /** Live smoothing strength (settings.tracking.smoothing): divides the tuned cutoffs, so 2 is twice as steady. */
+  applySmoothing(strength) {
+    if (strength === this.strength) return;
+    this.strength = strength;
+    this.filters.forEach((axes, i) => {
+      const base = filters[armPoints.has(i) ? 'arm' : 'body'];
+      for (const f of axes) { f.minCutoff = base.minCutoff / strength; f.beta = base.beta / strength; }
+    });
   }
 
   /** A body or limb back in frame starts its filters fresh: no ease-in from where it left. */

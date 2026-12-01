@@ -7,9 +7,24 @@ export class CameraFeed {
   #open;
   #retryMs;
 
-  constructor(open = (onFrame, signal) => new MjpegCameraSource().run(onFrame, signal), retryMs = 1000) {
+  #source = 's22';
+
+  constructor(open = (onFrame, signal, source) => new MjpegCameraSource(source).run(onFrame, signal), retryMs = 1000) {
     this.#open = open;
     this.#retryMs = retryMs;
+  }
+
+  get source() { return this.#source; }
+
+  // Switch phones at runtime: drop the current stream (one camera client at a time) and reconnect now.
+  setSource(source) {
+    if (source === this.#source) return;
+    this.#source = source;
+    clearTimeout(this.#retry);
+    this.#retry = undefined;
+    const controller = this.#controller;
+    controller?.abort();
+    if (!controller) this.#connect();
   }
 
   // The canvas is reused in place; null invalidates it until the next frame.
@@ -35,7 +50,7 @@ export class CameraFeed {
         if (!controller.signal.aborted) {
           for (const listener of this.#listeners) listener(canvas, at);
         }
-      }, controller.signal);
+      }, controller.signal, this.#source);
     } catch {
       // Losing the camera is independent of game input and model lifetimes.
     } finally {

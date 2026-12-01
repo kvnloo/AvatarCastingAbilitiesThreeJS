@@ -87,6 +87,15 @@ export const settings = {
   },
 
   /* ------------------------------------------------------------------ */
+  /* Camera body tracking — live-tunable through the control bridge      */
+  /* ------------------------------------------------------------------ */
+  tracking: {
+    smoothing: 1.0, // × one-euro smoothing on tracked joints (higher = steadier, more lag)
+    gestureThreshold: 1.0, // × motion a pose gesture needs before it casts
+    gestureCooldown: 1.0 // × pause after a pose cast
+  },
+
+  /* ------------------------------------------------------------------ */
   /* Character — idle clip vs. the procedural meditation sit             */
   /* ------------------------------------------------------------------ */
   character: {

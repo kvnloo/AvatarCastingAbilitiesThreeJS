@@ -1,3 +1,5 @@
+import { TUNABLES, CAMERA_SOURCES, inRange } from './tunables.js';
+
 const oneOf = (...values) => (value) => values.includes(value);
 const id = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value);
 const bool = (value) => typeof value === 'boolean';
@@ -21,7 +23,18 @@ const layouts = {
   training_wheels: { on: bool },
   say: { text },
   toast: { text },
-  screenshot: {}
+  screenshot: {},
+  tune: { key: oneOf(...Object.keys(TUNABLES)), value: Number.isFinite },
+  tutorial: {
+    action: oneOf('show', 'hide', 'next', 'reset', 'select', 'step', 'set'),
+    'element?': oneOf('intro', 'water', 'earth', 'fire', 'air', 'energy'),
+    'lesson?': id,
+    'step?': (n) => Number.isInteger(n) && n >= 1 && n <= 32,
+    'precision?': (n) => Number.isInteger(n) && n >= 0 && n <= 100,
+    'assist?': bool
+  },
+  set_camera: { source: oneOf(...CAMERA_SOURCES) },
+  reset: { 'scope?': oneOf('effects', 'tuning', 'all') }
 };
 
 export function validCommand(value) {
@@ -34,5 +47,6 @@ export function validCommand(value) {
     const key = optional ? field.slice(0, -1) : field;
     if (!(optional && !Object.hasOwn(value, key)) && !validate(value[key])) return false;
   }
+  if (value.command === 'tune') return inRange(value.key, value.value);
   return value.command !== 'cast' || Object.hasOwn(value, 'move') !== Object.hasOwn(value, 'gesture');
 }

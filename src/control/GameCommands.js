@@ -1,6 +1,14 @@
 import { Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
-import { ELEMENTS, MODES, settings } from '../config/settings.js';
+import { DEFAULT_SETTINGS, ELEMENTS, MODES, settings } from '../config/settings.js';
+import { s22Feed } from '../force/sources/CameraFeed.js';
 import { gestures } from './commands.js';
+import { TUNABLES } from './tunables.js';
+
+const cameras = typeof __BODY_CAMERAS__ === 'undefined' ? ['s22'] : __BODY_CAMERAS__;
+const at = (root, path) => path.slice(0, -1).reduce((node, key) => node[key], root);
+const tuned = (key, root = settings) => at(root, TUNABLES[key].path)[TUNABLES[key].path.at(-1)];
+const tuning = () => Object.fromEntries(Object.entries(TUNABLES).map(([key, { min, max, about }]) =>
+  [key, { value: tuned(key), default: tuned(key, DEFAULT_SETTINGS), min, max, about }]));
 
 const moves = new Map(ELEMENTS.flatMap((element) =>
   gestures.map((gesture) => [`${element}-${gesture}`, { element, gesture }])));
@@ -13,6 +21,52 @@ export class GameCommands {
     this.immersive = immersive;
     this.caption = document.getElementById('game-caption');
     this.targets = new Map();
+  }
+
+  tutorialState() {
+    const t = this.app.tutorial;
+    if (!t.lesson) return null;
+    return {
+      active: !t.el.hidden, element: t.element, lesson: t.lesson.id,
+      lessons: [...t.n.move.options].map((option) => option.value),
+      step: t.rep.step + 1, steps: t.lesson.steps.length, phase: t.rep.phase,
+      precision: t.precision, assist: t.assist, input: t.input ?? null
+    };
+  }
+
+  tutorial({ action, element, lesson, step, precision, assist }) {
+    const app = this.app;
+    const t = app.tutorial;
+    if (action === 'show') app.setMode('tutorial');
+    else if (action === 'hide') { if (settings.mode === 'tutorial') app.setMode('casting'); }
+    else if (action === 'next') t.n.next.click();
+    else if (action === 'reset') t.reset();
+    else if (action === 'select') {
+      if (!element && !lesson) return { error: 'lesson_required' };
+      const before = { element: t.element, lesson: t.lesson.id };
+      if (element) t.selectElement(element);
+      if (lesson) {
+        const ids = [...t.n.move.options].map((option) => option.value);
+        if (!ids.includes(lesson)) {
+          t.selectElement(before.element, before.lesson);
+          return { error: 'unknown_lesson', lessons: ids };
+        }
+        t.select(lesson);
+      }
+    } else if (action === 'step') {
+      if (!step) return { error: 'step_required' };
+      if (step > t.lesson.steps.length) return { error: 'step_out_of_range', steps: t.lesson.steps.length };
+      t.reset();
+      t.rep = { ...t.rep, step: step - 1 };
+      t.updateHUD(performance.now());
+    } else if (action === 'set') {
+      if (precision === undefined && assist === undefined) return { error: 'setting_required' };
+      if (precision !== undefined) t.n.precision.value = String(precision);
+      if (assist !== undefined) t.n.assist.checked = assist;
+      t.syncRules();
+      t.reset();
+    }
+    return { tutorial: this.tutorialState() };
   }
 
   async run(command) {
@@ -34,8 +88,39 @@ export class GameCommands {
           difficulty: force.difficulty,
           trainingWheels: force.trainingWheels,
           immersive: this.immersive.active,
-          immersiveEnabled: this.immersive.enabled
+          immersiveEnabled: this.immersive.enabled,
+          tuning: tuning(),
+          camera: { source: s22Feed.source, available: cameras },
+          tutorial: this.tutorialState()
         };
+      }
+      case 'tune': {
+        const { path } = TUNABLES[command.key];
+        const before = tuned(command.key);
+        at(settings, path)[path.at(-1)] = command.value;
+        app.editor.refresh();
+        return { key: command.key, before, value: tuned(command.key) };
+      }
+      case 'tutorial':
+        return this.tutorial(command);
+      case 'set_camera':
+        if (!cameras.includes(command.source)) return { error: 'camera_unavailable', available: cameras };
+        s22Feed.setSource(command.source);
+        return { camera: s22Feed.source };
+      case 'reset': {
+        const scope = command.scope ?? 'effects';
+        if (scope !== 'tuning') {
+          app.clearEffects();
+          for (const target of [...this.targets.keys()]) await this.run({ command: 'despawn', target });
+        }
+        if (scope !== 'effects') {
+          for (const key of Object.keys(TUNABLES)) {
+            const { path } = TUNABLES[key];
+            at(settings, path)[path.at(-1)] = tuned(key, DEFAULT_SETTINGS);
+          }
+          app.editor.refresh();
+        }
+        return { reset: scope, targets: [...this.targets.keys()] };
       }
       case 'set_element':
         app.selectElement(command.element === 'air' ? 'wind' : command.element);

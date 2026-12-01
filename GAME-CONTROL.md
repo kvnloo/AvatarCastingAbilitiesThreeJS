@@ -23,6 +23,12 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `training_wheels` | `on`: boolean. Widens Force trial tolerance and shortens hold time. |
 | `say`, `toast` | `text`: caption, up to 240 characters. |
 | `screenshot` | None. Returns a bounded JPEG data URL of the rendered game, without Chrome, HUD, or camera preview. |
+| `tune` | `key` and bounded numeric `value`; see `get_state.tuning` and STUDIO-ENGINE-API.md. Live, no reload. |
+| `tutorial` | `action`: `show`, `hide`, `next`, `reset`, `select`, `step`, `set`. |
+| `set_camera` | `source`: `s22` or `s25` (configured feeds only). |
+| `reset` | Optional `scope`: `effects`, `tuning`, `all`. |
+
+Hermes can also load these as MCP tools (`game_state`, `game_tune`, `game_command`, `game_screenshot`) from `integrations/mcp/game-control-mcp.mjs`, a dependency-free stdio server that only talks to the loopback bridge: `hermes mcp add bending-game --command node --args <repo>/integrations/mcp/game-control-mcp.mjs`.
 
 The default bind is loopback. The HTTP endpoint rejects browser-origin requests. To accept native callers on a trusted LAN, bind Vite explicitly to a LAN address (or `--host 0.0.0.0` to retain loopback access) and provide a random `GAME_CONTROL_TOKEN` of at least 24 bytes. Remote callers must send it as `Authorization: Bearer …`. Keep the game tab on loopback. Use a protected connection if commands or the token could cross an untrusted network. Do not expose the dev server to the public Internet.
 

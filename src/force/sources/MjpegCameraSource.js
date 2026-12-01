@@ -80,6 +80,10 @@ export class MjpegCameraSource {
   context = this.canvas.getContext('2d');
   controller = new AbortController();
 
+  constructor(source = 's22') {
+    this.source = source;
+  }
+
   async run(onFrame, parentSignal) {
     const signal = AbortSignal.any([this.controller.signal, parentSignal]);
     let timer;
@@ -89,7 +93,7 @@ export class MjpegCameraSource {
     };
     arm();
     try {
-      const response = await fetch('./body-camera', {
+      const response = await fetch(this.source === 's22' ? './body-camera' : `./body-camera-${this.source}`, {
         signal, cache: 'no-store', headers: { Accept: 'multipart/x-mixed-replace' }
       });
       for await (const frame of jpegFrames(response)) {

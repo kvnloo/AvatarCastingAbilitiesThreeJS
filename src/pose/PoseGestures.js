@@ -1,3 +1,4 @@
+import { settings } from '../config/settings.js';
 import { visible } from './PoseSource.js';
 import { castForm } from './castForms.js';
 import { LIMB_OF, limbPresent } from './presence.js';
@@ -41,13 +42,15 @@ export class PoseGestures {
     this.history.push(current);
     if (!previous || current.at < this.nextAt) return null;
 
+    // A higher gesture threshold shrinks the measured motion, so every motion gate needs more of it.
+    const k = 1 / settings.tracking.gestureThreshold;
     const changes = current.sides.map(({ arm, foot }, i) => {
       const before = previous.sides[i];
       return {
         arm, before: before.arm,
-        depth: arm && before.arm ? arm.depth - before.arm.depth : 0,
-        sweep: arm && before.arm ? arm.across - before.arm.across : 0,
-        foot, footDelta: foot !== null && before.foot !== null ? foot - before.foot : 0
+        depth: arm && before.arm ? (arm.depth - before.arm.depth) * k : 0,
+        sweep: arm && before.arm ? (arm.across - before.arm.across) * k : 0,
+        foot, footDelta: foot !== null && before.foot !== null ? (foot - before.foot) * k : 0
       };
     });
     let cast;
@@ -91,7 +94,7 @@ export class PoseGestures {
       }
     }
     if (cast) {
-      this.nextAt = current.at + (cast.element === 'earth' ? 850 : 575);
+      this.nextAt = current.at + (cast.element === 'earth' ? 850 : 575) * settings.tracking.gestureCooldown;
       this.history.length = 0;
       return { ...cast, ...castForm(cue ?? (cast.element === 'wind' ? 'sweep' : cast.gesture)) };
     }

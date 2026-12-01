@@ -15,7 +15,7 @@ export function bodySyncServer(code) {
     name: 'body-sync',
     configureServer({ httpServer, middlewares }) {
       middlewares.use((req, res, next) => {
-        if (/^\/(?:body-camera|neuro|oura)(?:[/?]|$)/.test(req.url) && !loopbackRequest(req)) {
+        if (/^\/(?:body-camera(?:-[a-z0-9]+)?|neuro|oura)(?:[/?]|$)/.test(req.url) && !loopbackRequest(req)) {
           res.writeHead(403).end();
         } else next();
       });
