@@ -1,5 +1,6 @@
 import { settings } from '../config/settings.js';
 import { FocusPhase } from './FocusModel.js';
+import { mountCameraViewport } from '../ui/CameraViewport.js';
 
 /**
  * Force-mode panel: meters for power / calm, the trial, and one row per
@@ -8,6 +9,7 @@ import { FocusPhase } from './FocusModel.js';
 export class ForceHUD {
   constructor(root, trainer) {
     this.trainer = trainer;
+    mountCameraViewport(trainer.body.hand);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `

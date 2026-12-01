@@ -1,14 +1,28 @@
-import { MjpegCameraSource } from './MjpegCameraSource.js';
+import { s22Feed } from './CameraFeed.js';
 
 export class HandSource {
   status = 'off';
   session = null;
+  #tracker = null;
+  #emit = null;
+  #preview = null;
 
-  async start(emit) {
+  preview(emit) {
+    this.#preview = emit;
+    void this.#startTracker();
+  }
+
+  start(emit) {
     if (this.session) return;
-    const session = new AbortController();
-    const { signal } = session;
-    this.session = session;
+    this.session = new AbortController();
+    this.#emit = emit;
+    return this.#startTracker();
+  }
+
+  async #startTracker() {
+    if (this.#tracker) return;
+    const tracker = this.#tracker = new AbortController();
+    const { signal } = tracker;
     this.status = 'loading hand model';
     try {
       const [{ default: vision }, { default: runner }] = await Promise.all([
@@ -27,75 +41,61 @@ export class HandSource {
         worker.postMessage({});
       });
       signal.throwIfAborted();
+      this.status = 'waiting for MJPEG';
       let last = -Infinity;
       let busy = false;
-      worker.onerror = () => this.stop('tracking worker failed');
+      let droppedAt = -Infinity;
+      worker.onerror = () => this.#fail('tracking worker failed');
       worker.onmessage = ({ data }) => {
         busy = false;
         if (signal.aborted) return;
-        if (data.error) this.stop('tracking failed');
-        else emit(data.hands, data.at);
+        if (data.error) this.#fail('tracking failed');
+        else if (data.at > droppedAt) {
+          this.#preview?.(data.hands, data.at);
+          this.#emit?.(data.hands, data.at);
+        }
       };
-      const detect = async (input, at) => {
-        if (busy || at - last < 28 || signal.aborted) return;
+      s22Feed.subscribe(async (canvas, at) => {
+        if (!canvas) {
+          droppedAt = performance.now();
+          this.status = 'camera reconnecting';
+          this.#preview?.([], droppedAt);
+          this.#emit?.([], droppedAt);
+          return;
+        }
+        this.status = 'MJPEG live';
+        if (busy || at - last < 28) return;
         last = at;
         busy = true;
         try {
-          const bitmap = await createImageBitmap(input);
+          const bitmap = await createImageBitmap(canvas);
           if (signal.aborted) bitmap.close();
           else worker.postMessage({ bitmap, at }, [bitmap]);
-        } catch (err) {
-          busy = false;
-          if (!signal.aborted) this.stop('camera frame unavailable');
+        } catch {
+          if (!signal.aborted) this.#fail('camera frame unavailable');
         }
-      };
-      try {
-        this.status = 'waiting for MJPEG';
-        await new MjpegCameraSource().run((canvas, at) => {
-          detect(canvas, at);
-          this.status = 'MJPEG live';
-        }, signal);
-      } catch (err) {
-        signal.throwIfAborted();
-        console.info('[HandSource] MJPEG unavailable; trying local camera', err.message);
-      }
-      this.status = 'opening local camera';
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-      const release = () => stream.getTracks().forEach((track) => track.stop());
-      if (signal.aborted) {
-        release();
-        return;
-      }
-      const video = Object.assign(document.createElement('video'), {
-        srcObject: stream, muted: true, playsInline: true, className: 'force-cam'
-      });
-      document.body.appendChild(video);
-      signal.addEventListener('abort', () => { release(); video.remove(); }, { once: true });
-      await video.play();
-      signal.throwIfAborted();
-      this.status = 'local camera live';
-      const frame = (now) => {
-        if (signal.aborted) return;
-        try {
-          detect(video, now);
-          video.requestVideoFrameCallback(frame);
-        } catch (err) {
-          console.warn('[HandSource]', err);
-          this.stop('tracking failed');
-        }
-      };
-      video.requestVideoFrameCallback(frame);
-      stream.getVideoTracks()[0].addEventListener('ended', () => this.stop('camera ended'), { signal });
+      }, signal);
     } catch (err) {
-      if (signal.aborted) return;
-      console.warn('[HandSource]', err);
-      this.stop(err.name === 'NotAllowedError' ? 'camera blocked' : 'camera unavailable');
+      if (!signal.aborted) {
+        console.warn('[HandSource]', err);
+        this.#fail('tracking unavailable');
+      }
     }
+  }
+
+  #fail(status) {
+    this.#tracker?.abort();
+    this.#tracker = null;
+    this.stop(status);
   }
 
   stop(status = 'off') {
     this.session?.abort();
     this.session = null;
+    this.#emit = null;
+    if (this.#preview && this.#tracker) return;
+    this.#tracker?.abort();
+    this.#tracker = null;
     this.status = status;
   }
 }
