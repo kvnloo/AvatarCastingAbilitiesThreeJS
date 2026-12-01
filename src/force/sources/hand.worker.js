@@ -6,8 +6,6 @@ let model;
 self.onmessage = async ({ data: { bitmap, at } }) => {
   try {
     if (!bitmap) {
-      self.exports = {};
-      importScripts(`${packageUrl}/vision_bundle.cjs`);
       const { FilesetResolver, HandLandmarker } = self.exports;
       delete self.exports;
       const files = await FilesetResolver.forVisionTasks(wasm);

@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createServer } from 'vite';
 
-const [executable, output] = process.argv.slice(2);
+const [executable, output, ...selection] = process.argv.slice(2);
 assert(executable && output, 'Usage: node scripts/feel-record.mjs CHROME OUTPUT_DIRECTORY');
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chrome-'));
 const elements = ['fire', 'water', 'earth', 'wind'];
+assert(selection.every(element => elements.includes(element)), 'Unknown element');
 const receive = async (req, res, next) => {
   if (req.method !== 'POST' || !req.url.startsWith('/feel-capture/')) return next();
   const element = req.url.slice('/feel-capture/'.length);
@@ -28,7 +29,7 @@ const receive = async (req, res, next) => {
 };
 const server = await createServer({
   plugins: [{ name: 'cast-capture', configureServer: ({ middlewares }) => { middlewares.use(receive); } }],
-  server: { host: '127.0.0.1', port: 0, open: false, hmr: false, watch: null }
+  server: { host: '127.0.0.1', port: 5189, open: false, hmr: false, watch: null }
 });
 await server.listen();
 const mode = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal'];
@@ -83,7 +84,7 @@ try {
   const still = await send('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(output, 'studio-hud.png'), Buffer.from(still.data, 'base64'));
   const report = { renderer, viewport: [800, 500], input: 'Scripted gesture calls, not camera', clips: {} };
-  for (const element of elements) {
+  for (const element of selection.length ? selection : elements) {
     console.log(`Recording ${element}`);
     const result = await run(`(async () => {
       const element = ${JSON.stringify(element)};
@@ -124,7 +125,7 @@ try {
           current = { gesture, start: performance.now(), offset: performance.now() - start, frames: [] };
           forms.push(current);
           app.castGesture(gesture, { x: -0.18, y: 0.06 }, { speed: 2.4, focus: 0.7, heartRate: 92 });
-          const deadline = performance.now() + 7000;
+          const deadline = performance.now() + 12500;
           while (!current.frames.some(frame => frame[2] === 'aftermath') && performance.now() < deadline) await wait(100);
           await wait(720);
           current = null;
