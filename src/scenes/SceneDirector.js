@@ -4,6 +4,7 @@ import { Duel, WINDUP, responseWindow } from './Duel.js';
 import { Performer } from './Performer.js';
 import { fights, getFight } from './fights.js';
 import { settings } from '../config/settings.js';
+import { look } from '../world/look.js';
 import { MOVES } from '../abilities/moves.js';
 import './scenes.css';
 
@@ -115,14 +116,19 @@ export class SceneDirector {
   applyLighting(env) {
     const spec = this.arena.spec;
     env.scene.fog.color.setHex(spec.fog);
-    env.scene.fog.near = 20;
-    env.scene.fog.far = 67;
+    env.scene.fog.near = look.fogNear;
+    env.scene.fog.far = look.fogFar;
     env.sun.color.setHex(spec.light);
-    env.sun.intensity = 2.3;
-    env.hemi.intensity = 1.1;
+    env.sun.intensity = look.sun;
+    env.hemi.intensity = look.hemi;
     env.hemi.color.setHex(spec.light);
     env.hemi.groundColor.setHex(spec.floor);
-    env.ambient.intensity = .48;
+    env.ambient.intensity = look.ambient;
+    env.rim.intensity = look.rim;
+    env.rim.color.set(look.rimColor);
+    env.scene.environmentIntensity = look.env;
+    settings.environment.sunElevation = look.sunElevation;
+    Object.assign(settings.post, look.post);
   }
 
   perform(role, move) {
