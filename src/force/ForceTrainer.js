@@ -115,7 +115,7 @@ export class ForceTrainer {
       this.eeg?.dispose();
       this.eeg = null;
       this._eegKind = null;
-      this.body.stop();
+
     }
   }
 
@@ -177,8 +177,8 @@ export class ForceTrainer {
     }
   }
 
-  update(dt, elapsed) {
-    if (!this.active) return;
+  update(dt, elapsed, casting = this.active) {
+    if (!casting) return;
     const cfg = settings.force;
     const now = performance.now();
     const t = now / 1000;
@@ -203,11 +203,14 @@ export class ForceTrainer {
       }
       if (sample.source === 'heart' && sample.origin !== 'sim') this.model.pushHeartRate(sample.data, seconds, 'whoop');
       if (sample.source === 'readiness') this.model.setReadiness(sample.data);
-    }, this.ctx.cast);
+    }, (gesture, aim, motion) => this.ctx.cast(gesture, aim, {
+      ...motion, focus: this.model.lift, heartRate: this.model.heartRate
+    }));
     // Biosignals live in wall-clock time; the sim clock may be slowed or clamped.
     const wallDt = Math.min(0.5, t - (this._lastT ?? t));
     this._lastT = t;
     this.model.update(wallDt, t);
+    if (!this.active) return;
     this._pickTarget();
 
     // With the camera on, the Force flows through an open palm only.
@@ -308,6 +311,7 @@ export class ForceTrainer {
   _land(rock, speed) {
     const cfg = settings.force;
     const strength = Math.min(1, speed / 8);
+    this.ctx.onLand?.(strength);
     this.ctx.shake.add(cfg.landShake * strength, 4, 17);
     this.ctx.decals.spawn(DecalType.DUSTRING, _pos.set(rock.x, 0, rock.z), {
       radius: rock.size * 2,

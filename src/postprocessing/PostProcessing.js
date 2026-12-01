@@ -146,7 +146,7 @@ export class PostProcessing {
   sync(elapsed, flash) {
     const post = settings.post;
 
-    this.bloomPass.strength = post.bloomStrength;
+    this.bloomPass.strength = post.bloomStrength + flash.strength * 0.26;
     this.bloomPass.radius = post.bloomRadius;
     this.bloomPass.threshold = post.bloomThreshold;
     this.bloomPass.enabled = post.enabled && post.bloomStrength > 0.001;
@@ -161,10 +161,11 @@ export class PostProcessing {
     u.uLift.value = post.lift;
     u.uGain.value = post.gain;
     u.uGrain.value = post.enabled ? post.grain : 0;
-    u.uFlashStrength.value = flash.strength;
+    u.uFlashStrength.value = 0;
+    this.gl.toneMappingExposure = post.exposure * 2 ** (flash.strength * 0.45);
     u.uFlashColor.value.copy(flash.color);
 
-    this.distortionPass.uniforms.uScale.value = post.enabled ? 0.045 : 0;
+    this.distortionPass.uniforms.uScale.value = post.enabled ? 0.055 : 0;
     this.distortionPass.enabled = post.enabled;
   }
 

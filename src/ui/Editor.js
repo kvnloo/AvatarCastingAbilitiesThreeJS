@@ -38,6 +38,7 @@ export class Editor {
     // Element folders start closed — the global block is the common entry point.
     this.gui.folders.forEach((folder) => folder.close());
     this.globalFolder.open();
+    this.toggle();
   }
 
   /* ------------------------------------------------------------------ */

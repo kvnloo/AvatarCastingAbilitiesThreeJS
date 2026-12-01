@@ -116,8 +116,8 @@ export class BodySensors {
           const phone = sample.at - this.lastPhone?.at <= 450 && sample.at >= this.lastPhone.at ? this.lastPhone : null;
           if (gesture === 'recenter') this.fusion.recenter(phone);
           else if (gesture) {
-            const hand = hands.find((h) => h.side === 'Right') ?? hands[0];
-            cast(gesture, this.fusion.aim(hand, phone, pointer));
+            const { hand, speed } = this.classifier.motion;
+            cast(gesture, this.fusion.aim(hand, phone, pointer), { hand, speed });
           }
           if (gesture) this.lastGesture = gesture;
           break;
