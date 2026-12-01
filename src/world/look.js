@@ -16,11 +16,11 @@ export const look = {
   "fogFar": 67,
   "roughness": 0.744,
   "metalness": 0,
-  "glow": 0.85,
+  "glow": 0.698,
   "post": {
     "exposure": 1.05,
     "bloomStrength": 0.488,
-    "bloomRadius": 0.72,
+    "bloomRadius": 0.853,
     "bloomThreshold": 0.72,
     "vignette": 0.572,
     "contrast": 1.12,
