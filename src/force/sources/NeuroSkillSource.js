@@ -14,19 +14,25 @@ export class NeuroSkillSource {
     this.url = url;
     this.status = 'connecting';
     this._queue = [];
-    this._closed = false;
+    this._lifetime = new AbortController();
     this._lastSample = 0;
     this._connect();
   }
 
-  _connect() {
-    if (this._closed) return;
-    this.status = 'connecting';
+  async _connect() {
+    const { signal } = this._lifetime;
     let ws;
     try {
+      const response = await fetch('./neuro/availability', { signal });
+      const available = response.ok && (await response.json()).available === true;
+      signal.throwIfAborted();
+      if (!available) {
+        this.status = 'not installed';
+        return;
+      }
       ws = new WebSocket(this.url);
     } catch {
-      this._retry();
+      if (!signal.aborted) this.status = 'not installed';
       return;
     }
     this.ws = ws;
@@ -44,9 +50,9 @@ export class NeuroSkillSource {
       if (msg.type === 'DeviceDisconnected') this.status = 'waiting for headset';
       if (msg.type !== 'EegBands' || !msg.payload) return;
       const p = msg.payload;
+      if (!Number.isFinite(p.focus ?? p.engagement)) return;
       this._lastSample = performance.now();
       this.status = 'live';
-      if (!Number.isFinite(p.focus ?? p.engagement)) return;
       this._queue.push({ at: this._lastSample, data: {
         focus: p.focus ?? p.engagement,
         stillness: p.stillness,
@@ -55,15 +61,7 @@ export class NeuroSkillSource {
       } });
       if (this._queue.length > 32) this._queue.shift();
     };
-    ws.onclose = () => this._retry();
-    ws.onerror = () => ws.close();
-  }
-
-  _retry() {
-    if (this._closed) return;
-    this.status = 'daemon offline';
-    clearTimeout(this._timer);
-    this._timer = setTimeout(() => this._connect(), 3000);
+    ws.onclose = () => { if (!signal.aborted) this.status = 'daemon offline'; };
   }
 
   update(_dt, emit) {
@@ -75,8 +73,7 @@ export class NeuroSkillSource {
   }
 
   dispose() {
-    this._closed = true;
-    clearTimeout(this._timer);
+    this._lifetime.abort();
     this.ws?.close();
   }
 }

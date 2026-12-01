@@ -38,6 +38,7 @@ export class Editor {
     // Element folders start closed — the global block is the common entry point.
     this.gui.folders.forEach((folder) => folder.close());
     this.globalFolder.open();
+    this.toggle();
   }
 
   /* ------------------------------------------------------------------ */
@@ -320,10 +321,6 @@ export class Editor {
         R(embers, c, 'emberLifetime', 0.1, 5, 0.05, 'ember lifetime');
         R(embers, c, 'sparkRate', 0, 200, 1, 'spark rate');
         R(embers, c, 'sparkSpeed', 0, 20, 0.1, 'spark speed');
-        R(embers, c, 'smokeDensity', 0, 2, 0.01, 'smoke density');
-        R(embers, c, 'smokeSpeed', 0, 5, 0.01, 'smoke speed');
-        R(embers, c, 'smokeSize', 0.1, 5, 0.01, 'smoke size');
-        R(embers, c, 'smokeLifetime', 0.2, 8, 0.05, 'smoke lifetime');
 
         const impact = folder.addFolder('Heat & explosion');
         R(impact, c, 'heatDistortion', 0, 4, 0.01, 'heat distortion');
@@ -331,7 +328,6 @@ export class Editor {
         R(impact, c, 'explosionSize', 0.2, 10, 0.05, 'explosion size');
         R(impact, c, 'explosionBrightness', 0, 8, 0.05, 'explosion brightness');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'explosion shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       water: () => {
@@ -401,7 +397,6 @@ export class Editor {
         R(impact, c, 'rippleSize', 0.5, 20, 0.1, 'ripple size');
         R(impact, c, 'rippleSpeed', 0.1, 4, 0.01, 'ripple speed');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       earth: () => {
@@ -457,7 +452,6 @@ export class Editor {
         R(impact, c, 'towerRockRadius', 0.2, 8, 0.05, 'base rock radius');
         R(impact, c, 'shakeIntensity', 0, 4, 0.01, 'shake intensity');
         R(impact, c, 'shakeDuration', 0.1, 4, 0.01, 'shake duration');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       },
 
       wind: () => {
@@ -504,7 +498,6 @@ export class Editor {
         R(impact, c, 'tornadoLean', 0, 1.5, 0.01, 'funnel lean');
         R(impact, c, 'burstIntensity', 0, 5, 0.01, 'burst intensity');
         R(impact, c, 'explosionShake', 0, 3, 0.01, 'shake');
-        R(impact, c, 'explosionFlash', 0, 2, 0.01, 'screen flash');
       }
     };
 
@@ -574,7 +567,6 @@ export class Editor {
     R(folder, p, 'vignette', 0, 1.5, 0.01, 'vignette');
     R(folder, p, 'chromaticAberration', 0, 3, 0.01, 'chromatic aberration');
     R(folder, p, 'grain', 0, 0.2, 0.001, 'film grain');
-    R(folder, p, 'flashStrength', 0, 2, 0.01, 'impact flash');
   }
 
   _buildCamera() {
@@ -682,7 +674,7 @@ export class Editor {
     const c = settings.force;
     const R = Editor.range;
 
-    folder.add(c, 'eegSource', ['sim', 'muse']).name('EEG source');
+    folder.add(c, 'eegSource', { Simulator: 'sim', Muse: 'muse', NeuroSkill: 'neuroskill' }).name('EEG source');
     const signal = folder.addFolder('Focus → power');
     R(signal, c, 'calibrationSeconds', 3, 60, 1, 'calibration (s)');
     R(signal, c, 'threshold', -1, 3, 0.05, 'lift threshold (z)');

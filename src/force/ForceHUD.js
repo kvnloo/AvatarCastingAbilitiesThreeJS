@@ -1,5 +1,6 @@
 import { settings } from '../config/settings.js';
 import { FocusPhase } from './FocusModel.js';
+import { mountCameraViewport } from '../ui/CameraViewport.js';
 
 /**
  * Force-mode panel: meters for power / calm, the trial, and one row per
@@ -8,10 +9,12 @@ import { FocusPhase } from './FocusModel.js';
 export class ForceHUD {
   constructor(root, trainer) {
     this.trainer = trainer;
+    if (__S22_CONFIGURED__) mountCameraViewport(trainer.body.hand);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `
-      <div class="force-panel__title">The Force <span data-f="level"></span></div>
+      <div class="force-panel__title"><span data-f="heading">The Force</span> <span data-f="level"></span></div>
+      <details class="force-panel__setup"><summary>Sensor setup</summary>
       <div class="force-panel__status" data-f="status"></div>
       ${meter('Power', 'power')}
       ${meter('Calm', 'calm')}
@@ -26,7 +29,9 @@ export class ForceHUD {
         <div>Muse IMU <b data-f="imu"></b>
           <button data-a="imu">Toggle</button></div>
         <div>Phone <b data-f="phone"></b>
-          <button data-a="phone">Connect</button></div>
+          <button data-a="phone">Connect</button>
+          <form data-a="phone-form" hidden><label>Phone session code <input type="password" required autocomplete="off" minlength="16" /></label>
+          <button type="submit">Pair phone</button></form></div>
         <div>Readiness <b data-f="readiness">—</b>
           <input data-a="readiness" type="number" min="0" max="100" placeholder="Oura" /></div>
       </div>
@@ -36,23 +41,41 @@ export class ForceHUD {
           <button data-a="replay">Replay</button><input type="file" data-a="file" accept=".json,application/json" hidden /></div>
       </div>
       <div class="force-panel__hint"><kbd>Space</kbd> focus (sim) · <kbd>R</kbd> recalibrate · raise both palms to recenter</div>
+      </details>
     `;
     root.appendChild(this.el);
     this.f = Object.fromEntries([...this.el.querySelectorAll('[data-f]')].map((n) => [n.dataset.f, n]));
     this.bars = Object.fromEntries([...this.el.querySelectorAll('[data-bar]')].map((n) => [n.dataset.bar, n]));
 
     const on = (a, type, fn) => this.el.querySelector(`[data-a="${a}"]`).addEventListener(type, fn);
-    on('eeg', 'click', () => {
-      settings.force.eegSource = settings.force.eegSource === 'muse' ? 'sim' : 'muse';
-    });
+
     on('heart', 'click', () => trainer.connectHeart());
     const { body } = trainer;
+    on('eeg', 'click', () => {
+      if (body.replay) return;
+      const source = settings.force.eegSource;
+      if (source === 'neuroskill' || (source === 'muse' && body.muse.session)) {
+        settings.force.eegSource = 'sim';
+      } else {
+        settings.force.eegSource = 'muse';
+        if (!body.muse.session) body.toggleMuse();
+      }
+    });
     on('camera', 'click', () => body.toggleCamera());
     on('imu', 'click', () => body.toggleMuse());
+    const form = this.el.querySelector('[data-a="phone-form"]');
+    const code = form.querySelector('input');
+    form.addEventListener('keydown', (e) => e.stopPropagation());
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!body.replay && code.value.trim().length >= 16) body.connectPhone(code.value.trim());
+      code.value = '';
+      form.hidden = true;
+    });
     on('phone', 'click', () => {
       if (body.replay) return;
       if (body.phone.ws) body.connectPhone('');
-      else body.connectPhone(window.prompt('Enter the body-sync session code used on the phone.')?.trim());
+      else { form.hidden = !form.hidden; if (!form.hidden) code.focus(); }
     });
     on('demo', 'click', () => body.toggleDemo());
     on('center', 'click', () => body.recenter());
@@ -75,7 +98,7 @@ export class ForceHUD {
       try {
         if (picked.size > 32 * 1024 * 1024) throw new Error('Recording too large');
         const recording = JSON.parse(await picked.text());
-        if (trainer.active && !body.bus.recording) trainer.play(recording);
+        if (!body.bus.recording) trainer.play(recording);
       } catch {
         trainer.ctx.toast('Could not read body-sync recording');
       }
@@ -98,7 +121,9 @@ export class ForceHUD {
       .catch(() => {});
   }
 
-  show(visible) {
+  show(visible, force) {
+    this.el.dataset.force = String(force);
+    this.f.heading.textContent = force ? 'The Force' : 'Body tracking';
     this.el.classList.toggle('is-hidden', !visible);
   }
 
@@ -111,8 +136,8 @@ export class ForceHUD {
     this.bars.power.style.width = `${(r.power * 100).toFixed(1)}%`;
     this.bars.calm.style.width = `${(r.calm * 100).toFixed(1)}%`;
     this.bars.hold.style.width = `${(Math.min(1, r.hold) * 100).toFixed(1)}%`;
-    this.f.eeg.textContent = `${r.eegKind === 'muse' ? 'Muse' : 'sim'} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
-    this.el.querySelector('[data-a="eeg"]').textContent = r.eegKind === 'muse' ? 'Use sim' : 'Use Muse';
+    const eegName = r.eegKind === 'muse' ? 'Muse' : r.eegKind === 'neuroskill' ? 'NeuroSkill' : 'sim';
+    this.f.eeg.textContent = `${eegName} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
     this.f.heart.textContent = r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
     this.f.camera.textContent = r.palm ? `${r.camera} · ${r.palm}` : r.camera;
     this.f.imu.textContent = r.imu;
@@ -122,6 +147,8 @@ export class ForceHUD {
     const source = body.replay ? (body.replay.ended ? 'replay ended' : 'replay') : body.demo ? 'demo' : '';
     this.f.body.textContent = [source, r.gesture].filter(Boolean).join(' · ') || 'ready';
     for (const [action, text] of Object.entries({
+      eeg: r.eegKind === 'neuroskill' || (r.eegKind === 'muse' && body.muse.session)
+        ? 'Use sim' : r.eegKind === 'muse' ? 'Pair Muse' : 'Use Muse',
       demo: body.demo ? 'Stop demo' : 'Demo',
       record: body.bus.recording ? 'Save JSON' : 'Record',
       phone: body.phone.ws ? 'Disconnect' : 'Connect',
@@ -136,7 +163,7 @@ function meter(label, key) {
 
 function statusLine(r) {
   if (r.phase === FocusPhase.NO_SIGNAL) {
-    return r.eegKind === 'muse' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
+    return r.eegKind === 'muse' || r.eegKind === 'neuroskill' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
   }
   if (r.phase === FocusPhase.CALIBRATING) {
     return `Calibrating — breathe, stay still · ${Math.round(r.calibration * 100)}%`;

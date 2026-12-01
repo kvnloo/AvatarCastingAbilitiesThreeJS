@@ -1,92 +1,133 @@
-import { MjpegCameraSource } from './MjpegCameraSource.js';
-
-const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm';
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+import { s22Feed } from './CameraFeed.js';
 
 export class HandSource {
   status = 'off';
   session = null;
+  #tracker = null;
+  #emit = null;
+  #preview = null;
 
-  async start(emit) {
+  preview(emit) {
+    this.#preview = emit;
+    void this.#startTracker();
+  }
+
+  start(emit) {
     if (this.session) return;
-    const session = new AbortController();
-    const { signal } = session;
-    this.session = session;
+    this.session = new AbortController();
+    this.#emit = emit;
+    return this.#startTracker();
+  }
+
+  async #startTracker() {
+    if (this.#tracker) return;
+    const tracker = this.#tracker = new AbortController();
+    const { signal } = tracker;
     this.status = 'loading hand model';
     try {
-      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-      const files = await FilesetResolver.forVisionTasks(WASM);
+      const [{ default: vision }, { default: runner }] = await Promise.all([
+        import('../../../node_modules/@mediapipe/tasks-vision/vision_bundle.cjs?raw'),
+        import('./hand.worker.js?raw')
+      ]);
       signal.throwIfAborted();
-      const options = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 };
-      let model;
-      try {
-        model = await HandLandmarker.createFromOptions(files, options);
-      } catch {
-        options.baseOptions.delegate = 'CPU';
-        model = await HandLandmarker.createFromOptions(files, options);
-      }
-      if (signal.aborted) {
-        model.close();
-        return;
-      }
-      signal.addEventListener('abort', () => model.close(), { once: true });
-      let last = -Infinity;
-      const detect = (input, at) => {
-        if (at - last < 28) return;
-        last = at;
-        const result = model.detectForVideo(input, at);
-        emit(result.landmarks.map((hand, i) => ({
-          side: result.handedness[i][0].categoryName,
-          points: hand.map(({ x, y, z }) => [x, y, z])
-        })), at);
-      };
-      try {
-        this.status = 'waiting for MJPEG';
-        await new MjpegCameraSource().run((canvas, at) => {
-          detect(canvas, at);
-          this.status = 'MJPEG live';
-        }, signal);
-      } catch (err) {
-        signal.throwIfAborted();
-        console.info('[HandSource] MJPEG unavailable; trying local camera', err.message);
-      }
-      this.status = 'opening local camera';
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-      const release = () => stream.getTracks().forEach((track) => track.stop());
-      if (signal.aborted) {
-        release();
-        return;
-      }
-      const video = Object.assign(document.createElement('video'), {
-        srcObject: stream, muted: true, playsInline: true, className: 'force-cam'
+      const url = URL.createObjectURL(new Blob(['self.exports = {};\n', vision, '\n', runner], { type: 'text/javascript' }));
+      const worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      signal.addEventListener('abort', () => worker.terminate(), { once: true });
+      await new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        worker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve();
+        worker.onerror = (event) => reject(new Error(event.message));
+        worker.postMessage({});
       });
-      document.body.appendChild(video);
-      signal.addEventListener('abort', () => { release(); video.remove(); }, { once: true });
-      await video.play();
       signal.throwIfAborted();
-      this.status = 'local camera live';
-      const frame = (now) => {
+      let last = -Infinity;
+      let busy = false;
+      let droppedAt = -Infinity;
+      worker.onerror = () => this.#fail('tracking worker failed');
+      worker.onmessage = ({ data }) => {
+        busy = false;
         if (signal.aborted) return;
-        try {
-          detect(video, now);
-          video.requestVideoFrameCallback(frame);
-        } catch (err) {
-          console.warn('[HandSource]', err);
-          this.stop('tracking failed');
+        if (data.error) this.#fail('tracking failed');
+        else if (data.at > droppedAt) {
+          this.#preview?.(data.hands, data.at);
+          this.#emit?.(data.hands, data.at);
         }
       };
-      video.requestVideoFrameCallback(frame);
-      stream.getVideoTracks()[0].addEventListener('ended', () => this.stop('camera ended'), { signal });
+      const detect = async (canvas, at) => {
+        if (signal.aborted || busy || at - last < 28) return;
+        last = at;
+        busy = true;
+        try {
+          const bitmap = await createImageBitmap(canvas);
+          if (signal.aborted) bitmap.close();
+          else worker.postMessage({ bitmap, at }, [bitmap]);
+        } catch {
+          if (!signal.aborted) this.#fail('camera frame unavailable');
+        }
+      };
+      if (!__S22_CONFIGURED__) {
+        await this.#startLocalCamera(detect, signal);
+        return;
+      }
+      this.status = 'waiting for MJPEG';
+      s22Feed.subscribe((canvas, at) => {
+        if (!canvas) {
+          droppedAt = performance.now();
+          this.status = 'camera reconnecting';
+          this.#preview?.([], droppedAt);
+          this.#emit?.([], droppedAt);
+          return;
+        }
+        this.status = 'MJPEG live';
+        void detect(canvas, at);
+      }, signal);
     } catch (err) {
-      if (signal.aborted) return;
-      console.warn('[HandSource]', err);
-      this.stop(err.name === 'NotAllowedError' ? 'camera blocked' : 'camera unavailable');
+      if (!signal.aborted) {
+        console.warn('[HandSource]', err);
+        this.#fail(err.name === 'NotAllowedError' ? 'camera blocked' : 'tracking unavailable');
+      }
     }
+  }
+
+  async #startLocalCamera(detect, signal) {
+    this.status = 'opening local camera';
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    const release = () => stream.getTracks().forEach((track) => track.stop());
+    if (signal.aborted) {
+      release();
+      return;
+    }
+    const video = Object.assign(document.createElement('video'), {
+      srcObject: stream, muted: true, playsInline: true, className: 'force-cam'
+    });
+    document.body.append(video);
+    signal.addEventListener('abort', () => { release(); video.remove(); }, { once: true });
+    await video.play();
+    signal.throwIfAborted();
+    this.status = 'local camera live';
+    const frame = (at) => {
+      if (signal.aborted) return;
+      void detect(video, at);
+      video.requestVideoFrameCallback(frame);
+    };
+    video.requestVideoFrameCallback(frame);
+    stream.getVideoTracks()[0].addEventListener('ended', () => this.#fail('camera ended'), { signal });
+  }
+
+  #fail(status) {
+    this.#tracker?.abort();
+    this.#tracker = null;
+    this.stop(status);
   }
 
   stop(status = 'off') {
     this.session?.abort();
     this.session = null;
+    this.#emit = null;
+    if (this.#preview && this.#tracker) return;
+    this.#tracker?.abort();
+    this.#tracker = null;
     this.status = status;
   }
 }

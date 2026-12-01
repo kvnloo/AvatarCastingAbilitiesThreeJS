@@ -161,7 +161,7 @@ export const settings = {
   /* ------------------------------------------------------------------ */
   force: {
     /* --- signal → power (force/FocusModel.js) --- */
-    eegSource: 'sim', // 'sim' (hold Space) or 'muse' (NeuroSkill daemon)
+    eegSource: 'sim', // 'sim' (hold Space), 'muse' (Bluetooth), or 'neuroskill' (daemon)
     calibrationSeconds: 15, // resting baseline recorded at the start of a session
     threshold: 0.6, // z-score above your baseline where lifting starts
     range: 1.6, // z-score span from "starts to lift" to full power
@@ -263,14 +263,13 @@ export const settings = {
     bloomRadius: 0.72,
     bloomThreshold: 0.72,
     vignette: 0.52,
-    chromaticAberration: 0.4,
+    chromaticAberration: 0.15,
     contrast: 1.12,
     saturation: 1.08,
     temperature: 0.02, // + warm / - cool
     lift: -0.008,
     gain: 1.0,
-    grain: 0.045,
-    flashStrength: 1.0 // multiplier for ability screen flashes
+    grain: 0,
   },
 
   /* ================================================================== */
@@ -362,16 +361,11 @@ export const settings = {
     emberSize: 0.075,
     emberSpeed: 4.55,
     emberLifetime: 2.75,
-    // Smoke
-    smokeDensity: 1.05,
-    smokeSpeed: 1.28,
-    smokeSize: 0.76,
-    smokeLifetime: 4.75,
     // Sparks
     sparkRate: 200,
     sparkSpeed: 7.0,
     // Distortion
-    heatDistortion: 0.0,
+    heatDistortion: 0.35,
     distortionRadius: 1.6,
     // Light
     lightIntensity: 13,
@@ -381,7 +375,6 @@ export const settings = {
     explosionSize: 3.0,
     explosionBrightness: 2.2,
     explosionShake: 1.0,
-    explosionFlash: 0.55
   },
 
   /* ================================================================== */
@@ -426,7 +419,7 @@ export const settings = {
     foamSharpness: 2.5,
     shred: 0.8, // how hard the thin rim tears into strands
     shredDepth: 0.02, // thickness below which it starts tearing, in metres
-    refraction: 0.1,
+    refraction: 0.38,
     glow: 0.8,
     opacity: 1.0,
     colorDeep: '#052a45',
@@ -464,7 +457,6 @@ export const settings = {
     foamSpread: 5.0, // radius of the foam left on the ground
     foamLingering: 3.4, // how long that foam takes to drain away
     explosionShake: 0.6,
-    explosionFlash: 0.12
   },
 
   /* ================================================================== */
@@ -524,7 +516,6 @@ export const settings = {
     towerRockRadius: 2.0,
     shakeIntensity: 1.5,
     shakeDuration: 1.38,
-    explosionFlash: 0.15
   },
 
   /* ================================================================== */
@@ -555,7 +546,7 @@ export const settings = {
     haze: 0.22,
     noiseStrength: 0.71,
     noiseFrequency: 0.9,
-    distortion: 0.08,
+    distortion: 0.35,
     fresnel: 1.36,
     opacity: 0.6,
     glow: 0.95,
@@ -586,7 +577,6 @@ export const settings = {
     tornadoLean: 0.55,
     burstIntensity: 1.5,
     explosionShake: 0.42,
-    explosionFlash: 0.2
   }
 };
 

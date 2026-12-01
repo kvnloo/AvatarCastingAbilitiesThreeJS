@@ -13,7 +13,7 @@ export class HUD {
     this.root = root;
     this.onSelect = null;
     this.onMode = null;
-    this._toastTimer = 0;
+
     this._statsAccumulator = 0;
     this._frames = 0;
     this._fps = 0;
@@ -22,6 +22,10 @@ export class HUD {
       <div class="hud__panel hud__title">
         Bending Sandbox
         <span data-blurb>Draw a path. Release to cast.</span>
+        <strong data-cast></strong>
+        <span data-status role="status"></span>
+
+        <a href="./audio/credits.html" target="_blank" rel="noopener">Sound credits</a>
       </div>
 
       <div class="hud__panel hud__stats">
@@ -67,7 +71,7 @@ export class HUD {
         }).join('')}
       </div>
 
-      <div class="hud__toast" data-toast></div>
+
     `;
 
     this.cards = new Map();
@@ -95,7 +99,9 @@ export class HUD {
       abilities: root.querySelector('[data-stat="abilities"]')
     };
     this.help = root.querySelector('.hud__help');
-    this.toast = root.querySelector('[data-toast]');
+    this.status = root.querySelector('[data-status]');
+    this.cast = root.querySelector('[data-cast]');
+
     this.blurb = root.querySelector('[data-blurb]');
     this.elements = root.querySelector('.hud__elements');
   }
@@ -116,19 +122,21 @@ export class HUD {
     const meta = MODE_META[mode];
     if (!meta) return;
     this.blurb.textContent = meta.blurb;
-    this.elements.classList.toggle('is-dimmed', mode !== 'casting');
+    this.elements.classList.toggle('is-dimmed', mode === 'walk');
   }
 
   toggleHelp() {
-    this.help.classList.toggle('is-hidden');
+    this.help.classList.toggle('is-visible');
   }
 
-  showToast(message, duration = 1400) {
-    this.toast.textContent = message;
-    this.toast.classList.add('is-visible');
-    clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => this.toast.classList.remove('is-visible'), duration);
+  showToast(message) {
+    this.status.textContent = message;
   }
+
+  showCast(name, phase) {
+    this.cast.textContent = `${name} · ${phase}`;
+  }
+
 
   /**
    * @param {number} dt

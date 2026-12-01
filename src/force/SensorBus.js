@@ -3,6 +3,7 @@
 export const MAX_SAMPLES = 30000;
 const TTL = { eeg: 3000, heart: 5000, hands: 350, muse: 350, phone: 450, readiness: Infinity };
 const modes = ['live', 'sim'];
+const isFresh = (sample, now) => now - sample.at <= TTL[sample.source];
 
 export class SensorBus {
   latest = new Map();
@@ -21,7 +22,7 @@ export class SensorBus {
       if (this.recording && this.recording.samples.length < MAX_SAMPLES) {
         this.recording.samples.push({ ...sample, at: Math.max(0, sample.at - this.recording.start) });
       }
-      if (sample.mode === 'replay' || now - sample.at <= TTL[sample.source]) consume(sample);
+      if ((sample.mode === 'replay' && sample.source !== 'hands') || isFresh(sample, now)) consume(sample);
     }
   }
 
@@ -37,7 +38,7 @@ export class SensorBus {
 
   get(source, now) {
     const sample = this.latest.get(source);
-    return sample && now - sample.at <= TTL[source] ? sample : null;
+    return sample && isFresh(sample, now) ? sample : null;
   }
 
   describe(source, status, now) {

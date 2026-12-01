@@ -28,6 +28,31 @@ for (const [gesture, start, end] of [
   });
 }
 
+for (const scenario of ['recognition', 'loss', 'stale', 'backlog']) {
+  test(`hand cue follows timed replay: ${scenario}`, () => {
+    const body = new BodySensors();
+    const samples = [frame(0, {}), frame(80, { size: 0.091 })];
+    if (scenario === 'loss') samples.push({ ...frame(100, {}), data: [] });
+    if (scenario !== 'stale') samples.push(frame(160, { size: 0.115 }));
+    body.replay = new SensorReplay({ version: 1, samples }, 1000);
+    const casts = [];
+    const update = (at) => body.update(at, pointer, () => {}, (gesture) => casts.push(gesture));
+    if (scenario !== 'backlog') {
+      update(1000);
+      update(1080);
+      assert.equal(body.handCues[0]?.winding, true);
+      assert.deepEqual(casts, []);
+      update(1100);
+      if (scenario === 'loss') assert.deepEqual(body.handCues, []);
+      update(1160);
+      if (scenario === 'recognition') assert.equal(body.handCues[0]?.winding, false);
+    }
+    update(1600);
+    assert.deepEqual(body.handCues, []);
+    assert.deepEqual(casts, scenario === 'recognition' ? ['push'] : []);
+  });
+}
+
 test('replaying Muse packets turns the head, two raised palms recenter it, and stale input returns to neutral', () => {
   const body = new BodySensors();
   const imu = (at, kind, values) => ({ at, source: 'muse', mode: 'live', data: { kind, values } });
@@ -94,7 +119,9 @@ test('Muse Gen2 big-endian and Athena multiplexed little-endian motion decode in
   athena.setUint8(42, 0x47);
   athena.setInt16(47, 16384, true);
   athena.setInt16(55, -100, true);
-  const [accel, gyro] = [...decodeAthena(athena)];
+  const [eeg, accel, gyro] = [...decodeAthena(athena)];
+  assert.equal(eeg.kind, 'eeg');
+  assert.equal(eeg.values.length, 4);
   assert.equal(accel.values[0][1], 1);
   assert.equal(gyro.values[0][0], 0.74768);
   assert.equal(museProtocol('Muse', new Set(['273e0013-4c4d-454d-96be-f03bac821358'])), 'Athena');

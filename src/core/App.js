@@ -1,4 +1,4 @@
-import { Vector3, MathUtils, CatmullRomCurve3 } from 'three';
+import { Vector3, MathUtils } from 'three';
 
 import { Renderer } from './Renderer.js';
 import { Time } from './Time.js';
@@ -16,14 +16,21 @@ import { WalkController } from '../animation/WalkController.js';
 
 import { InputManager } from '../input/InputManager.js';
 import { PathDrawer } from '../input/PathDrawer.js';
+import { SceneDirector } from '../scenes/SceneDirector.js';
+import { fights } from '../scenes/fights.js';
 
 import { ParticleEngine } from '../particles/ParticleEngine.js';
 import { LightPool } from '../effects/LightPool.js';
 import { DecalSystem } from '../effects/GroundDecals.js';
 import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
-import { ScreenFlash } from '../effects/ScreenFlash.js';
+import { HandWisps } from '../effects/HandWisps.js';
 
+import { castIntent, castPath } from '../abilities/moves.js';
+
+import { BurstMode } from '../effects/BurstSphere.js';
+import { DecalType } from '../effects/GroundDecals.js';
+import { getColor } from '../utils/color.js';
 import { AbilityManager } from '../abilities/AbilityManager.js';
 import { ForceTrainer } from '../force/ForceTrainer.js';
 import { ForceHUD } from '../force/ForceHUD.js';
@@ -44,11 +51,15 @@ const HDR_URL = './hdri/spruit_sunrise.hdr';
  * but order the per-frame updates. No subsystem reaches back into App.
  */
 export class App {
-  constructor(canvas) {
+  constructor(canvas, audio) {
     this.canvas = canvas;
+    this.audio = audio;
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
+    this.hitStopUntil = 0;
+    this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+
     this._raf = 0;
 
     /* ---- core ---- */
@@ -58,6 +69,7 @@ export class App {
 
     this.environment = new Environment(this.renderer, this.camera);
     this.scene = this.environment.scene;
+    this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
 
     /* ---- world ---- */
     this.ground = new Ground(this.environment);
@@ -73,10 +85,12 @@ export class App {
     this.decals = new DecalSystem(this.scene);
     this.bursts = new BurstSystem(this.scene);
     this.shake = new CameraShake(this.rig);
-    this.flash = new ScreenFlash();
+    this.handWisps = new HandWisps(this.scene);
+    this._wispAnchor = (hand, out) => this.handAnchor(hand, out);
 
     this.abilities = new AbilityManager({
       scene: this.scene,
+
       camera: this.camera,
       environment: this.environment,
       particles: this.particles,
@@ -84,7 +98,7 @@ export class App {
       decals: this.decals,
       bursts: this.bursts,
       shake: this.shake,
-      flash: this.flash
+      onPhase: (ability) => this.castPhase(ability)
     });
 
     /* ---- character ---- */
@@ -127,13 +141,14 @@ export class App {
       decals: this.decals,
       bursts: this.bursts,
       shake: this.shake,
-      flash: this.flash,
       input: this.input,
       character: this.character,
-      cast: (gesture, aim) => this.castGesture(gesture, aim),
+      cast: (gesture, aim, motion) => this.castGesture(gesture, aim, motion),
+      onLand: (power) => this.audio.play('earth', 'impact', power),
       toast: (message) => this.hud.showToast(message)
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
+    this.scenes = new SceneDirector(this);
 
     this._bindEvents();
     this._mode = null;
@@ -153,7 +168,7 @@ export class App {
     });
 
     // Force mode has no strokes: the pointer only aims.
-    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && this.pathDrawer.begin(pointer));
+    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && !this.scenes.clock && this.pathDrawer.begin(pointer));
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
@@ -164,10 +179,12 @@ export class App {
     this.pathDrawer.on('cast', (curve) => {
       if (settings.mode === 'walk') {
         if (!this.walk.begin(curve)) this.hud.showToast('Path too short to ride');
-      } else {
-        this.abilities.cast(curve);
+      } else if (settings.mode === 'casting' && !this.paused) {
+        const element = this.abilities.selected;
+        this.abilities.cast(curve, element, castIntent(element, 'stroke', { pan: this.input.pointer.x }));
       }
     });
+
 
     this.hud.onSelect = (element) => this.selectElement(element);
     this.hud.onMode = (mode) => this.setMode(mode);
@@ -219,18 +236,40 @@ export class App {
     this.hud.setElement(element);
   }
 
-  castGesture(gesture, aim) {
-    if (this.paused) return;
-    const origin = this.character.position.clone().add(new Vector3(0, 1.2, 0));
+  castGesture(gesture, aim, motion = {}) {
+    if (this.paused || this._mode === 'walk') return;
+    const element = this.abilities.selected;
+    if (this.scenes.clock) return this.scenes.counter(element, gesture);
+    const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
-    const near = origin.clone().addScaledVector(direction, 0.8);
-    const far = origin.clone().addScaledVector(direction, gesture === 'punch' ? 4.5 : 7);
-    far.y = Math.max(0.35, far.y);
-    if (gesture === 'lift') far.y += 4;
-    const points = gesture === 'pull' ? [far, near] : [near, far];
-    const curve = new CatmullRomCurve3(points);
-    this.abilities.cast(curve);
-    this.hud.showToast(`${gesture} · ${this.abilities.selected}`);
+    const anchor = motion.hand ? this.handAnchor(motion.hand) : origin;
+    const intent = castIntent(element, gesture, { ...motion, anchor, pan: aim.x });
+    if (!intent?.move) return;
+    return this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
+  }
+
+  handAnchor(hand, out = new Vector3()) {
+    const yaw = this.camera.rotation.y;
+    const lateral = hand.x * 0.9;
+    return out.set(lateral * Math.cos(yaw) + 0.25 * Math.sin(yaw), 0.95 + hand.y * 0.65,
+      0.25 * Math.cos(yaw) - lateral * Math.sin(yaw)).add(this.character.position);
+  }
+
+  castPhase({ element, phase, intent, position, tangent, power, config }) {
+    this.hud.showCast(intent.name, phase);
+    this.audio.play(element, phase, power, intent.pan, intent.focus, intent.gesture);
+    if (phase === 'impact') this.scenes.arena?.cast(element, position);
+    if (phase === 'charge') {
+      const color = getColor(config.lightColor);
+      this.bursts.spawn(BurstMode.AIR, position, {
+        radius: 0.18, endRadius: 0.38, life: 0.24, opacity: 0.65, colorA: color, colorB: color, colorC: color
+      });
+    }
+    if (phase === 'impact' && !this.motion.matches) {
+      const hold = { fire: 60, water: 40, earth: 80, wind: 32 }[element];
+      if (power >= 0.7) this.hitStopUntil = Math.max(this.hitStopUntil, performance.now() + hold * power);
+      this.shake.impulse(tangent, power);
+    }
   }
 
   /**
@@ -245,13 +284,22 @@ export class App {
     const changed = this._mode !== next;
     this._mode = next;
     settings.mode = next;
+    if (next !== 'casting' && this.scenes.clock) this.scenes.load(this.scenes.fight.id, 'explore', false);
 
     if (next !== 'walk') this.walk.cancel();
     this.force.setActive(next === 'force');
-    this.forceHud.show(next === 'force');
+    this.forceHud.show(next !== 'walk', next === 'force');
     this.hud.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
+  }
+
+  get sceneId() {
+    return this.scenes.fight?.id ?? null;
+  }
+
+  loadScene(id) {
+    return this.sceneLoaders.get(id)?.() ?? false;
   }
 
   clearEffects() {
@@ -263,11 +311,22 @@ export class App {
     this.bursts.clear();
     this.lights.reset();
     this.shake.reset();
-    this.flash.reset();
+    this.hitStopUntil = 0;
     this.pathDrawer.trail.hide();
   }
 
   /* ------------------------------------------------------------------ */
+
+  load_scene(id, mode = 'explore') {
+    return this.scenes.load(id, mode);
+  }
+
+  performSceneCast(element, gesture, origin, direction, { power, name }) {
+    const intent = castIntent(element, gesture, { anchor: origin, pan: origin.x / 5 });
+    intent.power = power;
+    intent.name = name.replaceAll('-', ' ');
+    this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
+  }
 
   /** Load assets, warm the shader cache, then start the loop. */
   async load() {
@@ -280,10 +339,24 @@ export class App {
 
     this.loading.setProgress(0.5, 'Loading character…');
     await this.character.load(assets);
+    this.scenes.load('final-agni-kai', 'explore', false);
 
     this.loading.setProgress(0.85, 'Compiling shaders…');
-    // Compile everything up front so the first cast never stutters.
-    await this.renderer.gl.compileAsync(this.scene, this.camera);
+    const origin = new Vector3();
+    for (const mode of Object.values(BurstMode)) this.bursts.spawn(mode, origin);
+    for (const type of Object.values(DecalType)) this.decals.spawn(type, origin);
+    const mask = this.camera.layers.mask;
+    this.camera.layers.enableAll();
+    try {
+      await this.renderer.gl.compileAsync(this.scene, this.camera);
+      this.post.sync(0);
+      this.camera.layers.mask = mask;
+      this.post.render();
+    } finally {
+      this.camera.layers.mask = mask;
+      this.decals.clear();
+      this.bursts.clear();
+    }
 
     this.loading.setProgress(1, 'Ready');
     this.loading.hide();
@@ -311,7 +384,9 @@ export class App {
     gl.info.reset();
 
     const raw = this.time.tick();
-    const dt = this.paused ? 0 : raw * settings.global.timeScale;
+    this.shake.reducedMotion = this.motion.matches;
+    const hold = !this.motion.matches && performance.now() < this.hitStopUntil;
+    const dt = this.paused ? 0 : raw * settings.global.timeScale * (hold ? 0.04 : 1);
     this.elapsed += dt;
 
     /* ---- shared uniforms ---- */
@@ -329,6 +404,8 @@ export class App {
 
     this.environment.setFocus(this.character.position.x, this.character.position.z);
     this.environment.update();
+    this.scenes.applyLighting(this.environment);
+    this.scenes.update(dt);
     // Walk mode places the character; the controller then animates him there.
     this.walk.update(dt);
     this.character.update(dt);
@@ -338,7 +415,9 @@ export class App {
 
     this.pathDrawer.update(raw); // the preview keeps animating while paused
     this.abilities.update(dt);
-    this.force.update(dt, this.elapsed);
+    this.force.update(dt, this.elapsed, this._mode !== 'walk');
+    const cues = this.paused || this._mode === 'walk' || this.scenes.clock ? [] : this.force.body.handCues;
+    this.handWisps.update(cues, this._wispAnchor, settings[this.abilities.selected].lightColor, raw, this.motion.matches);
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -349,8 +428,8 @@ export class App {
     if (focus) this.rig.lookAt(focus.position, MathUtils.clamp(1 - focus.u * 0.4, 0, 1));
     this.rig.setAnchor(this.character.position.x, 0, this.character.position.z);
     this.shake.update(raw);
-    this.flash.update(raw);
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
+    this.scenes.frameCamera(this.camera);
 
     this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
     this.contactShadows.render(this.scene);
@@ -358,7 +437,7 @@ export class App {
     /* ---- render ---- */
     // Exactly one cascade shadow update per frame (see Renderer).
     gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed, this.flash);
+    this.post.sync(this.elapsed);
     this.post.render();
 
     this.forceHud.update();
@@ -373,7 +452,10 @@ export class App {
 
   dispose() {
     this.stop();
+    this.scenes.dispose();
     this.input.dispose();
+    this.audio.dispose();
+    this.handWisps.dispose();
     this.pathDrawer.dispose();
     this.abilities.dispose();
     this.particles.dispose();

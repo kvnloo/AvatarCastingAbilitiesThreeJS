@@ -31,7 +31,7 @@ const _pos = new Vector3();
 /**
  * Force mode: focus lifts the stone you point at.
  *
- *   EEG focus (Muse via NeuroSkill, or the Space-bar simulator) ─┐
+ *   EEG focus (Muse Bluetooth, NeuroSkill, or Space-bar sim) ────┐
  *   heart rate (WHOOP broadcast, or the Muse PPG) ── calm ───────┼─ FocusModel → lift
  *   Oura readiness ── strength ──────────────────────────────────┘
  *   camera palm / mouse ── which stone
@@ -39,7 +39,7 @@ const _pos = new Vector3();
  * Owns no render loop of its own; App calls `update(dt, elapsed)` once a frame.
  */
 export class ForceTrainer {
-  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, flash, input, character, toast } */
+  /** @param {object} ctx { scene, camera, environment, particles, lights, decals, bursts, shake, input, character, toast } */
   constructor(ctx) {
     this.ctx = ctx;
     this.active = false;
@@ -51,6 +51,8 @@ export class ForceTrainer {
     this.eeg = null;
     this._eegKind = null;
     this.level = 1;
+    this.difficulty = 'normal';
+    this.trainingWheels = false;
     this.holdTime = 0;
     this.target = 1;
 
@@ -115,7 +117,7 @@ export class ForceTrainer {
       this.eeg?.dispose();
       this.eeg = null;
       this._eegKind = null;
-      this.body.stop();
+
     }
   }
 
@@ -150,10 +152,11 @@ export class ForceTrainer {
   /* ------------------------------------------------------------------ */
 
   _syncEegSource() {
-    const kind = settings.force.eegSource === 'muse' ? 'muse' : 'sim';
+    const kind = settings.force.eegSource;
     if (kind === this._eegKind) return;
     this.eeg?.dispose();
-    this.eeg = kind === 'muse' ? new NeuroSkillSource() : null;
+    this.eeg = kind === 'neuroskill' ? new NeuroSkillSource() : null;
+    this.lastMuseEeg = null;
     this.body.bus.clear('eeg');
     this._eegKind = kind;
     this.model.recalibrate();
@@ -177,16 +180,21 @@ export class ForceTrainer {
     }
   }
 
-  update(dt, elapsed) {
-    if (!this.active) return;
+  update(dt, elapsed, casting = this.active) {
+    if (!casting) return;
     const cfg = settings.force;
     const now = performance.now();
     const t = now / 1000;
 
-    const { bus, replay } = this.body;
+    const { bus, muse, replay } = this.body;
     if (!replay) {
       this._syncEegSource();
       this.eeg?.update(dt, (data, at) => bus.push('eeg', data, 'live', at));
+      if (this._eegKind === 'muse' && muse.eeg !== this.lastMuseEeg) {
+        this.lastMuseEeg = muse.eeg;
+        if (!muse.eeg) bus.clear('eeg');
+        else if (now - muse.eeg.at < 1000) bus.push('eeg', muse.eeg.data, 'live', muse.eeg.at);
+      }
       this.simEeg.update(dt, (data) => {
         if (bus.get('eeg', now)?.mode !== 'live') bus.push('eeg', data, 'sim', now);
       });
@@ -203,11 +211,14 @@ export class ForceTrainer {
       }
       if (sample.source === 'heart' && sample.origin !== 'sim') this.model.pushHeartRate(sample.data, seconds, 'whoop');
       if (sample.source === 'readiness') this.model.setReadiness(sample.data);
-    }, this.ctx.cast);
+    }, (gesture, aim, motion) => this.ctx.cast(gesture, aim, {
+      ...motion, focus: this.model.lift, heartRate: this.model.heartRate
+    }));
     // Biosignals live in wall-clock time; the sim clock may be slowed or clamped.
     const wallDt = Math.min(0.5, t - (this._lastT ?? t));
     this._lastT = t;
     this.model.update(wallDt, t);
+    if (!this.active) return;
     this._pickTarget();
 
     // With the camera on, the Force flows through an open palm only.
@@ -285,22 +296,31 @@ export class ForceTrainer {
     }
   }
 
+  get trial() {
+    const factors = { easy: [1.5, 0.7], normal: [1, 1], hard: [0.7, 1.3] };
+    const [width, duration] = factors[this.difficulty];
+    return {
+      band: settings.force.goalBand * width * (this.trainingWheels ? 1.5 : 1),
+      hold: settings.force.goalHold * duration * (this.trainingWheels ? 0.75 : 1)
+    };
+  }
+
   _updateTrial(rock, dt) {
     const cfg = settings.force;
     const goal = cfg.goalHeight + (this.level - 1) * cfg.goalStep;
     this.ring.position.set(rock.x, rock.rest + goal, rock.z);
     this.ring.scale.setScalar(rock.size * 1.8);
 
-    const inRing = Math.abs(rock.y - rock.rest - goal) < cfg.goalBand;
+    const { band, hold } = this.trial;
+    const inRing = Math.abs(rock.y - rock.rest - goal) < band;
     this.holdTime = inRing ? this.holdTime + dt : Math.max(0, this.holdTime - dt * 2);
-    this.ring.material.opacity = 0.35 + 0.65 * (this.holdTime / cfg.goalHold);
+    this.ring.material.opacity = 0.35 + 0.65 * Math.min(1, this.holdTime / hold);
 
-    if (this.holdTime >= cfg.goalHold) {
+    if (this.holdTime >= hold) {
       this.holdTime = 0;
       this.level += 1;
       const aura = getColor(cfg.auraColor);
       this.ctx.bursts.spawn(BurstMode.AIR, rock.mesh.position, { radius: 0.3, endRadius: 3.5, life: 0.9, colorA: aura, colorB: aura, colorC: aura });
-      this.ctx.flash.trigger(aura, 0.35);
       this.ctx.toast(`Trial passed — level ${this.level}`);
     }
   }
@@ -308,6 +328,7 @@ export class ForceTrainer {
   _land(rock, speed) {
     const cfg = settings.force;
     const strength = Math.min(1, speed / 8);
+    this.ctx.onLand?.(strength);
     this.ctx.shake.add(cfg.landShake * strength, 4, 17);
     this.ctx.decals.spawn(DecalType.DUSTRING, _pos.set(rock.x, 0, rock.z), {
       radius: rock.size * 2,
@@ -338,7 +359,7 @@ export class ForceTrainer {
       heartRate: m.heartRate,
       readiness: m.readiness,
       artifact: m.artifact,
-      eeg: body.describe('eeg', this.eeg?.status ?? 'hold Space'),
+      eeg: body.describe('eeg', this._eegKind === 'muse' ? body.muse.focusStatus(body.now) : this.eeg?.status ?? 'hold Space'),
       eegKind: this._eegKind,
       heart: body.describe('heart', this.heart.status),
       camera: body.describe('hands', body.hand.status),
@@ -348,7 +369,7 @@ export class ForceTrainer {
       palm: hands.length ? `${hands.length} hand${hands.length === 2 ? 's' : ''} · ${hands.some((h) => h.open) ? 'open' : 'closed'}` : null,
       gesture: body.lastGesture,
       level: this.level,
-      hold: this.holdTime / settings.force.goalHold
+      hold: Math.min(1, this.holdTime / this.trial.hold)
     };
   }
 
