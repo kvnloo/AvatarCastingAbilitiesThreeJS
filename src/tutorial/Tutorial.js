@@ -8,10 +8,12 @@ import { settings } from '../config/settings.js';
 import { FocusPhase } from '../force/FocusModel.js';
 import { Mentor } from './Mentor.js';
 import { MASTERY_REPS, JOINTS, makeLessons, makeIntroLessons, matchScore, lessonRules, freshRep, scorePose, advanceRep, practiceSample } from './lesson.js';
+import { ORBIT, freshOrbit, advanceOrbit, orbitCues, orbitFeedback } from './rockOrbit.js';
+import { ROCK_ORBIT_ID, rockOrbitLesson, stageStep, simulatedOrbitHands, drawOrbit } from './rockOrbitView.js';
 import './tutorial.css';
 
 // The four-nations intro (water, earth, fire, air) leads; the catalog curriculum follows.
-const lessons = new Map([...makeIntroLessons(introForms), ...makeLessons(moves, forms)]);
+const lessons = new Map([...makeIntroLessons(introForms), [ROCK_ORBIT_ID, rockOrbitLesson], ...makeLessons(moves, forms)]);
 const order = { intro: introForms.map(form => form.id), ...curriculum, earth: [ROCK_ORBIT_ID, ...curriculum.earth] };
 const elements = ['intro','water','earth','fire','air','energy'];
 const accents = { intro:'#ffd27a', water:'#83e3ff', earth:'#dfbd84', fire:'#ffa788', air:'#c0e2ff', energy:'#efcaff' };
@@ -289,6 +291,7 @@ export class Tutorial {
   reset(now = performance.now()) {
     this.sample = null;
     this.rep = freshRep();
+    this.orbit = freshOrbit();
     this.started = now;
     this.stepStarted = now;
     this.lastDraw = -Infinity;
@@ -325,6 +328,7 @@ export class Tutorial {
 
   update(now, body = null, status = '') {
     if (this.el.hidden) return;
+    if (this.lesson.orbit) return this.updateOrbit(now);
     const { steps } = this.lesson;
     if (!steps.length) return;
     this.poseStatus = status;
@@ -365,6 +369,41 @@ export class Tutorial {
     return Number.isSafeInteger(n) && n >= 0 ? n : 0;
   }
 
+  /** Rock orbit: hand landmarks (not body scoring) drive a forgiving meter; see rockOrbit.js. */
+  updateOrbit(now) {
+    const latest = this.force.body.hand.latest;
+    const hands = this.input === 'camera' ? (latest && now - latest.at <= 350 ? latest.hands : [])
+      : this.input === 'sim' ? simulatedOrbitHands(now - this.started) : null;
+    if (this.input !== 'camera') this.mentor.apply(mentorPose(this.lesson.steps, now - this.started, this.assist, this.reduced.matches, stageStep[this.orbit.stage]));
+    text(this.n['actor-label'], this.input === 'camera' ? 'AANG · FOLLOWING YOU' : 'AANG · MENTOR DEMO');
+    this.orbitHands = hands;
+    if (hands) {
+      const was = this.orbit.stage;
+      this.orbit = advanceOrbit(this.orbit, hands, now);
+      if (was !== 'success' && this.orbit.stage === 'success') {
+        this.progress.set(this.progressKey, this.reps + 1);
+        try { localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(this.progress))); } catch { /* session-only */ }
+        this.celebrate(this.element, 1);
+      }
+    }
+    if (now - this.lastDraw < 65) return;
+    this.lastDraw = now;
+    this.updateHUD(now);
+  }
+
+  orbitHUD(now) {
+    const s = this.orbit, step = this.lesson.steps[stageStep[s.stage]];
+    text(this.n.beat, `Step ${stageStep[s.stage] + 1} / ${this.lesson.steps.length} · ${s.stage === 'success' ? 'Stones orbiting' : step.label}`);
+    text(this.n.cue, orbitCues[s.stage]);
+    text(this.n.stance, step.stance);
+    text(this.n.breath, `${step.hand} · ${step.breath}`);
+    text(this.n.score, this.input ? `Orbit ${Math.round(s.progress * 100)} / 100 · ${s.seconds.toFixed(1)} / ${ORBIT.successSeconds} s` : '');
+    this.n.score.dataset.level = s.stage === 'success' ? 'high' : s.stage === 'orbit' ? 'mid' : 'low';
+    text(this.n.feedback, this.input ? orbitFeedback(s) : 'Watch the mentor, then turn on your camera or try simulated practice.');
+    text(this.n.joints, '');
+    drawOrbit(this.n.mirror, s, this.orbitHands, now, this.input === 'camera' ? this.frame : null);
+  }
+
   updateHUD(now) {
     const step = this.lesson.steps[this.rep.step];
     const kind = this.progressKey.split(':')[0];
@@ -372,6 +411,7 @@ export class Tutorial {
     const mastered = this.reps >= MASTERY_REPS;
     text(this.n.reps, `${mode ? `${mode} ` : ''}${mastered ? 'mastered · ' : ''}${Math.min(MASTERY_REPS, this.reps)} / ${MASTERY_REPS} reps`);
     this.n.reps.dataset.mastered = String(mastered);
+    if (this.lesson.orbit) return this.orbitHUD(now);
     if (!step) { text(this.n.feedback, 'No practice target is available. Browse its sourced appearances in the codex.'); return; }
     text(this.n.beat, `Step ${this.rep.step + 1} / ${this.lesson.steps.length} · ${step.label}`);
     text(this.n.cue, step.cue);
