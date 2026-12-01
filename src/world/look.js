@@ -5,28 +5,28 @@
  * win rewrites this file in one commit (see ~/.local/state/dream-loop/).
  */
 export const look = {
-  sun: 2.3,
-  sunElevation: 0.6,
-  hemi: 1.1,
-  ambient: 0.48,
-  rim: 0.9,
-  rimColor: '#9ec2ff',
-  env: 0.3,
-  fogNear: 20,
-  fogFar: 67,
-  roughness: 0.83,
-  metalness: 0,
-  glow: 0.85,
-  post: {
-    exposure: 1.05,
-    bloomStrength: 0.7,
-    bloomRadius: 0.72,
-    bloomThreshold: 0.72,
-    vignette: 0.52,
-    contrast: 1.12,
-    saturation: 1.08,
-    temperature: 0.02,
-    lift: -0.008,
-    gain: 1.0
+  "sun": 2.276,
+  "sunElevation": 0.6,
+  "hemi": 1.1,
+  "ambient": 0.48,
+  "rim": 0.9,
+  "rimColor": "#9ec2ff",
+  "env": 0.3,
+  "fogNear": 20,
+  "fogFar": 67,
+  "roughness": 0.83,
+  "metalness": 0,
+  "glow": 0.85,
+  "post": {
+    "exposure": 1.05,
+    "bloomStrength": 0.488,
+    "bloomRadius": 0.72,
+    "bloomThreshold": 0.72,
+    "vignette": 0.52,
+    "contrast": 1.12,
+    "saturation": 0.977,
+    "temperature": 0.02,
+    "lift": -0.008,
+    "gain": 1.0
   }
 };
