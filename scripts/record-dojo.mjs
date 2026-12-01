@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const [url, outArg, mode] = process.argv.slice(2);
+const fps = mode === 'probe' ? 30 : 15;
+const frameCount = Math.ceil(13.84 * fps);
 if (!url || !outArg) throw new Error('Usage: node scripts/record-dojo.mjs <local app URL> <new output folder>');
 const out = resolve(outArg);
 mkdirSync(out, { recursive:true });
@@ -73,23 +75,23 @@ try {
   await shot('dojo-controls.png','png');
   await run('document.querySelector("[data-action=replay]").click()');
   await poll(() => run('app.dojo.profile === "replay"'),4000);
-  await run('app.stop(); app.time.tick=()=>1/30');
+  await run(`app.stop(); app.time.tick=()=>1/${fps}`);
   const log=[], marks={};
   let last='';
   const stateExpression = `(()=>{const d=app.dojo;return {time:d.time,message:d.message,success:[...d.success],cuts:d.hits,guards:d.guards,health:d.health,crate:d.crate.mesh.position.toArray(),end:d.source.ended}})()`;
   const replayFrame=async () => run(`${mode === 'probe' ? 'app.dojo.update(1/30)' : 'app.frame()'};${stateExpression}`);
-  for (let i=0;i<415;i++) {
+  for (let i=0;i<frameCount;i++) {
     const state=await replayFrame();
     if (state.message !== last) { log.push(state); last=state.message; }
     if (/Force |Bolt returned|Parry|Blocked/.test(state.message)) marks[state.message] ??= i;
     if (mode !== 'probe') {
       await shot(`frame-${String(i).padStart(4,'0')}.jpg`,'jpeg');
-      if ([39,158,270,373].includes(i)) await shot(`dojo-${i}.png`,'png');
+      if ([19,91,135,186].includes(i)) await shot(`dojo-${i}.png`,'png');
     }
   }
   const results={ engine:await run('navigator.userAgent'), head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), log, marks, errors };
   writeFileSync(join(out,'result.json'),JSON.stringify(results,null,2));
-  if (mode !== 'probe') execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate','30','-i',join(out,'frame-%04d.jpg'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',join(out,'dojo-replay.mp4')]);
+  if (mode !== 'probe') execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i',join(out,'frame-%04d.jpg'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',join(out,'dojo-replay.mp4')]);
   const lastFrame=log.at(-1);
   assert.ok(lastFrame.cuts > 0);
   for (const id of ['deflect','push','pull','throw']) assert.ok(lastFrame.success.includes(id),`missing ${id}: ${JSON.stringify(lastFrame)}`);
@@ -99,7 +101,7 @@ try {
   await press('.mode-card[data-mode="casting"]');
   assert.equal(await run('!app.force.active && !app.dojo.active'),true);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({frames:415,lastFrame,marks,errors}));
+  console.log(JSON.stringify({frames:frameCount,fps,lastFrame,marks,errors}));
 } finally {
   if(ws) ws.close();
   if(chrome.exitCode == null) chrome.kill('SIGTERM');

@@ -189,7 +189,7 @@ export class App {
         this.hud.toggleHelp();
         break;
       case 'toggleEditor':
-        this.editor.toggle();
+        if (!this.dojo.active) this.editor.toggle();
         break;
       case 'clear':
         this.clearEffects();
@@ -255,7 +255,8 @@ export class App {
     if (next === 'dojo') this.dojo.setActive(true);
     this.forceHud.show(next === 'force');
     this.hud.setMode(next);
-    if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
+    this.editor.gui.domElement.hidden = next === 'dojo';
+    if (changed && next !== 'dojo') this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
   }
 
