@@ -5,7 +5,7 @@ import { SensorBus, SensorReplay } from '../src/force/SensorBus.js';
 import { castVerdict, motionVerdict, resample } from '../src/hp/gesture.js';
 import { spells } from '../src/hp/spells.js';
 import { wandCandidates, TipTracker } from '../src/hp/tracking.js';
-import { pcmWav, recognize } from '../src/hp/voice.js';
+import { pcmWav, recognize, replayPcm } from '../src/hp/voice.js';
 import bank from '../src/hp/voice-bank.json' with { type: 'json' };
 
 const spell = spells[2];
@@ -104,4 +104,19 @@ test('missing syllables, unrelated speech, silence and hard clipping do not pass
   }
   assert.equal(recognize(new Float32Array(16000), bank).status, 'no-speech');
   assert.equal(recognize(audio('wingardium').map((v) => Math.max(-1, Math.min(1, v * 60))), bank).status, 'uncertain');
+});
+
+test('synthetic replay keeps the same syllables and score without waiting for arbitrary WAV padding', () => {
+  for (const fixture of ['lumos', 'nox', 'wingardium', 'missing-syllables', 'background-speech']) {
+    const original = audio(fixture);
+    const padded = new Float32Array(original.length + 16000);
+    padded.set(original);
+    const trimmed = replayPcm(padded);
+    const verdict = recognize(original, bank);
+    assert.deepEqual(recognize(trimmed, bank), verdict);
+    assert.ok(trimmed.length < padded.length);
+    if (verdict.voicedEndMs !== undefined) assert.ok(trimmed.length / 16 <= verdict.voicedEndMs + 180);
+  }
+  const silent = new Float32Array(16000);
+  assert.equal(recognize(replayPcm(silent), bank).status, 'no-speech');
 });

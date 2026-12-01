@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { mkdtempSync } from 'node:fs';
 import { spells } from '../src/hp/spells.js';
@@ -8,7 +9,8 @@ import { features, pcmWav } from '../src/hp/voice.js';
 
 const work = mkdtempSync(join(tmpdir(), 'spell-voice-'));
 const wasm = process.env.ESPEAK_MODULE ? (await import(process.env.ESPEAK_MODULE)).default : null;
-const out = new URL('../test/fixtures/hp/', import.meta.url);
+const replayOnly = process.env.HP_SYNTHETIC_DIR;
+const out = replayOnly ? pathToFileURL(resolve(replayOnly) + '/') : new URL('../test/fixtures/hp/', import.meta.url);
 mkdirSync(out, { recursive: true });
 const prompt = {
   lumos: 'loo moss', nox: 'knocks', 'wingardium-leviosa': 'wing guard ee um lev ee oh sah',
@@ -29,13 +31,13 @@ async function synth(text, variant) {
 }
 
 const bank = [];
-for (const { id, cue } of spells) {
+for (const { id, cue } of replayOnly ? [] : spells) {
   const variants = [];
   for (const v of ['en-us', 'en-gb', 'en-us+f2', 'en-us+f4']) variants.push(features(pcmWav((await synth(prompt[id], v)).buffer)).vectors.map((row) => row.map((x) => +x.toFixed(4))));
   bank.push({ id, cue, variants });
 }
-writeFileSync(new URL('../src/hp/voice-bank.json', import.meta.url), JSON.stringify(bank) + '\n');
-for (const [id, text] of Object.entries({ lumos: prompt.lumos, nox: prompt.nox, wingardium: prompt['wingardium-leviosa'],
+if (!replayOnly) writeFileSync(new URL('../src/hp/voice-bank.json', import.meta.url), JSON.stringify(bank) + '\n');
+for (const [id, text] of Object.entries(replayOnly ? prompt : { lumos: prompt.lumos, nox: prompt.nox, wingardium: prompt['wingardium-leviosa'],
   'missing-syllables': 'wing guard sah', 'background-speech': 'take a chair and put it over there' })) {
   writeFileSync(new URL(`${id}.wav`, out), await synth(text, 'en-us+f3'));
 }

@@ -224,7 +224,6 @@ export class SpellClass {
     if (stage !== 'motion') {
       if (this.replayAudio) {
         const { id } = this.attempt;
-        // Replay timing includes the fixture's audio duration, not decode time.
         this.replayTimer = setTimeout(() => {
           if (this.attempt?.id === id) this.voice.score(id, this.replayAudio.slice(), now);
         }, this.replayAudio.length / 16);

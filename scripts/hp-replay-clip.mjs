@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { spells } from '../src/hp/spells.js';
 import { resample } from '../src/hp/gesture.js';
+import { features, pcmWav } from '../src/hp/voice.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright-core');
 const url = process.env.HP_URL ?? 'http://127.0.0.1:5179/';
@@ -18,8 +19,8 @@ const frames = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 720 } });
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (e) => { if (e.type() === 'error') errors.push(e.text()); });
-  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
+  page.on('console', (e) => { if (e.type() === 'error') errors.push(`${e.location().url} ${e.text()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.goto(url);
   await page.waitForFunction(() => window.app, null, { timeout: 45000 });
   const cdp = await page.context().newCDPSession(page);
@@ -44,10 +45,20 @@ try {
     await page.locator('.hp-replay').setInputFiles({ name: 'wand.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, samples })) });
     await waitFor('.hp-result', 'Wand replay loaded');
   }
-  async function voice(id) {
-    await page.locator('.hp-audio').setInputFiles({ name: 'synthetic.wav', mimeType: 'audio/wav', buffer: readFileSync(new URL(`../test/fixtures/hp/${id}.wav`, import.meta.url)) });
+  async function voice(id, external = false) {
+    const file = external ? join(process.env.HP_SYNTHETIC_DIR, `${id}.wav`) : new URL(`../test/fixtures/hp/${id}.wav`, import.meta.url);
+    const buffer = readFileSync(file);
+    await page.locator('.hp-audio').setInputFiles({ name: `synthetic-${id}.wav`, mimeType: 'audio/wav', buffer });
     await waitFor('.hp-result', 'Audio replay loaded');
+    return features(pcmWav(Uint8Array.from(buffer).buffer)).voicedEndMs;
   }
+  await page.evaluate(() => {
+    const slate = document.createElement('div');
+    slate.id = 'hp-replay-slate';
+    slate.textContent = 'SYNTHETIC REPLAY  /  Generated voice + recorded pointer path';
+    slate.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;pointer-events:none;background:#141022;color:#fff1ce;padding:10px 14px;border:1px solid #ab885c;border-radius:8px;font:bold 14px system-ui';
+    document.body.append(slate);
+  });
   await page.locator('.hp-watch').click();
   await delay(1500);
   await settings(true);
@@ -71,18 +82,46 @@ try {
   assert.equal(await count(), 0);
   const timing = () => page.evaluate(() => {
     const { voice, result } = window.app.spells.lastAttempt;
-    return { inferenceMs: voice.inferenceMs, audioEndToVerdictMs: voice.verdictAt - voice.endAt, pronunciation: voice.pronunciation, ...result };
+    const chips = [...document.querySelectorAll('.hp-syllables span')];
+    return { inferenceMs: voice.inferenceMs, endpointMs: voice.submittedAt - voice.endAt,
+      audioEndToVerdictMs: voice.verdictAt - voice.endAt, pronunciation: voice.pronunciation,
+      syllables: voice.syllables?.map(({ label, score }) => `${label} ${score}`),
+      visibleChips: chips.filter((chip) => chip.getBoundingClientRect().height > 0).map((chip) => chip.textContent), ...result };
   });
   events.push({ lesson: 'voice', ...await timing() });
+  assert.equal(events.at(-1).syllables.length, 8);
+  assert.deepEqual(events.at(-1).visibleChips, events.at(-1).syllables);
+  await page.waitForFunction(() => !!document.querySelector('.hp-syllables span'));
+  await page.screenshot({ path: join(out, 'syllables.jpg'), type: 'jpeg' });
   await delay(550);
   await page.locator('.hp-arm').click();
   await waitFor('.hp-lesson', 'Lesson complete');
   assert.equal(await count(), 1);
-  events.push({ lesson: 'both', ...await timing() });
-  await delay(650);
+  events.push({ lesson: 'both', id: 'wingardium-leviosa', ...await timing() });
+  await page.waitForFunction(() => window.app.spells.effects.prop.position.y > 1.7);
   await page.screenshot({ path: join(out, 'desktop.jpg'), type: 'jpeg' });
-  await delay(1250);
+  await delay(2300);
   assert.equal(await count(), 1);
+  if (process.env.HP_SYNTHETIC_DIR) {
+    await page.locator('.hp-toggle').click();
+    for (const spell of spells.filter(({ id }) => id !== 'wingardium-leviosa')) {
+      const { id, name } = spell;
+      await page.locator('.hp-spell').selectOption(id);
+      await settings(true);
+      const end = await voice(id, !['lumos', 'nox'].includes(id));
+      await wand(id, Math.max(350, end - 55));
+      await settings(false);
+      const before = await count();
+      await page.locator('.hp-arm').click();
+      await page.locator('.hp-result[data-verdict=pass], .hp-result[data-verdict=retry]').waitFor();
+      const verdict = await value('.hp-result');
+      assert.ok(verdict.startsWith(`${name}!`), `${id}: ${verdict}`);
+      assert.equal(await count(), before + 1);
+      events.push({ lesson: 'free cast', id, clipAt: frames.at(-1).at - frames[0].at, ...await timing() });
+      await page.waitForFunction(() => window.app.spells.effects.elapsed > 1.6);
+    }
+    assert.equal(await count(), 10);
+  }
   await cdp.send('Page.stopScreencast');
   assert.ok(frames.length > 35, `Only ${frames.length} captured frames`);
   const list = [];
@@ -105,8 +144,9 @@ try {
     await page.locator('.hp').waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(() => window.app._mode), mode);
   }
-  assert.deepEqual(errors.filter((e) => !e.includes('404 (Not Found)')), []);
   const receipt = { git: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), url, frames: frames.length, browser: browser.version(), events, errors, result: 'passed' };
+  if (errors.length || events.some((event) => event.audioEndToVerdictMs > 300)) receipt.result = 'failed';
   writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log(JSON.stringify(receipt));
+  assert.equal(receipt.result, 'passed');
 } finally { await browser.close(); }

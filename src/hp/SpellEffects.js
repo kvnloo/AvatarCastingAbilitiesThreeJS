@@ -1,4 +1,5 @@
 import * as T from 'three';
+import featherUrl from './feather.svg?url';
 
 const ZERO = new T.Vector3();
 const CENTER = new T.Vector3(0, 1.14, 0);
@@ -52,10 +53,11 @@ export class SpellEffects {
     }
     this.disarmed = null;
     if (id === 'wingardium-leviosa') {
-      const quill = this.mesh(new T.SphereGeometry(0.46, 18, 12), 0xffefe3, this.prop);
-      quill.scale.set(1, 0.22, 0.08); quill.rotation.z = 0.48;
-      const stem = this.mesh(new T.CylinderGeometry(0.01, 0.02, 0.95, 6), 0xffd494, this.prop);
-      stem.rotation.z = -1.09;
+      this.featherMap ??= new T.TextureLoader().load(featherUrl);
+      this.featherMap.colorSpace = T.SRGBColorSpace;
+      this.prop.add(new T.Mesh(new T.PlaneGeometry(1.83, 0.76), new T.MeshBasicMaterial({
+        map: this.featherMap, alphaTest: 0.4, side: T.DoubleSide, toneMapped: false,
+      })));
     } else if (id === 'accio') {
       const box = this.mesh(new T.BoxGeometry(0.66, 0.57, 0.56), 0xb67b4a, this.prop);
       const slat = this.mesh(new T.BoxGeometry(0.72, 0.10, 0.60), 0xdbc98c, this.prop);
@@ -93,7 +95,12 @@ export class SpellEffects {
     const charging = this.elapsed < 0.20;
     const active = e < 2.0;
     const flame = this.burning && (id === 'incendio' || id === 'aguamenti');
-    if (id === 'wingardium-leviosa') this.prop.position.y = 0.52 + (active ? Math.sin(Math.PI * Math.min(1, e / 2)) * 1.65 : 0);
+    if (id === 'wingardium-leviosa') {
+      const t = Math.min(e, 4.2);
+      const lift = Math.sin(Math.PI * t / 4.2) ** 2;
+      this.prop.position.set(0.24 * lift * Math.sin(t * 2.1), 0.55 + lift * (1.50 + 0.12 * Math.sin(t * 5.4)), 0);
+      this.prop.rotation.set(-0.20 + lift * 0.23 * Math.sin(t * 1.8), 0.17 + lift * 0.54 * Math.sin(t * 1.55), -0.15 + lift * 0.30 * Math.sin(t * 2.4));
+    }
     if (id === 'accio') this.prop.position.z = active ? Math.sin(Math.PI * Math.min(1, e / 2) ** 0.58) * 2.3 : 0;
     if (id === 'expelliarmus' && this.disarmed) {
       const p = Math.min(1, e / 0.9);
@@ -157,6 +164,7 @@ export class SpellEffects {
   }
 
   dispose() {
+    this.featherMap?.dispose();
     this.root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     this.root.removeFromParent();
   }

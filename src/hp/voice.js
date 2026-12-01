@@ -26,10 +26,8 @@ function spectrum(pcm, start) {
   return real.subarray(0, WINDOW / 2).map((r, i) => r * r + imag[i] * imag[i]);
 }
 
-export function features(pcm) {
+function speechFrames(pcm) {
   const frames = [];
-  let clipped = 0;
-  for (const value of pcm) clipped += Math.abs(value) >= 0.995;
   for (let start = 0; start + WINDOW <= pcm.length; start += HOP) {
     let energy = 0;
     for (let i = 0; i < WINDOW; i++) energy += pcm[start + i] ** 2;
@@ -39,7 +37,22 @@ export function features(pcm) {
   const threshold = Math.max(0.003, peak * 0.075);
   const first = frames.findIndex((f) => f.energy > threshold);
   const last = frames.findLastIndex((f) => f.energy > threshold);
+  return { frames, peak, first, last };
+}
+
+export const ENDPOINT_TAIL_MS = 180;
+
+export function replayPcm(pcm) {
+  const { frames, last } = speechFrames(pcm);
+  if (last < 0) return pcm;
+  return pcm.subarray(0, frames[last].start + WINDOW + ENDPOINT_TAIL_MS * (RATE / 1000));
+}
+
+export function features(pcm) {
+  const { frames, peak, first, last } = speechFrames(pcm);
   if (last - first < 7) return { status: 'no-speech' };
+  let clipped = 0;
+  for (const value of pcm) clipped += Math.abs(value) >= 0.995;
   if (clipped > pcm.length * 0.018) return { status: 'uncertain' };
   const utterance = frames.slice(Math.max(0, first - 2), last + 3);
   const vectors = utterance.map(({ start, energy }) => {

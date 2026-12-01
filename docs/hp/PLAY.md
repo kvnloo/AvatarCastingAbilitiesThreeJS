@@ -22,4 +22,8 @@ A monocular camera maps the tip onto the 2D casting area; it does not estimate m
 
 Run `npm test` and `npm run build`. To regenerate the synthetic test WAVs and acoustic bank, run `node scripts/build-hp-voice.mjs` with eSpeak NG and FFmpeg installed. The fixture voice (`en-us+f3`) is absent from the reference bank. The WAVs are machine-generated examples, not human recordings or accuracy evidence.
 
-For the Chrome clip, start `npm run dev -- --port 5179 --strictPort`. Run `node scripts/hp-replay-clip.mjs` with `playwright-core` and FFmpeg installed. Set `CHROME_PATH` if Chrome is not in the macOS Applications folder. The script records the browser compositor during a wrong gesture, a clean retry, voice feedback, and a two-channel cast. It checks the phone-width layout and each sibling mode after recording. Replay timings start from an estimated last voiced sample. They exclude mic capture and TV transport.
+For the Chrome clip, start `npm run dev -- --port 5179 --strictPort`. Run `node scripts/hp-replay-clip.mjs /path/to/evidence` with `playwright-core` and FFmpeg installed. Set `CHROME_PATH` if Chrome is not in the macOS Applications folder. The recording shows a wrong gesture, a clean retry, all eight syllable scores, and the Leviosa cast. The script checks the phone-width layout and sibling modes after recording.
+
+For all ten spells, set `HP_SYNTHETIC_DIR` to a scratch directory. Run `node scripts/build-hp-voice.mjs` first, then the recording script with the same environment variable. This generates synthetic WAVs without changing the reference bank. The clip's wand paths also come from fixtures.
+
+File replay estimates the last voiced frame and keeps at most 180 ms of trailing silence. Its timing receipt separates end-to-submission time from worker inference and reports end-to-verdict time. Replay does not test live microphone endpointing or TV transport.

@@ -1,5 +1,5 @@
 import worklet from './spell-mic.js?url';
-import { pcmWav } from './voice.js';
+import { ENDPOINT_TAIL_MS, pcmWav, replayPcm } from './voice.js';
 
 export class SpellVoice {
   ready = false;
@@ -54,7 +54,7 @@ export class SpellVoice {
       if (a.streak >= 2) a.lastLoud = at;
     } else a.streak = 0;
     a.frames.push(pcm);
-    if ((Number.isFinite(a.lastLoud) && at - a.lastLoud >= 180) || a.frames.length === 210) this.finish();
+    if ((Number.isFinite(a.lastLoud) && at - a.lastLoud >= ENDPOINT_TAIL_MS) || a.frames.length === 210) this.finish();
   }
 
   finish() {
@@ -67,12 +67,12 @@ export class SpellVoice {
   }
 
   score(id, pcm, start) {
-    this.worker.postMessage({ id, pcm, start }, [pcm.buffer]);
+    this.worker.postMessage({ id, pcm, start, submittedAt: performance.now() }, [pcm.buffer]);
   }
 
   async readFixture(file) {
     if (file.size > 145000) throw new Error('Replay audio is limited to 4.5 seconds.');
-    return pcmWav(await file.arrayBuffer());
+    return replayPcm(pcmWav(await file.arrayBuffer()));
   }
 
   closeMic() {
