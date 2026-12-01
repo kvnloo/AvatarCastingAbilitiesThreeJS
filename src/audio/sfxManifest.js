@@ -10,6 +10,10 @@ export const sfx = {
     "file": "audio/sfx/earth-aftermath-20261201-142331.ogg",
     "score": 0.35
   },
+  "earth-charge": {
+    "file": "audio/sfx/earth-charge-20261201-143120.ogg",
+    "score": 0.5205
+  },
   "earth-impact": {
     "file": "audio/sfx/earth-impact-20261201-135905.ogg",
     "score": 0.7687
