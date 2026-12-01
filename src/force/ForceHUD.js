@@ -9,7 +9,7 @@ import { mountCameraViewport } from '../ui/CameraViewport.js';
 export class ForceHUD {
   constructor(root, trainer) {
     this.trainer = trainer;
-    mountCameraViewport(trainer.body.hand);
+    if (__S22_CONFIGURED__) mountCameraViewport(trainer.body.hand);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `

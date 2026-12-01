@@ -46,6 +46,7 @@ export default defineConfig(async ({ command }) => {
   );
   return {
     base: './',
+    define: { __S22_CONFIGURED__: command === 'serve' && !!cameraUrl },
     plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), neuro.plugin, ouraReadiness(),
       gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
     server: {
