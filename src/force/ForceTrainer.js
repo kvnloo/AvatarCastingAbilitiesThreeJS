@@ -51,6 +51,8 @@ export class ForceTrainer {
     this.eeg = null;
     this._eegKind = null;
     this.level = 1;
+    this.difficulty = 'normal';
+    this.trainingWheels = false;
     this.holdTime = 0;
     this.target = 1;
 
@@ -294,17 +296,27 @@ export class ForceTrainer {
     }
   }
 
+  get trial() {
+    const factors = { easy: [1.5, 0.7], normal: [1, 1], hard: [0.7, 1.3] };
+    const [width, duration] = factors[this.difficulty];
+    return {
+      band: settings.force.goalBand * width * (this.trainingWheels ? 1.5 : 1),
+      hold: settings.force.goalHold * duration * (this.trainingWheels ? 0.75 : 1)
+    };
+  }
+
   _updateTrial(rock, dt) {
     const cfg = settings.force;
     const goal = cfg.goalHeight + (this.level - 1) * cfg.goalStep;
     this.ring.position.set(rock.x, rock.rest + goal, rock.z);
     this.ring.scale.setScalar(rock.size * 1.8);
 
-    const inRing = Math.abs(rock.y - rock.rest - goal) < cfg.goalBand;
+    const { band, hold } = this.trial;
+    const inRing = Math.abs(rock.y - rock.rest - goal) < band;
     this.holdTime = inRing ? this.holdTime + dt : Math.max(0, this.holdTime - dt * 2);
-    this.ring.material.opacity = 0.35 + 0.65 * (this.holdTime / cfg.goalHold);
+    this.ring.material.opacity = 0.35 + 0.65 * Math.min(1, this.holdTime / hold);
 
-    if (this.holdTime >= cfg.goalHold) {
+    if (this.holdTime >= hold) {
       this.holdTime = 0;
       this.level += 1;
       const aura = getColor(cfg.auraColor);
@@ -357,7 +369,7 @@ export class ForceTrainer {
       palm: hands.length ? `${hands.length} hand${hands.length === 2 ? 's' : ''} · ${hands.some((h) => h.open) ? 'open' : 'closed'}` : null,
       gesture: body.lastGesture,
       level: this.level,
-      hold: this.holdTime / settings.force.goalHold
+      hold: Math.min(1, this.holdTime / this.trial.hold)
     };
   }
 

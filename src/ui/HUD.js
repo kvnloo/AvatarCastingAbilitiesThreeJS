@@ -13,7 +13,7 @@ export class HUD {
     this.root = root;
     this.onSelect = null;
     this.onMode = null;
-    this.onSound = null;
+
     this._statsAccumulator = 0;
     this._frames = 0;
     this._fps = 0;
@@ -24,7 +24,7 @@ export class HUD {
         <span data-blurb>Draw a path. Release to cast.</span>
         <strong data-cast></strong>
         <span data-status role="status"></span>
-        <button type="button" data-sound aria-pressed="false">Enable sound</button>
+
         <a href="./audio/credits.html" target="_blank" rel="noopener">Sound credits</a>
       </div>
 
@@ -101,8 +101,7 @@ export class HUD {
     this.help = root.querySelector('.hud__help');
     this.status = root.querySelector('[data-status]');
     this.cast = root.querySelector('[data-cast]');
-    this.sound = root.querySelector('[data-sound]');
-    this.sound.addEventListener('click', () => this.onSound?.());
+
     this.blurb = root.querySelector('[data-blurb]');
     this.elements = root.querySelector('.hud__elements');
   }
@@ -138,10 +137,6 @@ export class HUD {
     this.cast.textContent = `${name} · ${phase}`;
   }
 
-  setSound(enabled) {
-    this.sound.textContent = enabled ? 'Mute sound' : 'Enable sound';
-    this.sound.setAttribute('aria-pressed', enabled);
-  }
 
   /**
    * @param {number} dt

@@ -492,3 +492,27 @@ body {
   .force-panel__rows > div { flex-wrap: wrap; }
   .hud__title a { display: inline-block; margin: 0.4em 0 0; }
 }
+#immersive-toggle, #immersive-hint, #game-caption {
+  position: fixed;
+  z-index: 45;
+  padding: 8px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: #101722ed;
+  color: #fff;
+  font: 14px var(--ui-font);
+}
+#playback-controls {
+  position: fixed; z-index: 45; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px;
+  color: #fff; background: #101722ed; font: 13px var(--ui-font);
+}
+#playback-controls button { position: static; cursor: pointer; color: inherit; }
+#sound-volume { width: min(80px, 16vw); vertical-align: middle; }
+#immersive-toggle:focus-visible { outline: 2px solid #8fd8ff; }
+#immersive-hint, #game-caption { left: 50%; transform: translateX(-50%); pointer-events: none; }
+#immersive-hint { top: 60px; }
+#game-caption { bottom: 24%; max-width: 75vw; text-align: center; overflow-wrap: anywhere; }
+[data-immersive="on"] body > :not(#viewport, #loader, #immersive-hint, #game-caption) { display: none !important; }
+[data-immersive="on"] body, [data-immersive="on"] #viewport { cursor: none; }
+[data-immersive="on"] #viewport { outline: none; }

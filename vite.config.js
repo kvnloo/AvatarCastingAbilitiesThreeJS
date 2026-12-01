@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { bodySyncServer } from './server/body-sync.js';
+import { gameControlServer } from './server/game-control.js';
 import { neuroSkillBridge } from './server/neuroskill.js';
 
 /**
@@ -45,7 +46,8 @@ export default defineConfig(async ({ command }) => {
   );
   return {
     base: './',
-    plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), neuro.plugin, ouraReadiness()],
+    plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), neuro.plugin, ouraReadiness(),
+      gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
     server: {
       host: '127.0.0.1',
       port: 5173,
