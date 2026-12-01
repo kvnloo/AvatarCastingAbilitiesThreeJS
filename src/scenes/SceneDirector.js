@@ -62,7 +62,7 @@ export class SceneDirector {
     this.onKey = (event) => {
       const gesture = gestures[event.key.toLowerCase()];
       if (!gesture || event.repeat || event.altKey || event.metaKey || event.ctrlKey || this.mode !== 'duel'
-        || event.target.closest('input, select, textarea, button, [contenteditable]')) return;
+        || event.target.closest('input, select, textarea, [contenteditable]')) return;
       this.counter(app.abilities.selected, gesture);
     };
     window.addEventListener('keydown', this.onKey);
