@@ -1,25 +1,13 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
-import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
+import { bodySyncServer } from './server/body-sync.js';
+import { neuroSkillBridge } from './server/neuroskill.js';
 
 /**
  * Dev-only bridges for Force mode. Both run server-side so secrets never reach
  * page JavaScript:
- *   /neuro/*          → the local NeuroSkill daemon (Muse EEG), bearer token attached here
+ *   /neuro/v1/events  → an explicitly configured, verified NeuroSkill daemon
  *   /oura/readiness   → today's Oura readiness score, if OURA_TOKEN is set
  */
-const NEURO_URL = process.env.NEUROSKILL_URL ?? 'http://127.0.0.1:8765';
-const NEURO_TOKEN_FILE =
-  process.env.NEUROSKILL_TOKEN_FILE ??
-  '/mnt/zer0models/workspace/zer0/services/neuroskill/home/.config/skill/daemon/auth.token';
-
-function neuroToken() {
-  try {
-    return readFileSync(NEURO_TOKEN_FILE, 'utf8').trim();
-  } catch {
-    return '';
-  }
-}
 
 function ouraReadiness() {
   return {
@@ -50,44 +38,36 @@ function ouraReadiness() {
 const cameraUrl = process.env.BODY_MJPEG_URL ? new URL(process.env.BODY_MJPEG_URL) : null;
 if (cameraUrl && !['http:', 'https:'].includes(cameraUrl.protocol)) throw new Error('BODY_MJPEG_URL must be HTTP(S)');
 
-export default defineConfig({
-  base: './',
-  plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness()],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    open: false,
-    proxy: {
-      ...(cameraUrl && {
-        '^/body-camera(?:\\?|$)': {
-          target: cameraUrl.origin,
-          changeOrigin: true,
-          rewrite: () => cameraUrl.pathname + cameraUrl.search
-        }
-      }),
-      '^/neuro(?:[/?]|$)': {
-        target: NEURO_URL,
-        ws: true,
-        rewrite: (path) => path.replace(/^\/neuro/, ''),
-        configure: (proxy) => {
-          const auth = (proxyReq) => proxyReq.setHeader('Authorization', `Bearer ${neuroToken()}`);
-          proxy.on('proxyReq', auth);
-          proxy.on('proxyReqWs', (proxyReq, req, socket) => {
-            if (!loopbackRequest(req)) {
-              proxyReq.destroy();
-              socket.destroy();
-            } else auth(proxyReq);
-          });
-        }
+export default defineConfig(async ({ command }) => {
+  const neuro = await neuroSkillBridge(
+    command === 'serve' ? process.env.NEUROSKILL_URL : undefined,
+    process.env.NEUROSKILL_TOKEN_FILE
+  );
+  return {
+    base: './',
+    plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), neuro.plugin, ouraReadiness()],
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+      open: false,
+      proxy: {
+        ...(cameraUrl && {
+          '^/body-camera(?:\\?|$)': {
+            target: cameraUrl.origin,
+            changeOrigin: true,
+            rewrite: () => cameraUrl.pathname + cameraUrl.search
+          }
+        }),
+        ...neuro.proxy
       }
-    }
-  },
-  build: {
-    rollupOptions: { input: ['index.html', 'body-phone.html'] },
-    target: 'es2022',
-    sourcemap: true,
-    chunkSizeWarningLimit: 2000
-  },
-  // Large binary assets (FBX / HDR) live in /public and are served untouched.
-  assetsInclude: ['**/*.fbx', '**/*.hdr']
+    },
+    build: {
+      rollupOptions: { input: ['index.html', 'body-phone.html'] },
+      target: 'es2022',
+      sourcemap: true,
+      chunkSizeWarningLimit: 2000
+    },
+    // Large binary assets (FBX / HDR) live in /public and are served untouched.
+    assetsInclude: ['**/*.fbx', '**/*.hdr']
+  };
 });

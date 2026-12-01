@@ -31,7 +31,7 @@ const _pos = new Vector3();
 /**
  * Force mode: focus lifts the stone you point at.
  *
- *   EEG focus (Muse via NeuroSkill, or the Space-bar simulator) ─┐
+ *   EEG focus (Muse Bluetooth, NeuroSkill, or Space-bar sim) ────┐
  *   heart rate (WHOOP broadcast, or the Muse PPG) ── calm ───────┼─ FocusModel → lift
  *   Oura readiness ── strength ──────────────────────────────────┘
  *   camera palm / mouse ── which stone
@@ -150,10 +150,11 @@ export class ForceTrainer {
   /* ------------------------------------------------------------------ */
 
   _syncEegSource() {
-    const kind = settings.force.eegSource === 'muse' ? 'muse' : 'sim';
+    const kind = settings.force.eegSource;
     if (kind === this._eegKind) return;
     this.eeg?.dispose();
-    this.eeg = kind === 'muse' ? new NeuroSkillSource() : null;
+    this.eeg = kind === 'neuroskill' ? new NeuroSkillSource() : null;
+    this.lastMuseEeg = null;
     this.body.bus.clear('eeg');
     this._eegKind = kind;
     this.model.recalibrate();
@@ -183,10 +184,15 @@ export class ForceTrainer {
     const now = performance.now();
     const t = now / 1000;
 
-    const { bus, replay } = this.body;
+    const { bus, muse, replay } = this.body;
     if (!replay) {
       this._syncEegSource();
       this.eeg?.update(dt, (data, at) => bus.push('eeg', data, 'live', at));
+      if (this._eegKind === 'muse' && muse.eeg !== this.lastMuseEeg) {
+        this.lastMuseEeg = muse.eeg;
+        if (!muse.eeg) bus.clear('eeg');
+        else if (now - muse.eeg.at < 1000) bus.push('eeg', muse.eeg.data, 'live', muse.eeg.at);
+      }
       this.simEeg.update(dt, (data) => {
         if (bus.get('eeg', now)?.mode !== 'live') bus.push('eeg', data, 'sim', now);
       });
@@ -338,7 +344,7 @@ export class ForceTrainer {
       heartRate: m.heartRate,
       readiness: m.readiness,
       artifact: m.artifact,
-      eeg: body.describe('eeg', this.eeg?.status ?? 'hold Space'),
+      eeg: body.describe('eeg', this._eegKind === 'muse' ? body.muse.focusStatus(body.now) : this.eeg?.status ?? 'hold Space'),
       eegKind: this._eegKind,
       heart: body.describe('heart', this.heart.status),
       camera: body.describe('hands', body.hand.status),
