@@ -108,6 +108,9 @@ export class InputManager extends EventEmitter {
       case 'KeyR':
         this.emit('action', 'recalibrate');
         break;
+      case 'KeyB':
+        if (!event.metaKey && !event.ctrlKey && !event.altKey && target?.tagName !== 'SELECT') this.emit('action', 'toggleHandsOnly');
+        break;
       case 'Space':
         event.preventDefault(); // held for simulated focus in force mode
         break;

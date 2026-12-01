@@ -50,6 +50,9 @@ export class ForceTrainer {
     this.readiness = null;
     this.eeg = null;
     this._eegKind = null;
+    this._eegPreference = null;
+    this._resumeEeg = 'muse';
+    this._handLift = 0;
     this.level = 1;
     this.holdTime = 0;
     this.target = 1;
@@ -107,7 +110,7 @@ export class ForceTrainer {
       this._prevFacing = this.ctx.character.facing;
       this.ctx.character.setPose('sitting');
       this.ctx.character.setFacing(Math.PI);
-      this.model.recalibrate();
+      if (!this.handsOnly) this.model.recalibrate();
     } else {
       this.ctx.character.setPose(this._prevPose ?? 'idle');
       this.ctx.character.setFacing(this._prevFacing ?? 0);
@@ -115,17 +118,30 @@ export class ForceTrainer {
       this.eeg?.dispose();
       this.eeg = null;
       this._eegKind = null;
+      this._eegPreference = null;
 
     }
   }
 
   recalibrate() {
+    if (this.handsOnly) return;
     this.model.recalibrate();
     this.ctx.toast('Recalibrating — sit still and relax');
   }
 
   connectHeart() {
     return this.heart.connect();
+  }
+
+  get handsOnly() { return this._eegKind === 'none'; }
+
+  toggleHandsOnly() {
+    const cfg = settings.force;
+    if (this.handsOnly) cfg.eegSource = this._resumeEeg;
+    else {
+      this._resumeEeg = cfg.eegSource === 'sim' ? 'sim' : 'muse';
+      cfg.eegSource = 'none';
+    }
   }
 
   setReadiness(score) {
@@ -138,6 +154,8 @@ export class ForceTrainer {
     this.eeg?.dispose();
     this.eeg = null;
     this._eegKind = null;
+    this._eegPreference = null;
+    this._replayHasEeg = this.body.replay.samples.some((sample) => sample.source === 'eeg');
     this.model = new FocusModel(settings.force);
     this.reset();
   }
@@ -149,14 +167,13 @@ export class ForceTrainer {
 
   /* ------------------------------------------------------------------ */
 
-  _syncEegSource() {
-    const kind = settings.force.eegSource === 'muse' ? 'muse' : 'sim';
-    if (kind === this._eegKind) return;
+  _syncEegSource(preference) {
+    if (preference === this._eegPreference) return;
     this.eeg?.dispose();
-    this.eeg = kind === 'muse' ? new NeuroSkillSource() : null;
+    this.eeg = preference === 'muse' || preference === 'auto' ? new NeuroSkillSource() : null;
     this.body.bus.clear('eeg');
-    this._eegKind = kind;
-    this.model.recalibrate();
+    this._eegPreference = preference;
+    this._eegKind = null;
   }
 
   /**
@@ -165,8 +182,7 @@ export class ForceTrainer {
    * from the cursor and hand the Force to its neighbour every few frames.
    * Switching also needs a clear margin (hysteresis).
    */
-  _pickTarget() {
-    const aim = this.body.aim(this.ctx.input.pointer);
+  _pickTarget(aim) {
     const dist = this.rocks.map((rock) => {
       _ndc.set(rock.x, rock.rest, rock.z).project(this.ctx.camera);
       return Math.hypot(_ndc.x - aim.x, _ndc.y - aim.y);
@@ -184,9 +200,25 @@ export class ForceTrainer {
     const t = now / 1000;
 
     const { bus, replay } = this.body;
+    const preference = cfg.eegSource;
     if (!replay) {
-      this._syncEegSource();
+      this._syncEegSource(preference);
       this.eeg?.update(dt, (data, at) => bus.push('eeg', data, 'live', at));
+    }
+    let kind = preference;
+    if (preference !== 'none') {
+      if (replay) kind = this._replayHasEeg ? 'replay' : 'none';
+      else if (preference === 'auto') {
+        kind = this.eeg.status === 'live' && bus.get('eeg', now)?.origin === 'live' ? 'muse' : 'none';
+      }
+    }
+    if (kind !== this._eegKind) {
+      this._eegKind = kind;
+      this.holdTime = 0;
+      if (!this.handsOnly) this.model = new FocusModel(cfg);
+    }
+    const handsOnly = this.handsOnly;
+    if (!replay && !handsOnly) {
       this.simEeg.update(dt, (data) => {
         if (bus.get('eeg', now)?.mode !== 'live') bus.push('eeg', data, 'sim', now);
       });
@@ -195,6 +227,7 @@ export class ForceTrainer {
       if (!bus.get('readiness', now)) bus.push('readiness', this.readiness, this.readiness === null ? 'sim' : 'live', now);
     }
     this.body.update(now, this.ctx.input.pointer, (sample) => {
+      if (handsOnly) return;
       const seconds = sample.at / 1000;
       if (sample.source === 'eeg') {
         if (this._focusMode !== sample.origin) this.model.recalibrate();
@@ -203,22 +236,23 @@ export class ForceTrainer {
       }
       if (sample.source === 'heart' && sample.origin !== 'sim') this.model.pushHeartRate(sample.data, seconds, 'whoop');
       if (sample.source === 'readiness') this.model.setReadiness(sample.data);
-    }, (gesture, aim, motion) => this.ctx.cast(gesture, aim, {
+    }, (gesture, aim, motion) => this.ctx.cast(gesture, aim, handsOnly ? motion : {
       ...motion, focus: this.model.lift, heartRate: this.model.heartRate
-    }));
+    }), handsOnly && this.active);
     // Biosignals live in wall-clock time; the sim clock may be slowed or clamped.
     const wallDt = Math.min(0.5, t - (this._lastT ?? t));
     this._lastT = t;
-    this.model.update(wallDt, t);
+    if (!handsOnly) this.model.update(wallDt, t);
     if (!this.active) return;
-    this._pickTarget();
-
-    // With the camera on, the Force flows through an open palm only.
     const hands = this.body.hands;
+    const palm = hands.find((h) => h.open && h.side === 'Right') ?? hands.find((h) => h.open);
     const tracked = this.body.bus.get('hands', now)?.origin === 'live';
-    const gate = tracked && cfg.requireOpenPalm ? Number(hands.some((h) => h.open)) : 1;
-    const lift = this.model.lift * gate;
-    const shake = 1 - this.model.calm;
+    if (handsOnly) {
+      if (palm) this._pickTarget(palm);
+    } else this._pickTarget(this.body.aim(this.ctx.input.pointer));
+    this._handLift = Number(!!palm);
+    const lift = handsOnly ? this._handLift : this.model.lift * (tracked && cfg.requireOpenPalm ? this._handLift : 1);
+    const shake = handsOnly ? 0 : 1 - this.model.calm;
 
     this.rocks.forEach((rock, i) => {
       const held = i === this.target && lift > 0.02;
@@ -256,7 +290,8 @@ export class ForceTrainer {
 
     const rock = this.rocks[this.target];
     this._updateAura(rock, lift, dt, elapsed);
-    this._updateTrial(rock, dt);
+    this.ring.visible = !handsOnly;
+    if (!handsOnly) this._updateTrial(rock, dt);
   }
 
   _updateAura(rock, lift, dt, elapsed) {
@@ -332,17 +367,18 @@ export class ForceTrainer {
     const body = this.body;
     const hands = body.hands;
     return {
-      phase: m.phase,
+      phase: this.handsOnly ? 'hands' : m.phase,
       calibration: m.calibrationProgress,
-      focus: m.focus,
+      focus: this.handsOnly ? null : m.focus,
       z: m.z,
-      power: m.lift,
+      power: this.handsOnly ? this._handLift : m.lift,
       calm: m.calm,
-      heartRate: m.heartRate,
+      heartRate: this.handsOnly ? null : m.heartRate,
       readiness: m.readiness,
       artifact: m.artifact,
       eeg: body.describe('eeg', this.eeg?.status ?? 'hold Space'),
       eegKind: this._eegKind,
+      handsOnly: this.handsOnly,
       heart: body.describe('heart', this.heart.status),
       camera: body.describe('hands', body.hand.status),
       imu: body.describe('muse', body.muse.status),

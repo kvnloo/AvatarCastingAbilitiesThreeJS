@@ -12,6 +12,8 @@ const output = resolve(outPath);
 await mkdir(output, { recursive: true });
 const errors = [];
 let fixture, vite, chrome, ws;
+const readers = new Set();
+let peakReaders = 0, allowFrames = true;
 const poll = async (fn, timeout = 35_000) => {
   const limit = Date.now() + timeout;
   do {
@@ -25,6 +27,9 @@ try {
   if (jpgPath) {
     const picture = await readFile(jpgPath);
     fixture = httpServer((req, res) => {
+      if (!allowFrames) { res.writeHead(503).end(); return; }
+      readers.add(res);
+      peakReaders = Math.max(peakReaders, readers.size);
       res.writeHead(200, { 'content-type': 'multipart/x-mixed-replace; boundary=bodyfixture' });
       const frame = () => {
         res.write(`--bodyfixture\r\nContent-Type: image/jpeg\r\nContent-Length: ${picture.length}\r\n\r\n`);
@@ -33,13 +38,17 @@ try {
       };
       frame();
       const interval = setInterval(frame, 90);
-      res.on('close', () => clearInterval(interval));
+      res.on('close', () => { readers.delete(res); clearInterval(interval); });
     });
     await new Promise((ok) => fixture.listen(0, '127.0.0.1', ok));
     process.env.BODY_MJPEG_URL = `http://127.0.0.1:${fixture.address().port}/video`;
   } else delete process.env.BODY_MJPEG_URL;
   const { createServer } = await import('vite');
-  vite = await createServer({ server: { port: 0, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
+  const portProbe = httpServer();
+  await new Promise((ok) => portProbe.listen(0, '127.0.0.1', ok));
+  const vitePort = portProbe.address().port;
+  await new Promise((ok) => portProbe.close(ok));
+  vite = await createServer({ cacheDir: join(output, 'vite-cache'), server: { port: vitePort, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
   await vite.listen();
   const profile = await mkdtemp(join(tmpdir(), 'body-sync-chrome-'));
   const renderer = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
@@ -83,9 +92,19 @@ try {
     await writeFile(join(output, `${name}.png`), Buffer.from(data, 'base64'));
   };
   await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.localCameraRequests = 0;
+    navigator.mediaDevices.getUserMedia = () => {
+      ++window.localCameraRequests;
+      throw new Error('Unexpected local camera request');
+    };
+  ` });
   const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
   await send('Page.navigate', { url: `${origin}/` });
   await poll(() => evalPage('!!window.app'));
+  assert.equal(await evalPage('window.localCameraRequests'), 0);
+  if (fixture) await poll(() => evalPage("document.getElementById('s22-preview')?.dataset.state === 'live'"));
   await evalPage("app.setMode('force'); app.selectElement('fire'); true");
   await screenshot('force-neutral');
   console.log('Neutral scene rendered');
@@ -104,6 +123,7 @@ try {
     head: app.rig.headPose.toArray(), sensor: app.force.readout })`);
   console.log('Replay cast and head pose verified');
   let camera = null;
+  let viewport = null;
   if (fixture) {
     await evalPage(`app.force.body.stop(); document.querySelector('[data-a="camera"]').click(); true`);
     const inspectCamera = () => evalPage(`(() => {
@@ -121,11 +141,40 @@ try {
       throw error;
     }
     assert.deepEqual(camera.points, [21, 21]);
+    const view = (js) => evalPage(`(() => { const el = document.getElementById('s22-preview'); ${js} })()`);
+    const isVisible = () => view("return getComputedStyle(el).display !== 'none';");
+    const toggle = async () => {
+      const key = { key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86 };
+      await send('Input.dispatchKeyEvent', { ...key, type: 'keyDown' });
+      await send('Input.dispatchKeyEvent', { ...key, type: 'keyUp' });
+    };
+    assert.equal(await isVisible(), true);
+    await poll(() => view(`const data = el.querySelector('canvas').getContext('2d').getImageData(0,0,320,180).data;
+      let marked = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i+1] - data[i] > 65 && data[i+2] - data[i] > 45) marked++;
+      return marked > 30;`));
+    await screenshot('s22-preview-fixture');
+    await toggle();
+    assert.equal(await isVisible(), false);
+    assert.equal(readers.size, 1);
+    await toggle();
+    assert.equal(await isVisible(), true);
+    allowFrames = false;
+    for (const reader of readers) reader.destroy();
+    await poll(() => view("return el.dataset.state === 'reconnecting' && el.querySelector('[role=status]').innerText === 'Camera reconnecting';"));
+    const gameTime = await evalPage('app.elapsed');
+    await poll(() => evalPage(`app.elapsed > ${gameTime}`));
+    await screenshot('s22-reconnecting-fixture');
+    allowFrames = true;
+    await poll(() => view("return el.dataset.state === 'live';"));
+    assert.equal(peakReaders, 1);
+    assert.equal(await evalPage('window.localCameraRequests'), 0);
+    viewport = { visibleByDefault: true, landmarkPixels: true, toggles: true, gameContinues: true, reconnects: true, peakReaders, localCameraRequests: 0 };
     await screenshot('force-mjpeg');
     await evalPage(`document.querySelector('[data-a="camera"]').click(); true`);
   }
   assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
-  const result = { origin, demo, replay, camera, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
+  const result = { origin, demo, replay, camera, viewport, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
   await writeFile(join(output, 'browser-report.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
 } finally {

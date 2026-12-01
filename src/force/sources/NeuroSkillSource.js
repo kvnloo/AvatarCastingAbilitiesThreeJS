@@ -41,12 +41,15 @@ export class NeuroSkillSource {
       } catch {
         return;
       }
-      if (msg.type === 'DeviceDisconnected') this.status = 'waiting for headset';
+      if (msg.type === 'DeviceDisconnected') {
+        this.status = 'waiting for headset';
+        this._queue.length = 0;
+      }
       if (msg.type !== 'EegBands' || !msg.payload) return;
       const p = msg.payload;
+      if (!Number.isFinite(p.focus ?? p.engagement)) return;
       this._lastSample = performance.now();
       this.status = 'live';
-      if (!Number.isFinite(p.focus ?? p.engagement)) return;
       this._queue.push({ at: this._lastSample, data: {
         focus: p.focus ?? p.engagement,
         stillness: p.stillness,

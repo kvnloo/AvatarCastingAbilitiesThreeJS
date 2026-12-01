@@ -29,5 +29,31 @@
     <div id="hud" class="hud" aria-live="polite"></div>
 
     <script type="module" src="./src/main.js"></script>
+    <!-- Immersive mode (tek, 11-30): I or double-click = real fullscreen + hide every overlay; Esc or I exits. -->
+    <style>
+      body.immersive > *:not(#viewport) { display: none !important; }
+      body.immersive { cursor: none; }
+    </style>
+    <script>
+      (() => {
+        const on = () => document.body.classList.contains('immersive');
+        async function toggle() {
+          if (!on()) {
+            document.body.classList.add('immersive');
+            try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
+          } else {
+            document.body.classList.remove('immersive');
+            if (document.fullscreenElement) try { await document.exitFullscreen(); } catch {}
+          }
+        }
+        addEventListener('keydown', (e) => {
+          if ((e.key === 'i' || e.key === 'I') && !e.target.closest('input, textarea, select')) { e.preventDefault(); toggle(); }
+        });
+        addEventListener('dblclick', toggle);
+        document.addEventListener('fullscreenchange', () => {
+          if (!document.fullscreenElement) document.body.classList.remove('immersive');
+        });
+      })();
+    </script>
   </body>
 </html>

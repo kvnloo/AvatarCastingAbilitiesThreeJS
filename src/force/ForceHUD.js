@@ -1,5 +1,6 @@
 import { settings } from '../config/settings.js';
 import { FocusPhase } from './FocusModel.js';
+import { mountCameraViewport } from '../ui/CameraViewport.js';
 
 /**
  * Force-mode panel: meters for power / calm, the trial, and one row per
@@ -8,10 +9,12 @@ import { FocusPhase } from './FocusModel.js';
 export class ForceHUD {
   constructor(root, trainer) {
     this.trainer = trainer;
+    mountCameraViewport(trainer.body.hand);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `
       <div class="force-panel__title"><span data-f="heading">The Force</span> <span data-f="level"></span></div>
+      <div class="force-panel__hint" data-f="hands-hint" hidden></div>
       <details class="force-panel__setup"><summary>Sensor setup</summary>
       <div class="force-panel__status" data-f="status"></div>
       ${meter('Power', 'power')}
@@ -19,7 +22,10 @@ export class ForceHUD {
       ${meter('Trial', 'hold')}
       <div class="force-panel__rows">
         <div>EEG <b data-f="eeg"></b>
-          <button data-a="eeg"></button></div>
+          <select data-a="eeg" aria-label="Force input">
+            <option value="auto">Auto</option><option value="none">Hands-only</option>
+            <option value="muse">Muse</option><option value="sim">Simulator</option>
+          </select></div>
         <div>Heart <b data-f="heart"></b>
           <button data-a="heart">Connect strap</button></div>
         <div>Camera <b data-f="camera"></b>
@@ -38,7 +44,7 @@ export class ForceHUD {
         <div><button data-a="center">Recenter</button> <button data-a="record">Record</button>
           <button data-a="replay">Replay</button><input type="file" data-a="file" accept=".json,application/json" hidden /></div>
       </div>
-      <div class="force-panel__hint"><kbd>Space</kbd> focus (sim) · <kbd>R</kbd> recalibrate · raise both palms to recenter</div>
+      <div class="force-panel__hint" data-f="eeg-hint"><kbd>Space</kbd> focus (sim) · <kbd>R</kbd> recalibrate · raise both palms to recenter</div>
       </details>
     `;
     root.appendChild(this.el);
@@ -46,8 +52,9 @@ export class ForceHUD {
     this.bars = Object.fromEntries([...this.el.querySelectorAll('[data-bar]')].map((n) => [n.dataset.bar, n]));
 
     const on = (a, type, fn) => this.el.querySelector(`[data-a="${a}"]`).addEventListener(type, fn);
-    on('eeg', 'click', () => {
-      settings.force.eegSource = settings.force.eegSource === 'muse' ? 'sim' : 'muse';
+    this.source = this.el.querySelector('[data-a="eeg"]');
+    on('eeg', 'change', (event) => {
+      settings.force.eegSource = event.target.value;
     });
     on('heart', 'click', () => trainer.connectHeart());
     const { body } = trainer;
@@ -120,15 +127,21 @@ export class ForceHUD {
   update() {
     if (this.el.classList.contains('is-hidden')) return;
     const r = this.trainer.readout;
-    this.f.level.textContent = `· level ${r.level}`;
+    const force = this.el.dataset.force === 'true';
+    this.f.level.textContent = r.handsOnly ? (force ? '· Hands-only' : '') : `· level ${r.level}`;
+    this.f['hands-hint'].hidden = !force;
+    this.f['hands-hint'].textContent = r.handsOnly ? 'Open palm to lift. Push to cast. B: switch input.' : 'B: switch to Hands-only';
     this.f.status.textContent = statusLine(r);
     this.f.status.dataset.phase = r.phase;
     this.bars.power.style.width = `${(r.power * 100).toFixed(1)}%`;
     this.bars.calm.style.width = `${(r.calm * 100).toFixed(1)}%`;
     this.bars.hold.style.width = `${(Math.min(1, r.hold) * 100).toFixed(1)}%`;
-    this.f.eeg.textContent = `${r.eegKind === 'muse' ? 'Muse' : 'sim'} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
-    this.el.querySelector('[data-a="eeg"]').textContent = r.eegKind === 'muse' ? 'Use sim' : 'Use Muse';
-    this.f.heart.textContent = r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
+    this.f.eeg.textContent = r.handsOnly ? 'Bypassed' : `${r.eegKind} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
+    if (this.source.value !== settings.force.eegSource) this.source.value = settings.force.eegSource;
+    this.f.heart.textContent = r.handsOnly ? 'Bypassed' : r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
+    this.bars.calm.closest('.force-meter').hidden = r.handsOnly;
+    this.bars.hold.closest('.force-meter').hidden = r.handsOnly;
+    this.f['eeg-hint'].hidden = r.handsOnly;
     this.f.camera.textContent = r.palm ? `${r.camera} · ${r.palm}` : r.camera;
     this.f.imu.textContent = r.imu;
     this.f.phone.textContent = r.phone;
@@ -150,6 +163,7 @@ function meter(label, key) {
 }
 
 function statusLine(r) {
+  if (r.handsOnly) return r.palm ?? 'Turn on the camera and show an open palm';
   if (r.phase === FocusPhase.NO_SIGNAL) {
     return r.eegKind === 'muse' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
   }

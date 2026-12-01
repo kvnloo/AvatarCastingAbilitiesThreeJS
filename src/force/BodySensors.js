@@ -100,7 +100,7 @@ export class BodySensors {
     }
   }
 
-  update(now, pointer, consume, cast) {
+  update(now, pointer, consume, cast, handsOnly = false) {
     this.now = now;
     if (this.replay) this.replay.update(now, this.bus);
     else this.simulate(now);
@@ -117,7 +117,7 @@ export class BodySensors {
           if (gesture === 'recenter') this.fusion.recenter(phone);
           else if (gesture) {
             const { hand, speed } = this.classifier.motion;
-            cast(gesture, this.fusion.aim(hand, phone, pointer), { hand, speed });
+            cast(gesture, this.fusion.aim(hand, handsOnly ? null : phone, pointer), { hand, speed });
           }
           if (gesture) this.lastGesture = gesture;
           break;

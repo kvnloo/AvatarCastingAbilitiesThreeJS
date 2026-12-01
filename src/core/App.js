@@ -35,6 +35,9 @@ import { PostProcessing } from '../postprocessing/PostProcessing.js';
 
 import { HUD, LoadingScreen } from '../ui/HUD.js';
 import { Editor } from '../ui/Editor.js';
+import { PoseSource } from '../pose/PoseSource.js';
+import { PoseHUD } from '../pose/PoseHUD.js';
+import { PoseGestures } from '../pose/PoseGestures.js';
 
 import { settings, ELEMENTS, MODES, MODE_META } from '../config/settings.js';
 
@@ -140,6 +143,9 @@ export class App {
       toast: (message) => this.hud.showToast(message)
     });
     this.forceHud = new ForceHUD(document.getElementById('hud'), this.force);
+    this.pose = new PoseSource();
+    this.poseHud = new PoseHUD(document.getElementById('hud'));
+    this.poseGestures = new PoseGestures();
 
     this._bindEvents();
     this._mode = null;
@@ -214,6 +220,12 @@ export class App {
       case 'recalibrate':
         if (settings.mode === 'force') this.force.recalibrate();
         break;
+      case 'toggleHandsOnly':
+        if (settings.mode === 'force') {
+          this.force.toggleHandsOnly();
+          this.editor.refresh();
+        }
+        break;
       case 'toggleMode':
         this.setMode(MODES[(MODES.indexOf(settings.mode) + 1) % MODES.length]);
         break;
@@ -228,14 +240,18 @@ export class App {
     this.hud.setElement(element);
   }
 
-  castGesture(gesture, aim, motion = {}) {
+  castGesture(gesture, aim, motion = {}, element = this.abilities.selected) {
     if (this.paused || this._mode === 'walk') return;
-    const element = this.abilities.selected;
     const origin = this.character.position.clone().add(new Vector3(0, 0.95, 0));
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
-    const anchor = motion.hand ? this.handAnchor(motion.hand) : origin;
+    const anchor = motion.anchor ?? (motion.hand ? this.handAnchor(motion.hand) : origin);
     const intent = castIntent(element, gesture, { ...motion, anchor, pan: aim.x });
     if (!intent) return;
+    if (motion.form) {
+      const { id, name, path } = motion.form;
+      intent.formId = id;
+      intent.move = { ...intent.move, name, path: path ?? intent.move.path };
+    }
     return this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
   }
 
@@ -375,7 +391,18 @@ export class App {
     this.environment.update();
     // Walk mode places the character; the controller then animates him there.
     this.walk.update(dt);
-    this.character.update(dt);
+    const { hand, replay, demo } = this.force.body;
+    const poseEnabled = this._mode === 'casting' && !hand.session && !replay && !demo;
+    const sample = this.pose.read(performance.now(), poseEnabled);
+    const controlling = !this.paused && !this.character.isSitting ? sample : null;
+    this.character.update(dt, controlling, raw);
+    const bending = this.poseGestures.update(controlling);
+    if (bending) {
+      const { gesture, element, aim, side, speed } = bending;
+      const anchor = element === 'earth' || bending.path ? undefined : this.character.trackedPose?.hand(side);
+      this.castGesture(gesture, aim, { speed, anchor, form: bending }, element);
+    }
+    this.poseHud.update(poseEnabled, sample, this.pose.status);
 
     this.ground.update(this.elapsed);
     this.dust.update(this.elapsed, this.character.position);
@@ -416,6 +443,7 @@ export class App {
 
   dispose() {
     this.stop();
+    this.pose.stop();
     this.input.dispose();
     this.audio.dispose();
     this.pathDrawer.dispose();

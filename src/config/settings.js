@@ -161,7 +161,7 @@ export const settings = {
   /* ------------------------------------------------------------------ */
   force: {
     /* --- signal → power (force/FocusModel.js) --- */
-    eegSource: 'sim', // 'sim' (hold Space) or 'muse' (NeuroSkill daemon)
+    eegSource: 'auto', // fresh Muse EEG when available, otherwise hands only
     calibrationSeconds: 15, // resting baseline recorded at the start of a session
     threshold: 0.6, // z-score above your baseline where lifting starts
     range: 1.6, // z-score span from "starts to lift" to full power
@@ -590,7 +590,7 @@ export const MODES = ['casting', 'walk', 'force'];
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
   walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
-  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Point at a rock. Focus to lift it.' }
+  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' }
 };
 
 /** Presentation metadata for the HUD. */
