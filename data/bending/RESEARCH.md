@@ -23,23 +23,23 @@ Each element cell shows distinct moves with a source-supported appearance and th
 <!-- coverage:start -->
 | Work | Water | Earth | Fire | Air | Energy |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Avatar: The Last Airbender (animated) | 14 / 16 | 14 / 17 | 11 / 19 | 6 / 12 | 1 / 1 |
-| The Legend of Korra | 5 / 6 | 7 / 9 | 6 / 6 | 5 / 6 | 3 / 4 |
-| Avatar: The Last Airbender (Netflix) | 5 / 7 | 5 / 6 | 2 / 7 | 3 / 6 | 0 / 0 |
-| Avatar: Seven Havens | 4 / 4 | 9 / 14 | 4 / 6 | 3 / 6 | 2 / 4 |
-| The Last Airbender (2010 film) | 4 / 4 | 2 / 3 | 3 / 3 | 2 / 2 | 0 / 0 |
+| Avatar: The Last Airbender (animated) | 16 / 18 | 14 / 17 | 11 / 20 | 6 / 12 | 1 / 1 |
+| The Legend of Korra | 5 / 7 | 8 / 10 | 6 / 6 | 5 / 6 | 3 / 4 |
+| Avatar: The Last Airbender (Netflix) | 6 / 9 | 6 / 8 | 2 / 7 | 3 / 6 | 0 / 0 |
+| Avatar: Seven Havens | 4 / 4 | 9 / 14 | 4 / 6 | 3 / 7 | 2 / 4 |
+| The Last Airbender (2010 film) | 4 / 6 | 2 / 3 | 3 / 3 | 2 / 2 | 0 / 0 |
 | Avatar Aang: The Last Airbender (2026 film) | 5 / 5 | 5 / 5 | 1 / 1 | 3 / 3 | 1 / 1 |
 
 | Work | Season | Indexed / released | Episodes without a supported row |
 | --- | ---: | ---: | --- |
-| Avatar: The Last Airbender (animated) | 1 | 11 / 20 | 10, 11, 13, 14, 15, 17, 18, 19, 20 |
+| Avatar: The Last Airbender (animated) | 1 | 13 / 20 | 11, 14, 15, 17, 18, 19, 20 |
 | Avatar: The Last Airbender (animated) | 2 | 10 / 20 | 1, 3, 5, 7, 8, 10, 14, 15, 17, 18 |
 | Avatar: The Last Airbender (animated) | 3 | 5 / 21 | 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 14, 15, 16, 17, 19, 20 |
-| The Legend of Korra | 1 | 5 / 12 | 3, 4, 5, 7, 8, 10, 11 |
+| The Legend of Korra | 1 | 7 / 12 | 3, 4, 5, 10, 11 |
 | The Legend of Korra | 2 | 2 / 14 | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | The Legend of Korra | 3 | 3 / 13 | 1, 2, 3, 4, 5, 6, 7, 9, 10, 11 |
 | The Legend of Korra | 4 | 1 / 13 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 |
-| Avatar: The Last Airbender (Netflix) | 1 | 6 / 8 | 5, 8 |
+| Avatar: The Last Airbender (Netflix) | 1 | 8 / 8 | None |
 | Avatar: The Last Airbender (Netflix) | 2 | 7 / 7 | None |
 | Avatar: Seven Havens | 1 | 13 / 13 | None |
 <!-- coverage:end -->
