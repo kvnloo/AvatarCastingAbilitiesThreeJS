@@ -68,9 +68,10 @@ test("the player's LEFT knee raised lifts the avatar's LeftFoot, not the right",
   assert.ok(y('LeftFoot') > y('RightFoot') + 0.2, `LeftFoot ${y('LeftFoot').toFixed(2)} vs RightFoot ${y('RightFoot').toFixed(2)}`);
 });
 
-test("a hand MediaPipe calls 'Right' on the unmirrored S22 frame is reported as the player's Left", async () => {
-  // Run the real worker script with a stub landmarker: MediaPipe assumes a mirrored
-  // selfie, so the player's left hand (image-right, x 0.6) comes back labelled 'Right'.
+test("a hand MediaPipe labels 'Left' on the unmirrored S22 frame stays Left, on pose wrist 15's side", async () => {
+  // Run the real worker script with a stub landmarker. tasks-vision >= 0.10.5 labels
+  // the subject's own hands on unmirrored input (mediapipe#6376): the player's left
+  // hand sits image-right (x 0.6), next to pose landmark 15, and is labelled 'Left'.
   const posted = [];
   const left = Array.from({ length: 21 }, () => ({ x: 0.6, y: 0.3, z: 0 }));
   const right = Array.from({ length: 21 }, () => ({ x: 0.4, y: 0.3, z: 0 }));
@@ -78,7 +79,7 @@ test("a hand MediaPipe calls 'Right' on the unmirrored S22 frame is reported as 
     exports: {
       FilesetResolver: { forVisionTasks: async () => ({}) },
       HandLandmarker: { createFromOptions: async () => ({
-        detectForVideo: () => ({ landmarks: [left, right], handedness: [[{ categoryName: 'Right' }], [{ categoryName: 'Left' }]] })
+        detectForVideo: () => ({ landmarks: [left, right], handedness: [[{ categoryName: 'Left' }], [{ categoryName: 'Right' }]] })
       }) }
     },
     postMessage: (message) => posted.push(message)

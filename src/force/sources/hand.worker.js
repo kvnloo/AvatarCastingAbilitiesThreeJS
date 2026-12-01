@@ -17,11 +17,11 @@ self.onmessage = async ({ data: { bitmap, at } }) => {
       return;
     }
     const result = model.detectForVideo(bitmap, at);
-    // MediaPipe labels handedness as if the image were a mirrored selfie. The S22
-    // frame is not mirrored (only the preview CSS is), so swap: 'Left' is then the
-    // player's own left hand, matching pose landmarks 11/13/15 and the avatar's left.
+    // Since tasks-vision 0.10.5 handedness names the subject's own hand on an
+    // unmirrored frame (mediapipe#6376), like pose 15 = left wrist. The S22 frame is
+    // unmirrored (only the preview CSS flips it), so 'Left' is the player's left: no swap.
     self.postMessage({ at, hands: result.landmarks.map((hand, i) => ({
-      side: result.handedness[i][0].categoryName === 'Left' ? 'Right' : 'Left',
+      side: result.handedness[i][0].categoryName,
       points: hand.map(({ x, y, z }) => [x, y, z])
     })) });
   } catch (error) {
