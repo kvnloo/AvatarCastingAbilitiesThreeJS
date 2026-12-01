@@ -28,6 +28,31 @@ for (const [gesture, start, end] of [
   });
 }
 
+for (const scenario of ['recognition', 'loss', 'stale', 'backlog']) {
+  test(`hand cue follows timed replay: ${scenario}`, () => {
+    const body = new BodySensors();
+    const samples = [frame(0, {}), frame(80, { size: 0.091 })];
+    if (scenario === 'loss') samples.push({ ...frame(100, {}), data: [] });
+    if (scenario !== 'stale') samples.push(frame(160, { size: 0.115 }));
+    body.replay = new SensorReplay({ version: 1, samples }, 1000);
+    const casts = [];
+    const update = (at) => body.update(at, pointer, () => {}, (gesture) => casts.push(gesture));
+    if (scenario !== 'backlog') {
+      update(1000);
+      update(1080);
+      assert.equal(body.handCues[0]?.winding, true);
+      assert.deepEqual(casts, []);
+      update(1100);
+      if (scenario === 'loss') assert.deepEqual(body.handCues, []);
+      update(1160);
+      if (scenario === 'recognition') assert.equal(body.handCues[0]?.winding, false);
+    }
+    update(1600);
+    assert.deepEqual(body.handCues, []);
+    assert.deepEqual(casts, scenario === 'recognition' ? ['push'] : []);
+  });
+}
+
 test('replaying Muse packets turns the head, two raised palms recenter it, and stale input returns to neutral', () => {
   const body = new BodySensors();
   const imu = (at, kind, values) => ({ at, source: 'muse', mode: 'live', data: { kind, values } });

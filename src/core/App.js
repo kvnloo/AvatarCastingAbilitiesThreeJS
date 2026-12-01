@@ -22,6 +22,7 @@ import { LightPool } from '../effects/LightPool.js';
 import { DecalSystem } from '../effects/GroundDecals.js';
 import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
+import { HandWisps } from '../effects/HandWisps.js';
 
 import { castIntent, castPath } from '../abilities/moves.js';
 import { AudioEngine } from '../audio/AudioEngine.js';
@@ -80,6 +81,8 @@ export class App {
     this.decals = new DecalSystem(this.scene);
     this.bursts = new BurstSystem(this.scene);
     this.shake = new CameraShake(this.rig);
+    this.handWisps = new HandWisps(this.scene);
+    this._wispAnchor = (hand, out) => this.handAnchor(hand, out);
 
     this.abilities = new AbilityManager({
       scene: this.scene,
@@ -170,8 +173,9 @@ export class App {
     this.pathDrawer.on('cast', (curve) => {
       if (settings.mode === 'walk') {
         if (!this.walk.begin(curve)) this.hud.showToast('Path too short to ride');
-      } else {
-        this.abilities.cast(curve);
+      } else if (settings.mode === 'casting' && !this.paused) {
+        const element = this.abilities.selected;
+        this.abilities.cast(curve, element, castIntent(element, 'stroke', { pan: this.input.pointer.x }));
       }
     });
 
@@ -235,19 +239,19 @@ export class App {
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
     const anchor = motion.hand ? this.handAnchor(motion.hand) : origin;
     const intent = castIntent(element, gesture, { ...motion, anchor, pan: aim.x });
-    if (!intent) return;
+    if (!intent?.move) return;
     return this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
   }
 
-  handAnchor(hand) {
-    const origin = this.character.position;
-    const offset = new Vector3(hand.x * 0.9, 0.95 + hand.y * 0.65, 0.25);
-    offset.applyAxisAngle(new Vector3(0, 1, 0), this.camera.rotation.y);
-    return offset.add(origin);
+  handAnchor(hand, out = new Vector3()) {
+    const yaw = this.camera.rotation.y;
+    const lateral = hand.x * 0.9;
+    return out.set(lateral * Math.cos(yaw) + 0.25 * Math.sin(yaw), 0.95 + hand.y * 0.65,
+      0.25 * Math.cos(yaw) - lateral * Math.sin(yaw)).add(this.character.position);
   }
 
   castPhase({ element, phase, intent, position, tangent, power, config }) {
-    this.hud.showCast(intent.move.name, phase);
+    this.hud.showCast(intent.name, phase);
     this.audio.play(element, phase, power, intent.pan, intent.focus, intent.gesture);
     if (phase === 'charge') {
       const color = getColor(config.lightColor);
@@ -383,6 +387,8 @@ export class App {
     this.pathDrawer.update(raw); // the preview keeps animating while paused
     this.abilities.update(dt);
     this.force.update(dt, this.elapsed, this._mode !== 'walk');
+    const cues = this.paused || this._mode === 'walk' ? [] : this.force.body.handCues;
+    this.handWisps.update(cues, this._wispAnchor, settings[this.abilities.selected].lightColor, raw, this.motion.matches);
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -418,6 +424,7 @@ export class App {
     this.stop();
     this.input.dispose();
     this.audio.dispose();
+    this.handWisps.dispose();
     this.pathDrawer.dispose();
     this.abilities.dispose();
     this.particles.dispose();

@@ -434,8 +434,8 @@ export class WindAbility extends Ability {
     const outer = getColor(c.colorOuter);
 
     /* tornado */
-    this._tornadoAge = !this.intent || this.intent.gesture === 'lift' ? 0 : -1;
-    this.tornado.visible = !this.intent || this.intent.gesture === 'lift';
+    this._tornadoAge = !this.move || this.intent.gesture === 'lift' ? 0 : -1;
+    this.tornado.visible = this._tornadoAge === 0;
     this.tornado.position.copy(this.position);
     this.tornado.rotation.y = Math.random() * Math.PI * 2;
     // Height is full from the first frame: the shader drops the funnel down out
