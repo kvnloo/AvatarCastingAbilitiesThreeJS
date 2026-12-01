@@ -6,6 +6,10 @@
  * Each entry: { file: 'audio/sfx/<slot>-<ver>.ogg', score }.
  */
 export const sfx = {
+  "earth-impact": {
+    "file": "audio/sfx/earth-impact-20261201-135905.ogg",
+    "score": 0.7687
+  },
   "fire-charge": {
     "file": "audio/sfx/fire-charge-20261201-135805.ogg",
     "score": 0.4308
