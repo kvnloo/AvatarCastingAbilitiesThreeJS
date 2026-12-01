@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
+import { gameControlServer } from './server/game-control.js';
 
 /**
  * Dev-only bridges for Force mode. Both run server-side so secrets never reach
@@ -52,7 +53,7 @@ if (cameraUrl && !['http:', 'https:'].includes(cameraUrl.protocol)) throw new Er
 
 export default defineConfig({
   base: './',
-  plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness()],
+  plugins: [bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN })],
   server: {
     host: '127.0.0.1',
     port: 5173,
