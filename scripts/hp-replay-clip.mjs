@@ -93,7 +93,7 @@ try {
   }
   writeFileSync(join(out, 'frames.txt'), list.join('\n'));
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '1', '-i', join(out, 'frames.txt'),
-    '-vf', 'fps=24,format=yuv420p', '-c:v', 'libx264', '-movflags', '+faststart', join(out, 'hp-lesson-replay.mp4')]);
+    '-vf', 'fps=24,pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p', '-c:v', 'libx264', '-movflags', '+faststart', join(out, 'hp-lesson-replay.mp4')]);
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await mobile.goto(url);
   await mobile.waitForFunction(() => window.app, null, { timeout: 45000 });
