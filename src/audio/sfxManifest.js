@@ -5,4 +5,9 @@
  * fall back to the recorded excerpts in public/audio/<element>.m4a.
  * Each entry: { file: 'audio/sfx/<slot>-<ver>.ogg', score }.
  */
-export const sfx = {};
+export const sfx = {
+  "fire-charge": {
+    "file": "audio/sfx/fire-charge-20261201-135805.ogg",
+    "score": 0.4308
+  }
+};
