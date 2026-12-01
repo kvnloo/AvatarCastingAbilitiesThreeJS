@@ -37,6 +37,14 @@ try {
     throw error;
   });
   await delay(300);
+  const preferences = () => page.evaluate(() => ({
+    immersive: localStorage.getItem('bending.immersive'),
+    audio: JSON.parse(localStorage.getItem('bending.audio'))
+  }));
+  const defaults = { immersive: 'on', audio: { muted: false, volume: 0.68 } };
+  assert.deepEqual(await preferences(), defaults);
+  assert.equal(await page.locator('#hud').isVisible(), false);
+  assert.equal(await page.evaluate(() => !!document.fullscreenElement), false);
   const cdp = await page.context().newCDPSession(page);
   const frames = [];
   cdp.on('Page.screencastFrame', ({ sessionId, data, metadata }) => {
@@ -58,11 +66,12 @@ try {
   } else {
     await post({ command: 'set_element', element: 'water' });
   }
-  await page.locator('.element-card.is-active[data-element=water]').waitFor();
+  assert.equal((await post({ command: 'get_state' })).element, 'water');
   assert.equal((await post({ command: 'immersive', on: true }, 422)).error, 'user_activation_required');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.fullscreenElement === document.documentElement);
-  await page.waitForFunction(() => document.body.classList.contains('immersive'));
+  await page.waitForFunction(() => app.audio.context?.state === 'running' && app.audio.buffers.size === 4);
+  assert.ok(Math.abs(await page.evaluate(() => app.audio.master.gain.value) - 0.68) < 0.001);
   assert.equal(await page.locator('#hud').isVisible(), false);
   assert.equal(await page.locator('.lil-gui.root').isVisible(), false);
   assert.equal(await page.locator('#viewport').evaluate((canvas) => getComputedStyle(canvas).cursor), 'none');
@@ -74,6 +83,7 @@ try {
   await post({ command: 'say', text: 'Water selected. Cast on my mark.' });
   assert.equal(await page.locator('#game-caption').textContent(), 'Water selected. Cast on my mark.');
   await post({ command: 'cast', move: 'water-push', aim: { x: 0.65, y: 0.15 } });
+  assert.ok(await page.evaluate(() => app.audio.voices.size > 0));
   assert.ok((await post({ command: 'get_state' })).activeMoves.some((move) => move.element === 'water' && move.move === 'push'));
   await delay(1600);
   await page.keyboard.press('Escape');
@@ -96,6 +106,26 @@ try {
   await post({ command: 'despawn', target: 'center' });
   await post({ command: 'load_scene', id: 'sandbox' });
   assert.equal((await post({ command: 'load_scene', id: 'not-a-scene' }, 422)).error, 'unknown_scene');
+  await page.locator('#sound-toggle').click();
+  await page.locator('#sound-volume').fill('0.37');
+  const muted = { immersive: 'off', audio: { muted: true, volume: 0.37 } };
+  assert.deepEqual(await preferences(), muted);
+  await page.reload();
+  await page.waitForFunction(() => !!window.app, null, { timeout: 60000, polling: 250 });
+  assert.deepEqual(await preferences(), muted);
+  assert.equal(await page.locator('#hud').isVisible(), true);
+  await page.locator('#sound-toggle').click();
+  await page.keyboard.press('i');
+  await page.waitForFunction(() => !!document.fullscreenElement);
+  await page.reload();
+  await page.waitForFunction(() => !!window.app, null, { timeout: 60000, polling: 250 });
+  const restored = await preferences();
+  assert.deepEqual(restored, { immersive: 'on', audio: { muted: false, volume: 0.37 } });
+  assert.equal(await page.locator('#hud').isVisible(), false);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => !!document.fullscreenElement && app.audio.context?.state === 'running');
+  await page.locator('#immersive-hint').waitFor({ state: 'hidden' });
+  await page.screenshot({ path: join(out, 'restart-immersive.jpg'), type: 'jpeg' });
   await delay(350);
   await cdp.send('Page.stopScreencast');
   assert.ok(frames.length >= 12);
@@ -110,6 +140,6 @@ try {
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '1', '-i', join(out, 'frames.txt'),
     '-vf', 'fps=24,pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p', '-c:v', 'libx264', '-movflags', '+faststart', join(out, 'game-control.mp4')]);
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  writeFileSync(join(out, 'browser-receipt.json'), JSON.stringify({ revision, url, chrome: browser.version(), frames: frames.length, receipts }, null, 2));
+  writeFileSync(join(out, 'browser-receipt.json'), JSON.stringify({ revision, url, chrome: browser.version(), frames: frames.length, preferences: { defaults, muted, restored }, receipts }, null, 2));
   console.log(`PASS ${revision} ${frames.length} frames`);
 } finally { await browser.close(); }

@@ -1,15 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-immersive="on">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Bending Sandbox — Elemental VFX Playground</title>
+    <script>
+      try {
+        if (localStorage.getItem('bending.immersive') === 'off') document.documentElement.dataset.immersive = 'off';
+      } catch {}
+    </script>
     <link rel="preload" as="fetch" href="./models/Standing%20Idle.fbx" crossorigin />
     <link rel="stylesheet" href="./src/ui/styles.css" />
   </head>
   <body>
     <canvas id="viewport" tabindex="0" aria-label="Bending game"></canvas>
-    <button id="immersive-toggle" type="button" title="Fullscreen (I)">Fullscreen</button>
+    <div id="playback-controls">
+      <button id="immersive-toggle" type="button" title="Fullscreen (I)">Fullscreen</button>
+      <button id="sound-toggle" type="button" aria-pressed="true">Sound on</button>
+      <label>Volume <input id="sound-volume" type="range" min="0" max="1" step="0.01" value="0.68"></label>
+    </div>
     <div id="immersive-hint" role="status" hidden></div>
     <div id="game-caption" role="status" hidden></div>
 

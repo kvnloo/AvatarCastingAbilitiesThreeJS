@@ -28,4 +28,12 @@ The default bind is loopback. The HTTP endpoint rejects browser-origin requests.
 
 Vite logs one `[game-control]` JSON receipt per request. It includes time, request ID, command name, status and error, not captions, images, tokens or sensor readings. The bridge allows eight requests per second, one command awaiting a game reply, and no offline queue. `503 no_game_tab`, `409 game_busy`, and `504 game_timeout` are distinct. A timeout is not proof a command did not run.
 
-On the TV, enter with **I**, a double-click on the game, or **Tab → Enter** on the Fullscreen button. Press **Esc**, **I**, or **Enter** to exit. The entry hint disappears after two seconds. The HUD, editor, camera preview and cursor remain hidden until exit; explicit `say`/`toast` commands can still show a temporary caption.
+On a fresh profile, sound and immersive mode are on. The page hides controls immediately and uses your first key press or click to enter browser fullscreen and unlock sound. Press **Esc** to show controls and change Sound or Volume. Use **I**, a double-click, or the **Fullscreen** button to turn immersive mode back on. Preferences live in `bending.audio` (`muted`, `volume`) and `bending.immersive` (`on` or `off`) in the game's origin. The entry hint lasts two seconds. Explicit `say` or `toast` commands can still show a temporary caption.
+
+A dedicated Studio launcher can ask Chrome to start in kiosk mode without touching the normal Chrome profile:
+
+```sh
+open -na 'Google Chrome' --args --user-data-dir="$HOME/Library/Application Support/Bending Game Chrome" --kiosk http://127.0.0.1:5180/
+```
+
+Kiosk is optional. Quit the dedicated window with Cmd+Q. The page still needs a local gesture to unlock Web Audio. The dedicated profile has its own game preferences and camera permissions.

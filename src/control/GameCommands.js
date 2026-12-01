@@ -33,7 +33,8 @@ export class GameCommands {
           targets: [...this.targets.keys()],
           difficulty: force.difficulty,
           trainingWheels: force.trainingWheels,
-          immersive: this.immersive.active
+          immersive: this.immersive.active,
+          immersiveEnabled: this.immersive.enabled
         };
       }
       case 'set_element':

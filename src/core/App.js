@@ -44,8 +44,9 @@ const HDR_URL = './hdri/spruit_sunrise.hdr';
  * but order the per-frame updates. No subsystem reaches back into App.
  */
 export class App {
-  constructor(canvas) {
+  constructor(canvas, audio) {
     this.canvas = canvas;
+    this.audio = audio;
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
@@ -79,6 +80,7 @@ export class App {
 
     this.abilities = new AbilityManager({
       scene: this.scene,
+      onRelease: (element) => this.audio.play(element, 'release'),
       camera: this.camera,
       environment: this.environment,
       particles: this.particles,

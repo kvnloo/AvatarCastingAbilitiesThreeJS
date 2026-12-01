@@ -69,6 +69,7 @@ export class AbilityManager {
     ability.move = 'stroke';
     ability.spawn(curve);
     this.active.push(ability);
+    this.ctx.onRelease?.(element);
     return ability;
   }
 
