@@ -154,3 +154,24 @@ window.rig = {
     return { ...critic.result(), shots };
   }
 };
+
+/** MediaPipe pose on still frames (urls), with the game's lite model or `full`. Returns raw camera-space landmarks per frame. */
+window.rig.landmarks = async (urls, { model = 'lite', video = true } = {}) => {
+  const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
+  const files = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+  const landmarker = await PoseLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: `/@fs${window.RIG_STATE}/models/pose_landmarker_${model}.task`, delegate: 'CPU' },
+    runningMode: video ? 'VIDEO' : 'IMAGE', numPoses: 1
+  });
+  const out = [];
+  let at = 0;
+  for (const url of urls) {
+    const img = new Image(); img.src = url; await img.decode();
+    const bitmap = await createImageBitmap(img);
+    const r = video ? landmarker.detectForVideo(bitmap, at += 100) : landmarker.detect(bitmap);
+    out.push({ frame: url, aspect: bitmap.width / bitmap.height, image: r.landmarks[0] ?? null, world: r.worldLandmarks[0] ?? null });
+    bitmap.close();
+  }
+  landmarker.close();
+  return out;
+};
