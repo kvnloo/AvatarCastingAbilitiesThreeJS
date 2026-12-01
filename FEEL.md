@@ -9,7 +9,9 @@ Open the game through Vite in Studio Chrome. To use a camera or biosignal, open 
 | Earth | Boulder shot | Slab shove | Stone pillar | Fault line |
 | Air | Vortex ring | Gust fan | Dust funnel | Inrush |
 
-The gesture classifier still returns its existing string. `BodySensors.update` passes optional `{ hand, speed }` as the third cast argument. Speed comes from timestamped landmark displacement and palm-scale change, not from a physical velocity calibration. Camera depth is a proxy and can be affected by wrist tilt. Focus and heart rate come from the current Force model; neither gates basic casts. `App.castGesture(gesture, aim)` and pointer stroke casting still work without sensors.
+The gesture classifier still returns its existing string. `BodySensors.update` passes optional `{ hand, speed }` as the third cast argument. Speed comes from timestamped landmark displacement and palm-scale change, not from a physical velocity calibration. Camera depth is a proxy and can be affected by wrist tilt. Focus and heart rate come from the current Force model; neither gates basic casts. `App.castGesture(gesture, aim)` still works without sensors. Drag a stroke in **Cast** to use the same four feedback phases without replacing the drawn path with a preset form. **Walk** still rides the drawn path without cast foley.
+
+Each tracked hand has a soft glow. The glow brightens as a form starts, before the classifier commits the cast. Losing tracking or raising both palms to recenter fades the glow without releasing a cast.
 
 ## Record the casts
 

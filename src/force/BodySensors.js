@@ -135,6 +135,11 @@ export class BodySensors {
     return sample?.data.map(handPose) ?? [];
   }
 
+  get handCues() {
+    if (this.classifier.recentered) return [];
+    return this.hands.map(hand => ({ ...hand, winding: this.classifier.windup === hand.side }));
+  }
+
   aim(pointer) {
     const hands = this.hands;
     return this.fusion.aim(hands.find((h) => h.side === 'Right') ?? hands[0], this.phoneSample ? this.lastPhone : null, pointer);

@@ -82,9 +82,11 @@ export class GestureClassifier {
   last = -Infinity;
   recentered = false;
   motion = null;
+  windup = null;
 
   update(hands, at) {
     this.motion = null;
+    this.windup = null;
     const twoPalms = hands.length === 2 && hands.every((hand) => hand.open && hand.y > 0.55);
     if (twoPalms) {
       this.history.clear();
@@ -105,12 +107,17 @@ export class GestureClassifier {
       const start = poses[0];
       poses.push({ ...hand, at });
       this.history.set(hand.side, poses);
-      if (!start || at - start.at < 60 || at - this.last < 600) continue;
+      if (!start || at - this.last < 600) continue;
       const depth = hand.size / start.size;
-      if (hand.fist && start.fist && depth > 1.27) gesture = 'punch';
-      else if (hand.open && start.open && hand.y - start.y > 0.22) gesture = 'lift';
-      else if (hand.open && start.open && depth > 1.23) gesture = 'push';
-      else if (hand.open && start.open && depth < 0.79) gesture = 'pull';
+      const rise = hand.y - start.y;
+      const fist = hand.fist && start.fist;
+      const open = hand.open && start.open;
+      if ((fist && depth > 1.08) || (open && (rise > 0.07 || depth > 1.08 || depth < 0.92))) this.windup ??= hand.side;
+      if (at - start.at < 60) continue;
+      if (fist && depth > 1.27) gesture = 'punch';
+      else if (open && rise > 0.22) gesture = 'lift';
+      else if (open && depth > 1.23) gesture = 'push';
+      else if (open && depth < 0.79) gesture = 'pull';
       if (gesture) {
         const travel = gesture === 'lift' ? Math.abs(hand.y - start.y) : Math.abs(Math.log(depth));
         this.motion = { hand, speed: travel / ((at - start.at) / 1000) };
@@ -119,6 +126,7 @@ export class GestureClassifier {
     }
     if (gesture) {
       this.last = at;
+      this.windup = null;
       this.history.clear();
     }
     return gesture;
