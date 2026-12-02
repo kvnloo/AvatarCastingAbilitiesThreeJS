@@ -45,7 +45,7 @@ export const TUNE = {
   hold: 400,
   ground: { on: 1, rate: 0.71, max: 0.5 },
   gates: { arm: [0.55, 0.4], leg: [0.7, 0.5], foot: [0.6, 0.45] },
-  filters: { arm: { minCutoff: 0.3, beta: 0.51 }, body: { minCutoff: 0.05, beta: 5 } }
+  filters: { arm: { minCutoff: 0.3, beta: 0.51 }, body: { minCutoff: 0.05, beta: 3.19 } }
 };
 /** A suggestion this far outside its range is a bad landmark, not a pose: the bone keeps the character's own animation. */
 export const IMPLAUSIBLE = 30;
