@@ -11,7 +11,7 @@ export const look = {
   "ambient": 0.49,
   "rim": 1.226,
   "rimColor": "#9ec2ff",
-  "env": 0.261,
+  "env": 0.23,
   "fogNear": 21.382,
   "fogFar": 67,
   "roughness": 0.62,
@@ -19,7 +19,7 @@ export const look = {
   "glow": 0.698,
   "post": {
     "exposure": 1.05,
-    "bloomStrength": 0.2,
+    "bloomStrength": 0.205,
     "bloomRadius": 0.853,
     "bloomThreshold": 0.79,
     "vignette": 0.599,
