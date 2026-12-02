@@ -7,8 +7,8 @@
  */
 export const sfx = {
   "earth-aftermath": {
-    "file": "audio/sfx/earth-aftermath-20261201-225048.ogg",
-    "score": 0.4317
+    "file": "audio/sfx/earth-aftermath-20261201-232229.ogg",
+    "score": 0.4583
   },
   "earth-charge": {
     "file": "audio/sfx/earth-charge-20261201-170441.ogg",
