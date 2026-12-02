@@ -7,7 +7,7 @@
 export const look = {
   "sun": 2.276,
   "sunElevation": 0.6,
-  "hemi": 1.1,
+  "hemi": 1.028,
   "ambient": 0.49,
   "rim": 1.226,
   "rimColor": "#9ec2ff",
@@ -22,11 +22,11 @@ export const look = {
     "bloomStrength": 0.205,
     "bloomRadius": 0.853,
     "bloomThreshold": 0.79,
-    "vignette": 0.599,
+    "vignette": 0.691,
     "contrast": 1.12,
     "saturation": 0.977,
     "temperature": 0.02,
-    "lift": -0.008,
+    "lift": -0.01,
     "gain": 1.0
   }
 };
