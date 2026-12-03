@@ -585,14 +585,15 @@ export const settings = {
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind'];
 
 /** Interaction modes, in toggle order (key M). */
-export const MODES = ['casting', 'walk', 'force', 'hp'];
+export const MODES = ['casting', 'walk', 'force', 'hp', 'tutorial'];
 
 /** Presentation metadata for the HUD's mode switch. */
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
   walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
   force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Point at a rock. Focus to lift it.' },
-  hp: { label: 'Harry Potter', glyph: '✧', hint: 'Wand workshop', blurb: 'Trace the shape. Speak the spell.' }
+  hp: { label: 'Harry Potter', glyph: '✧', hint: 'Wand workshop', blurb: 'Trace the shape. Speak the spell.' },
+  tutorial: { label: 'Tutorial', glyph: '◇', hint: 'Bending tutorial', blurb: 'Watch the mentor and learn every form in the move codex.' }
 };
 
 /** Presentation metadata for the HUD. */
