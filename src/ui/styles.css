@@ -486,6 +486,27 @@ body {
 .force-panel__setup summary { color: #eef6ff; }
 .force-panel[data-force="false"] :is([data-f="level"], [data-f="status"], .force-meter) { display: none; }
 .force-panel__setup [hidden] { display: none !important; }
+.pose-panel {
+  right: clamp(12px, 4vw, 80px);
+  bottom: max(150px, 16vh);
+  max-width: min(85vw, 380px);
+  pointer-events: auto;
+  background: #10151ef5;
+  font-size: clamp(14px, 1.1vw, 21px);
+}
+.pose-panel[hidden], .pose-panel canvas[hidden] { display: none; }
+.pose-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pose-panel[data-tracking='true'] [role='status'] { color: #9cf1cf; }
+.pose-panel button {
+  font: inherit;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.pose-panel canvas { margin-top: 8px; max-width: 100%; }
 @media (max-width: 600px) {
   .hud__title { max-width: 54vw; }
   .force-panel { max-width: 42vw; right: 2vw; }
