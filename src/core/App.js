@@ -2,6 +2,7 @@ import { Vector3, MathUtils } from 'three';
 
 import { Renderer } from './Renderer.js';
 import { Time } from './Time.js';
+import { FrameTiming } from './FrameTiming.js';
 import { CameraRig } from './CameraRig.js';
 import { frame } from './FrameUniforms.js';
 
@@ -56,6 +57,7 @@ export class App {
     this.canvas = canvas;
     this.audio = audio;
     this.time = new Time();
+    this.frameTiming = import.meta.env.DEV ? new FrameTiming() : null;
     this.elapsed = 0;
     this.paused = false;
     this.hitStopUntil = 0;
@@ -373,9 +375,9 @@ export class App {
 
   start() {
     this.time.reset();
-    const loop = () => {
+    const loop = (at) => {
       this._raf = requestAnimationFrame(loop);
-      this.frame();
+      this.frame(at);
     };
     this._raf = requestAnimationFrame(loop);
   }
@@ -386,7 +388,7 @@ export class App {
 
   /* ------------------------------------------------------------------ */
 
-  frame() {
+  frame(at) {
     const gl = this.renderer.gl;
     gl.info.reset();
 
@@ -439,10 +441,12 @@ export class App {
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
     this.scenes.frameCamera(this.camera);
 
+    let rendered = true;
     if (this._mode === 'hp') {
       // Leave compositor time for the workshop HUD without slowing input or simulation.
       const now = performance.now();
-      if (now - this._lastWorkshopRender >= 31) {
+      rendered = now - this._lastWorkshopRender >= 31;
+      if (rendered) {
         this._lastWorkshopRender = now;
         gl.shadowMap.needsUpdate = true;
         gl.render(this.scene, this.camera);
@@ -454,6 +458,7 @@ export class App {
       this.post.sync(this.elapsed);
       this.post.render();
     }
+    if (import.meta.env.DEV && rendered) this.frameTiming.record(at, gl.info.render.calls);
 
     this.forceHud.update();
     this.hud.update(raw, () => ({

@@ -21,6 +21,7 @@ export class GameCommands {
     switch (command.command) {
       case 'get_state': {
         const { eeg, heart, camera, imu, phone } = force.readout;
+        const { width, height } = app.canvas;
         return {
           mode: settings.mode === 'casting' ? 'cast' : settings.mode,
           element: app.abilities.selected,
@@ -34,7 +35,13 @@ export class GameCommands {
           difficulty: force.difficulty,
           trainingWheels: force.trainingWheels,
           immersive: this.immersive.active,
-          immersiveEnabled: this.immersive.enabled
+          immersiveEnabled: this.immersive.enabled,
+          frameTiming: {
+            ...app.frameTiming.snapshot(performance.now()),
+            visibilityState: document.visibilityState,
+            devicePixelRatio: window.devicePixelRatio,
+            canvas: { width, height }
+          }
         };
       }
       case 'set_element':
