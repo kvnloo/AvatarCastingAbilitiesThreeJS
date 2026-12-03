@@ -23,25 +23,25 @@ Each element cell shows distinct moves with a source-supported appearance and th
 <!-- coverage:start -->
 | Work | Water | Earth | Fire | Air | Energy |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Avatar: The Last Airbender (animated) | 12 / 14 | 13 / 14 | 10 / 14 | 6 / 8 | 1 / 1 |
-| The Legend of Korra | 5 / 6 | 7 / 9 | 6 / 6 | 5 / 6 | 3 / 4 |
-| Avatar: The Last Airbender (Netflix) | 3 / 3 | 2 / 2 | 2 / 4 | 3 / 4 | 0 / 0 |
-| Avatar: Seven Havens | 2 / 2 | 6 / 7 | 4 / 5 | 2 / 3 | 1 / 1 |
-| The Last Airbender (2010 film) | 4 / 4 | 2 / 3 | 3 / 3 | 2 / 2 | 0 / 0 |
+| Avatar: The Last Airbender (animated) | 16 / 18 | 14 / 17 | 11 / 20 | 6 / 12 | 1 / 1 |
+| The Legend of Korra | 5 / 7 | 8 / 10 | 6 / 6 | 5 / 6 | 3 / 4 |
+| Avatar: The Last Airbender (Netflix) | 6 / 9 | 6 / 8 | 2 / 7 | 3 / 6 | 0 / 0 |
+| Avatar: Seven Havens | 4 / 4 | 9 / 14 | 4 / 6 | 3 / 7 | 2 / 4 |
+| The Last Airbender (2010 film) | 4 / 6 | 2 / 3 | 3 / 3 | 2 / 2 | 0 / 0 |
 | Avatar Aang: The Last Airbender (2026 film) | 5 / 5 | 5 / 5 | 1 / 1 | 3 / 3 | 1 / 1 |
 
 | Work | Season | Indexed / released | Episodes without a supported row |
 | --- | ---: | ---: | --- |
-| Avatar: The Last Airbender (animated) | 1 | 4 / 20 | 1, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 17, 18, 19, 20 |
+| Avatar: The Last Airbender (animated) | 1 | 13 / 20 | 11, 14, 15, 17, 18, 19, 20 |
 | Avatar: The Last Airbender (animated) | 2 | 10 / 20 | 1, 3, 5, 7, 8, 10, 14, 15, 17, 18 |
 | Avatar: The Last Airbender (animated) | 3 | 5 / 21 | 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 14, 15, 16, 17, 19, 20 |
-| The Legend of Korra | 1 | 5 / 12 | 3, 4, 5, 7, 8, 10, 11 |
+| The Legend of Korra | 1 | 7 / 12 | 3, 4, 5, 10, 11 |
 | The Legend of Korra | 2 | 2 / 14 | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | The Legend of Korra | 3 | 3 / 13 | 1, 2, 3, 4, 5, 6, 7, 9, 10, 11 |
 | The Legend of Korra | 4 | 1 / 13 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 |
-| Avatar: The Last Airbender (Netflix) | 1 | 3 / 8 | 2, 3, 5, 6, 8 |
-| Avatar: The Last Airbender (Netflix) | 2 | 1 / 7 | 1, 2, 3, 4, 5, 6 |
-| Avatar: Seven Havens | 1 | 5 / 13 | 4, 7, 8, 9, 10, 11, 12, 13 |
+| Avatar: The Last Airbender (Netflix) | 1 | 8 / 8 | None |
+| Avatar: The Last Airbender (Netflix) | 2 | 7 / 7 | None |
+| Avatar: Seven Havens | 1 | 13 / 13 | None |
 <!-- coverage:end -->
 
 ## Tutorial data contract
@@ -49,6 +49,8 @@ Each element cell shows distinct moves with a source-supported appearance and th
 `curriculum.json` lists move IDs per element, prerequisites first. Difficulty is an editorial ordering aid, not a claim about required skill in a real martial art. Browse all moves. Only `authored` or future `measured` rows with nonempty `keyPoses` are eligible for a scoring prototype. Do not substitute zero angles or infer timing for `unavailable` rows. An angle is the unsigned interior angle in degrees at the middle index of `[a,b,c]` in the same coordinate set. `pose` uses the [MediaPipe 33-body-landmark map](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker). `leftHand` and `rightHand` each use the independent [21-hand-landmark map](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker). Use world coordinates for these targets. Do not treat these sparse angles as enough to reconstruct an entire mentor rig. This dataset does not implement the lesson UI or live scoring.
 
 ## What remains
+
+See the [episode and film audit ledger](AUDIT.md) for per-work status, sources, and limits. The targeted passes cover Netflix season two, Seven Havens, the five prior Netflix season-one gaps, and seven animated Book One episodes. Some notes have no indexed move yet. An indexed appearance does not certify a full scene audit.
 
 - Audit public transcripts and published scene breakdowns in broadcast order. Record a no-bending outcome only after review. This pass did not review all 141 episodes or both films end to end. Direct requests to Avatar Wiki returned HTTP 403. Indexed public excerpts were used where they gave enough scene detail.
 - Identify forms that generalize beyond one appearance. Split variants when their action or choreography differs, not merely because a new person uses the move. Verify that aliases do not conflate a family with a specific move.
