@@ -57,9 +57,14 @@ test('command replay crosses the dev server, waits for a game receipt, and logs 
   assert.equal((await post({ command: 'cast', gesture: 'push', aim: { x: 2, y: 0 } })).status, 400);
   assert.equal((await post({ command: 'cast', gesture: 'push', move: 'water-push' })).status, 400);
   assert.equal((await post({ command: 'get_state', extra: true })).status, 400);
-  assert.equal((await post({ command: 'get_state' })).status, 200);
-  assert.equal((await post({ command: 'get_state' })).status, 429);
-  assert.deepEqual(log.map((row) => row.status), [503, 200, 200, 200, 400, 400, 400, 200, 429]);
+  assert.deepEqual(log.map((row) => row.status), [503, 200, 200, 200, 400, 400, 400]);
+  // The limit is 8 per second. A concurrent burst of 9 must trip it whatever the window holds already
+  // (the sequential calls above can straddle a window boundary on a loaded machine). Requests that pass
+  // the limit while another command is in flight get 409 game_busy.
+  const burst = (await Promise.all(Array.from({ length: 9 }, () => post({ command: 'get_state' })))).map((r) => r.status);
+  assert.ok(burst.includes(429), JSON.stringify(burst));
+  assert.ok(burst.every((status) => [200, 409, 429].includes(status)), JSON.stringify(burst));
+  assert.deepEqual(log.slice(7).map((row) => row.status).sort(), [...burst].sort());
   peer.close();
   await once(peer, 'close');
 });

@@ -48,7 +48,6 @@ export class HandSource {
         worker.postMessage({});
       });
       signal.throwIfAborted();
-      this.status = 'waiting for MJPEG';
       let last = -Infinity;
       let busy = false;
       let droppedAt = -Infinity;
@@ -65,7 +64,24 @@ export class HandSource {
           this.#emit?.(hands, data.at);
         }
       };
-      s22Feed.subscribe(async (canvas, at) => {
+      const detect = async (input, at) => {
+        if (signal.aborted || busy || at - last < 28) return;
+        last = at;
+        busy = true;
+        try {
+          const bitmap = await createImageBitmap(input);
+          if (signal.aborted) bitmap.close();
+          else worker.postMessage({ bitmap, at }, [bitmap]);
+        } catch {
+          if (!signal.aborted) this.#fail('camera frame unavailable');
+        }
+      };
+      if (!__S22_CONFIGURED__) {
+        await this.#startLocalCamera(detect, signal);
+        return;
+      }
+      this.status = 'waiting for MJPEG';
+      s22Feed.subscribe((canvas, at) => {
         if (!canvas) {
           droppedAt = performance.now();
           this.presence = new HandPresence();
@@ -75,23 +91,39 @@ export class HandSource {
           return;
         }
         this.status = 'MJPEG live';
-        if (busy || at - last < 28) return;
-        last = at;
-        busy = true;
-        try {
-          const bitmap = await createImageBitmap(canvas);
-          if (signal.aborted) bitmap.close();
-          else worker.postMessage({ bitmap, at }, [bitmap]);
-        } catch {
-          if (!signal.aborted) this.#fail('camera frame unavailable');
-        }
+        void detect(canvas, at);
       }, signal);
     } catch (err) {
       if (!signal.aborted) {
         console.warn('[HandSource]', err);
-        this.#fail('tracking unavailable');
+        this.#fail(err.name === 'NotAllowedError' ? 'camera blocked' : 'tracking unavailable');
       }
     }
+  }
+
+  async #startLocalCamera(detect, signal) {
+    this.status = 'opening local camera';
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    const release = () => stream.getTracks().forEach((track) => track.stop());
+    if (signal.aborted) {
+      release();
+      return;
+    }
+    const video = Object.assign(document.createElement('video'), {
+      srcObject: stream, muted: true, playsInline: true, className: 'force-cam'
+    });
+    document.body.append(video);
+    signal.addEventListener('abort', () => { release(); video.remove(); }, { once: true });
+    await video.play();
+    signal.throwIfAborted();
+    this.status = 'local camera live';
+    const frame = (at) => {
+      if (signal.aborted) return;
+      void detect(video, at);
+      video.requestVideoFrameCallback(frame);
+    };
+    video.requestVideoFrameCallback(frame);
+    stream.getVideoTracks()[0].addEventListener('ended', () => this.#fail('camera ended'), { signal });
   }
 
   #fail(status) {

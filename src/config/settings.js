@@ -24,6 +24,7 @@ export const settings = {
    *             end. See animation/WalkController.js.
    */
   mode: 'casting',
+  hp: { precision: 45, training: true, mirror: false, focusGate: false, focusDifficulty: 35 },
 
   /* ------------------------------------------------------------------ */
   /* Global multipliers — apply to every ability simultaneously          */
@@ -171,7 +172,7 @@ export const settings = {
   /* ------------------------------------------------------------------ */
   force: {
     /* --- signal → power (force/FocusModel.js) --- */
-    eegSource: 'auto', // fresh Muse EEG when available, otherwise hands only
+    eegSource: 'auto', // 'auto' (live EEG when present, else hands only), 'none', 'sim', 'muse' (Bluetooth), 'neuroskill' (daemon)
     calibrationSeconds: 15, // resting baseline recorded at the start of a session
     threshold: 0.6, // z-score above your baseline where lifting starts
     range: 1.6, // z-score span from "starts to lift" to full power
@@ -594,13 +595,14 @@ export const settings = {
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind'];
 
 /** Interaction modes, in toggle order (key M). */
-export const MODES = ['casting', 'walk', 'force'];
+export const MODES = ['casting', 'walk', 'force', 'hp'];
 
 /** Presentation metadata for the HUD's mode switch. */
 export const MODE_META = {
   casting: { label: 'Cast', glyph: '✦', hint: 'Casting mode', blurb: 'Draw a path. Release to cast.' },
   walk: { label: 'Walk', glyph: '◎', hint: 'Walk mode', blurb: 'Draw a path. Release to ride it.' },
-  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' }
+  force: { label: 'Force', glyph: '◉', hint: 'Force mode', blurb: 'Aim at a stone. Lift with your palm or EEG.' },
+  hp: { label: 'Harry Potter', glyph: '✧', hint: 'Wand workshop', blurb: 'Trace the shape. Speak the spell.' }
 };
 
 /** Presentation metadata for the HUD. */

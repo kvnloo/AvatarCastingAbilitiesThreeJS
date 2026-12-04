@@ -2,6 +2,7 @@ import { SensorBus, SensorReplay } from './SensorBus.js';
 import { BodyFusion, GestureClassifier, handPose } from './BodyFusion.js';
 import { bodyDemo } from './BodySim.js';
 import { HandSource } from './sources/HandSource.js';
+import { CameraSource } from './sources/CameraSource.js';
 import { MuseImuSource } from './sources/MuseImuSource.js';
 import { PhoneGyroSource } from './sources/PhoneGyroSource.js';
 
@@ -10,6 +11,7 @@ export class BodySensors {
   fusion = new BodyFusion();
   classifier = new GestureClassifier();
   hand = new HandSource();
+  camera = new CameraSource();
   muse = new MuseImuSource();
   phone = new PhoneGyroSource();
   demo = false;
@@ -143,6 +145,11 @@ export class BodySensors {
   get hands() {
     const sample = this.bus.get('hands', this.now);
     return sample?.data.map(handPose) ?? [];
+  }
+
+  get handCues() {
+    if (this.classifier.recentered) return [];
+    return this.hands.map(hand => ({ ...hand, winding: this.classifier.windup === hand.side }));
   }
 
   aim(pointer) {

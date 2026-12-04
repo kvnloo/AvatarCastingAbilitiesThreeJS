@@ -10,8 +10,11 @@ function fakeMuse(t) {
   let socket;
   const originalSocket = Object.getOwnPropertyDescriptor(globalThis, 'WebSocket');
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { protocol: 'http:', host: 'test.invalid' } });
+  // A configured, verified daemon: the dev server's one-time availability check says yes.
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ available: true }) }));
   globalThis.WebSocket = class {
     constructor() { socket = this; }
+    send() {}
     close() {}
   };
   t.after(() => {
@@ -69,12 +72,13 @@ test('a camera palm lifts and pushes without any biosignals, then an empty frame
   assert.equal(stone.position.y, rest);
 });
 
-test('Auto uses valid Muse samples, but not malformed data or a disconnected headset', (t) => {
+test('Auto uses valid NeuroSkill samples, but not malformed data or a disconnected headset', async (t) => {
   const send = fakeMuse(t);
   const { trainer } = trainerFor(t);
   trainer.setActive(true);
   const step = () => trainer.update(1 / 60, 0);
   step();
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(trainer.readout.phase, 'hands');
   send('EegBands', { focus: 'not a number' });
   step();

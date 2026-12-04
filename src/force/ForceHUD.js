@@ -9,7 +9,7 @@ import { mountCameraViewport } from '../ui/CameraViewport.js';
 export class ForceHUD {
   constructor(root, trainer, pose) {
     this.trainer = trainer;
-    mountCameraViewport(trainer.body.hand, pose);
+    if (__S22_CONFIGURED__) mountCameraViewport(trainer.body.hand, pose);
     this.el = document.createElement('div');
     this.el.className = 'hud__panel force-panel is-hidden';
     this.el.innerHTML = `
@@ -24,7 +24,8 @@ export class ForceHUD {
         <div>EEG <b data-f="eeg"></b>
           <select data-a="eeg" aria-label="Force input">
             <option value="auto">Auto</option><option value="none">Hands-only</option>
-            <option value="muse">Muse</option><option value="sim">Simulator</option>
+            <option value="muse">Muse</option><option value="neuroskill">NeuroSkill</option>
+            <option value="sim">Simulator</option>
           </select></div>
         <div>Heart <b data-f="heart"></b>
           <button data-a="heart">Connect strap</button></div>
@@ -53,11 +54,13 @@ export class ForceHUD {
 
     const on = (a, type, fn) => this.el.querySelector(`[data-a="${a}"]`).addEventListener(type, fn);
     this.source = this.el.querySelector('[data-a="eeg"]');
-    on('eeg', 'change', (event) => {
-      settings.force.eegSource = event.target.value;
-    });
     on('heart', 'click', () => trainer.connectHeart());
     const { body } = trainer;
+    on('eeg', 'change', (event) => {
+      settings.force.eegSource = event.target.value;
+      // Muse reads EEG over the shared Bluetooth session; pair it on first pick.
+      if (event.target.value === 'muse' && !body.replay && !body.muse.session) body.toggleMuse();
+    });
     on('camera', 'click', () => body.toggleCamera());
     on('imu', 'click', () => body.toggleMuse());
     const form = this.el.querySelector('[data-a="phone-form"]');
@@ -136,7 +139,8 @@ export class ForceHUD {
     this.bars.power.style.width = `${(r.power * 100).toFixed(1)}%`;
     this.bars.calm.style.width = `${(r.calm * 100).toFixed(1)}%`;
     this.bars.hold.style.width = `${(Math.min(1, r.hold) * 100).toFixed(1)}%`;
-    this.f.eeg.textContent = r.handsOnly ? 'Bypassed' : `${r.eegKind} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
+    const eegName = { muse: 'Muse', neuroskill: 'NeuroSkill', replay: 'replay' }[r.eegKind] ?? 'sim';
+    this.f.eeg.textContent = r.handsOnly ? 'Bypassed' : `${eegName} · ${r.eeg}${r.focus !== null ? ` · ${Math.round(r.focus)}` : ''}`;
     if (this.source.value !== settings.force.eegSource) this.source.value = settings.force.eegSource;
     this.f.heart.textContent = r.handsOnly ? 'Bypassed' : r.heartRate ? `${Math.round(r.heartRate)} bpm · ${r.heart}` : r.heart;
     this.bars.calm.closest('.force-meter').hidden = r.handsOnly;
@@ -165,7 +169,7 @@ function meter(label, key) {
 function statusLine(r) {
   if (r.handsOnly) return r.palm ?? 'Turn on the camera and show an open palm';
   if (r.phase === FocusPhase.NO_SIGNAL) {
-    return r.eegKind === 'muse' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
+    return r.eegKind === 'muse' || r.eegKind === 'neuroskill' ? `Waiting for EEG (${r.eeg})` : 'Waiting for EEG';
   }
   if (r.phase === FocusPhase.CALIBRATING) {
     return `Calibrating — breathe, stay still · ${Math.round(r.calibration * 100)}%`;

@@ -15,7 +15,7 @@ export class Immersive {
       unlockAudio();
       if (!this.enabled || this.active || this.entering || event.key === 'Escape' ||
           event.target.closest?.('#bending-tutorial, #game-tools, #body-scan')) return;
-      if (event.type === 'keydown') {
+      if (event.type === 'keydown' && event.code !== 'KeyV') {
         event.preventDefault();
         event.stopImmediatePropagation();
       }

@@ -1,28 +1,16 @@
 import { defineConfig, loadEnv } from 'vite';
-import { readFileSync } from 'node:fs';
-import { bodySyncServer, loopbackRequest } from './server/body-sync.js';
+import { bodySyncServer } from './server/body-sync.js';
 import { gameControlServer } from './server/game-control.js';
 import { hotSwap, watchIgnored } from './server/hot-swap.js';
+import { neuroSkillBridge } from './server/neuroskill.js';
 import { studioReviewServer } from './server/studio-review.js';
 
 /**
  * Dev-only bridges for Force mode. Both run server-side so secrets never reach
  * page JavaScript:
- *   /neuro/*          → the local NeuroSkill daemon (Muse EEG), bearer token attached here
+ *   /neuro/v1/events  → an explicitly configured, verified NeuroSkill daemon
  *   /oura/readiness   → today's Oura readiness score, if OURA_TOKEN is set
  */
-const NEURO_URL = process.env.NEUROSKILL_URL ?? 'http://127.0.0.1:8765';
-const NEURO_TOKEN_FILE =
-  process.env.NEUROSKILL_TOKEN_FILE ??
-  '/mnt/zer0models/workspace/zer0/services/neuroskill/home/.config/skill/daemon/auth.token';
-
-function neuroToken() {
-  try {
-    return readFileSync(NEURO_TOKEN_FILE, 'utf8').trim();
-  } catch {
-    return '';
-  }
-}
 
 function ouraReadiness() {
   return {
@@ -49,7 +37,6 @@ function ouraReadiness() {
     }
   };
 }
-
 // Phone MJPEG feeds: BODY_MJPEG_URL is the S22 (/body-camera), BODY_MJPEG_URL_S25 the S25
 // (/body-camera-s25). Either may come from the environment or a gitignored .env.local.
 const cameraEnv = { ...loadEnv('development', process.cwd(), 'BODY_MJPEG_URL'), ...process.env };
@@ -60,44 +47,40 @@ const cameras = Object.fromEntries([['s22', cameraEnv.BODY_MJPEG_URL], ['s25', c
     return [name, parsed];
   }));
 
-export default defineConfig({
-  base: './',
-  define: { __BODY_CAMERAS__: JSON.stringify(Object.keys(cameras)) },
-  // hotSwap: saves patch the running game (camera, tracker and scene stay up) instead of reloading the tab.
-  plugins: [hotSwap(), bodySyncServer(process.env.BODY_PHONE_CODE), ouraReadiness(), gameControlServer({ token: process.env.GAME_CONTROL_TOKEN }), studioReviewServer({ root: process.env.STUDIO_REVIEW_DIR })],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    open: false,
-    watch: { ignored: [watchIgnored(import.meta.dirname)] },
-    proxy: {
-      ...Object.fromEntries(Object.entries(cameras).map(([name, url]) => [
-        name === 's22' ? '^/body-camera(?:\\?|$)' : `^/body-camera-${name}(?:\\?|$)`,
-        { target: url.origin, changeOrigin: true, rewrite: () => url.pathname + url.search }
-      ])),
-      '^/neuro(?:[/?]|$)': {
-        target: NEURO_URL,
-        ws: true,
-        rewrite: (path) => path.replace(/^\/neuro/, ''),
-        configure: (proxy) => {
-          const auth = (proxyReq) => proxyReq.setHeader('Authorization', `Bearer ${neuroToken()}`);
-          proxy.on('proxyReq', auth);
-          proxy.on('proxyReqWs', (proxyReq, req, socket) => {
-            if (!loopbackRequest(req)) {
-              proxyReq.destroy();
-              socket.destroy();
-            } else auth(proxyReq);
-          });
-        }
+export default defineConfig(async ({ command }) => {
+  const neuro = await neuroSkillBridge(
+    command === 'serve' ? process.env.NEUROSKILL_URL : undefined,
+    process.env.NEUROSKILL_TOKEN_FILE
+  );
+  return {
+    base: './',
+    define: {
+      __BODY_CAMERAS__: JSON.stringify(Object.keys(cameras)),
+      __S22_CONFIGURED__: command === 'serve' && !!cameras.s22
+    },
+    // hotSwap: saves patch the running game (camera, tracker and scene stay up) instead of reloading the tab.
+    plugins: [hotSwap(), bodySyncServer(process.env.BODY_PHONE_CODE), neuro.plugin, ouraReadiness(),
+      gameControlServer({ token: process.env.GAME_CONTROL_TOKEN }), studioReviewServer({ root: process.env.STUDIO_REVIEW_DIR })],
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+      open: false,
+      watch: { ignored: [watchIgnored(import.meta.dirname)] },
+      proxy: {
+        ...Object.fromEntries(Object.entries(cameras).map(([name, url]) => [
+          name === 's22' ? '^/body-camera(?:\\?|$)' : `^/body-camera-${name}(?:\\?|$)`,
+          { target: url.origin, changeOrigin: true, rewrite: () => url.pathname + url.search }
+        ])),
+        ...neuro.proxy
       }
-    }
-  },
-  build: {
-    rollupOptions: { input: ['index.html', 'body-phone.html', 'dashboard.html', 'camera-panel.html'] },
-    target: 'es2022',
-    sourcemap: true,
-    chunkSizeWarningLimit: 2000
-  },
-  // Large binary assets (FBX / HDR) live in /public and are served untouched.
-  assetsInclude: ['**/*.fbx', '**/*.hdr']
+    },
+    build: {
+      rollupOptions: { input: ['index.html', 'body-phone.html', 'dashboard.html', 'camera-panel.html'] },
+      target: 'es2022',
+      sourcemap: true,
+      chunkSizeWarningLimit: 2000
+    },
+    // Large binary assets (FBX / HDR) live in /public and are served untouched.
+    assetsInclude: ['**/*.fbx', '**/*.hdr']
+  };
 });

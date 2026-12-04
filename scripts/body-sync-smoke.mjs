@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const [chromePath, outPath, jpgPath] = process.argv.slice(2);
-if (!chromePath || !outPath) throw new Error('Usage: node scripts/body-sync-smoke.mjs CHROME OUTPUT_DIR [RECORDED_JPEG]');
+if (!chromePath || !outPath || !jpgPath) throw new Error('Usage: npm run test:camera -- CHROME OUTPUT_DIR RECORDED_JPEG');
 const output = resolve(outPath);
 await mkdir(output, { recursive: true });
 const errors = [];
@@ -43,12 +43,16 @@ try {
     await new Promise((ok) => fixture.listen(0, '127.0.0.1', ok));
     process.env.BODY_MJPEG_URL = `http://127.0.0.1:${fixture.address().port}/video`;
   } else delete process.env.BODY_MJPEG_URL;
-  const { createServer } = await import('vite');
+  const viteErrors = [];
+  const { createLogger, createServer } = await import('vite');
+  const logger = createLogger('warn');
+  const error = logger.error;
+  logger.error = (...args) => { viteErrors.push(args[0]); error(...args); };
   const portProbe = httpServer();
   await new Promise((ok) => portProbe.listen(0, '127.0.0.1', ok));
   const vitePort = portProbe.address().port;
   await new Promise((ok) => portProbe.close(ok));
-  vite = await createServer({ cacheDir: join(output, 'vite-cache'), server: { port: vitePort, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
+  vite = await createServer({ customLogger: logger, cacheDir: join(output, 'vite-cache'), resolve: { preserveSymlinks: true }, server: { port: vitePort, strictPort: true, host: '127.0.0.1', hmr: false, watch: null } });
   await vite.listen();
   const profile = await mkdtemp(join(tmpdir(), 'body-sync-chrome-'));
   const renderer = process.env.CHROME_SOFTWARE === '1' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
@@ -104,7 +108,19 @@ try {
   await send('Page.navigate', { url: `${origin}/` });
   await poll(() => evalPage('!!window.app'));
   assert.equal(await evalPage('window.localCameraRequests'), 0);
-  if (fixture) await poll(() => evalPage("document.getElementById('s22-preview')?.dataset.state === 'live'"));
+  if (fixture) {
+    assert.equal(await evalPage("!!document.getElementById('s22-preview')"), true, 'Mounted game must include the S22 preview');
+    await poll(() => evalPage("document.getElementById('s22-preview').dataset.state === 'live'"));
+    if (await evalPage("!!document.querySelector('#scene-picker')")) {
+      assert.equal(await evalPage(`(() => {
+        const picker = document.querySelector('#scene-picker');
+        picker.value = 'siege-of-the-north';
+        picker.dispatchEvent(new Event('change', { bubbles: true }));
+        const view = document.getElementById('s22-preview');
+        return picker.value === 'siege-of-the-north' && getComputedStyle(view).display !== 'none';
+      })()`), true, 'Camera must remain visible after switching the arena');
+    }
+  }
   await evalPage("app.setMode('force'); app.selectElement('fire'); true");
   await screenshot('force-neutral');
   console.log('Neutral scene rendered');
@@ -173,8 +189,55 @@ try {
     await screenshot('force-mjpeg');
     await evalPage(`document.querySelector('[data-a="camera"]').click(); true`);
   }
+  await evalPage(`(async () => {
+    app.force.body.stop();
+    const { settings } = await import('/src/config/settings.js');
+    settings.force.eegSource = 'sim';
+    const characteristic = (id) => Object.assign(new EventTarget(), {
+      uuid: '273e' + id + '-4c4d-454d-96be-f03bac821358',
+      async startNotifications() {}, async writeValue() {}
+    });
+    const wire = characteristic('0013');
+    const gatt = {
+      disconnect() {},
+      async connect() { return { getPrimaryService: async () => ({ getCharacteristics: async () => [characteristic('0001'), wire] }) }; }
+    };
+    let pairs = 0;
+    Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => {
+      pairs++;
+      return Object.assign(new EventTarget(), { name: 'Muse S Athena replay', gatt });
+    } } });
+    window.museReplay = { wire, pairs: () => pairs, settings };
+    const input = document.querySelector('[data-a="eeg"]');
+    input.value = 'muse';
+    input.dispatchEvent(new Event('change'));
+  })()`);
+  await poll(() => evalPage("app.force.body.muse.eegStatus.includes('waiting for EEG')"));
+  const eegCapture = await readFile(new URL('../test/fixtures/athena-fw3.1.19-p1041.hex', import.meta.url), 'utf8');
+  const muse = await evalPage(`(async () => {
+    for (const packet of ${JSON.stringify(eegCapture.trim().split('\n'))}) {
+      museReplay.wire.value = new DataView(Uint8Array.from(packet.match(/../g), (pair) => parseInt(pair, 16)).buffer);
+      museReplay.wire.dispatchEvent(new Event('characteristicvaluechanged'));
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return { pairs: museReplay.pairs(), source: app.force.readout.eegKind, focus: app.force.model.focus,
+      input: app.force.body.bus.latest.get('eeg')?.origin, imu: app.force.body.muse.status,
+      hud: document.querySelector('[data-f="eeg"]').textContent };
+  })()`);
+  assert.equal(muse.pairs, 1);
+  assert.equal(muse.source, 'muse');
+  assert.equal(muse.input, 'live', JSON.stringify(muse));
+  assert.ok(muse.imu.includes('Athena') && Number.isFinite(muse.focus), JSON.stringify(muse));
+  if ((await (await fetch(`${origin}/neuro/availability`)).json()).available === false) {
+    await evalPage("museReplay.settings.force.eegSource = 'neuroskill'; true");
+    await poll(() => evalPage("document.querySelector('[data-f=eeg]').textContent.includes('not installed')"));
+    await delay(3250);
+    assert.equal(await evalPage("app.force.eeg.status"), 'not installed');
+  }
+  assert.ok(!viteErrors.some((line) => /ws proxy|EPIPE/.test(line)), viteErrors.join('\n'));
   assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
-  const result = { origin, demo, replay, camera, viewport, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
+  const result = { origin, demo, replay, camera, viewport, muse, neuroSkill: await evalPage('app.force.eeg?.status'),
+    viteErrors, recordedSamples: recording.samples.length, uncaughtExceptions: exceptions.length };
   await writeFile(join(output, 'browser-report.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
 } finally {

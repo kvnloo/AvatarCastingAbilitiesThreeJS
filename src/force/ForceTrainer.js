@@ -31,7 +31,7 @@ const _pos = new Vector3();
 /**
  * Force mode: focus lifts the stone you point at.
  *
- *   EEG focus (Muse via NeuroSkill, or the Space-bar simulator) ─┐
+ *   EEG focus (Muse Bluetooth, NeuroSkill, or Space-bar sim) ────┐
  *   heart rate (WHOOP broadcast, or the Muse PPG) ── calm ───────┼─ FocusModel → lift
  *   Oura readiness ── strength ──────────────────────────────────┘
  *   camera palm / mouse ── which stone
@@ -54,6 +54,8 @@ export class ForceTrainer {
     this._resumeEeg = 'muse';
     this._handLift = 0;
     this.level = 1;
+    this.difficulty = 'normal';
+    this.trainingWheels = false;
     this.holdTime = 0;
     this.target = 1;
 
@@ -139,7 +141,7 @@ export class ForceTrainer {
     const cfg = settings.force;
     if (this.handsOnly) cfg.eegSource = this._resumeEeg;
     else {
-      this._resumeEeg = cfg.eegSource === 'sim' ? 'sim' : 'muse';
+      this._resumeEeg = cfg.eegSource === 'sim' || cfg.eegSource === 'neuroskill' ? cfg.eegSource : 'muse';
       cfg.eegSource = 'none';
     }
   }
@@ -170,7 +172,9 @@ export class ForceTrainer {
   _syncEegSource(preference) {
     if (preference === this._eegPreference) return;
     this.eeg?.dispose();
-    this.eeg = preference === 'muse' || preference === 'auto' ? new NeuroSkillSource() : null;
+    // The daemon source checks /neuro/availability once and stays quiet when no daemon is configured.
+    this.eeg = preference === 'neuroskill' || preference === 'auto' ? new NeuroSkillSource() : null;
+    this.lastMuseEeg = null;
     this.body.bus.clear('eeg');
     this._eegPreference = preference;
     this._eegKind = null;
@@ -200,17 +204,26 @@ export class ForceTrainer {
     const now = performance.now();
     const t = now / 1000;
 
-    const { bus, replay } = this.body;
+    const { bus, muse, replay } = this.body;
     const preference = cfg.eegSource;
     if (!replay) {
       this._syncEegSource(preference);
       this.eeg?.update(dt, (data, at) => bus.push('eeg', data, 'live', at));
+      if ((preference === 'muse' || preference === 'auto') && muse.eeg !== this.lastMuseEeg) {
+        this.lastMuseEeg = muse.eeg;
+        if (!muse.eeg) bus.clear('eeg');
+        else if (now - muse.eeg.at < 1000) bus.push('eeg', muse.eeg.data, 'live', muse.eeg.at);
+      }
     }
     let kind = preference;
     if (preference !== 'none') {
       if (replay) kind = this._replayHasEeg ? 'replay' : 'none';
       else if (preference === 'auto') {
-        kind = this.eeg.status === 'live' && bus.get('eeg', now)?.origin === 'live' ? 'muse' : 'none';
+        // Live EEG only while its source still says so: a disconnected headset drops to hands-only at once.
+        const live = bus.get('eeg', now)?.origin === 'live';
+        kind = !live ? 'none'
+          : this.eeg?.status === 'live' ? 'neuroskill'
+            : muse.eeg && now - muse.eeg.at < 1000 ? 'muse' : 'none';
       }
     }
     if (kind !== this._eegKind) {
@@ -324,17 +337,27 @@ export class ForceTrainer {
     }
   }
 
+  get trial() {
+    const factors = { easy: [1.5, 0.7], normal: [1, 1], hard: [0.7, 1.3] };
+    const [width, duration] = factors[this.difficulty];
+    return {
+      band: settings.force.goalBand * width * (this.trainingWheels ? 1.5 : 1),
+      hold: settings.force.goalHold * duration * (this.trainingWheels ? 0.75 : 1)
+    };
+  }
+
   _updateTrial(rock, dt) {
     const cfg = settings.force;
     const goal = cfg.goalHeight + (this.level - 1) * cfg.goalStep;
     this.ring.position.set(rock.x, rock.rest + goal, rock.z);
     this.ring.scale.setScalar(rock.size * 1.8);
 
-    const inRing = Math.abs(rock.y - rock.rest - goal) < cfg.goalBand;
+    const { band, hold } = this.trial;
+    const inRing = Math.abs(rock.y - rock.rest - goal) < band;
     this.holdTime = inRing ? this.holdTime + dt : Math.max(0, this.holdTime - dt * 2);
-    this.ring.material.opacity = 0.35 + 0.65 * (this.holdTime / cfg.goalHold);
+    this.ring.material.opacity = 0.35 + 0.65 * Math.min(1, this.holdTime / hold);
 
-    if (this.holdTime >= cfg.goalHold) {
+    if (this.holdTime >= hold) {
       this.holdTime = 0;
       this.level += 1;
       const aura = getColor(cfg.auraColor);
@@ -377,7 +400,7 @@ export class ForceTrainer {
       heartRate: this.handsOnly ? null : m.heartRate,
       readiness: m.readiness,
       artifact: m.artifact,
-      eeg: body.describe('eeg', this.eeg?.status ?? 'hold Space'),
+      eeg: body.describe('eeg', this._eegKind === 'muse' ? body.muse.focusStatus(body.now) : this.eeg?.status ?? 'hold Space'),
       eegKind: this._eegKind,
       handsOnly: this.handsOnly,
       heart: body.describe('heart', this.heart.status),
@@ -388,7 +411,7 @@ export class ForceTrainer {
       palm: hands.length ? `${hands.length} hand${hands.length === 2 ? 's' : ''} · ${hands.some((h) => h.open) ? 'open' : 'closed'}` : null,
       gesture: body.lastGesture,
       level: this.level,
-      hold: this.holdTime / settings.force.goalHold
+      hold: Math.min(1, this.holdTime / this.trial.hold)
     };
   }
 

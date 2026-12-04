@@ -643,7 +643,7 @@ export class EarthAbility extends Ability {
 
     const c = settings.earth;
 
-    if (this.intent && this.intent.gesture !== 'pull') {
+    if (this.move && this.intent.gesture !== 'pull') {
       const gesture = this.intent.gesture;
       if (gesture === 'punch' || gesture === 'push') {
         this.tower.visible = true;
@@ -755,8 +755,8 @@ export class EarthAbility extends Ability {
     const time = frame.uTime.value;
 
     /* the tower starts fully buried and climbs out in onFade */
-    this._towerAge = !this.intent || this.intent.gesture === 'lift' ? 0 : -1;
-    this.tower.visible = !this.intent || this.intent.gesture === 'lift';
+    this._towerAge = !this.move || this.intent.gesture === 'lift' ? 0 : -1;
+    this.tower.visible = this._towerAge === 0;
     this.tower.position.copy(this.position);
     this.tower.position.y = -c.towerHeight;
     this.tower.rotation.set(0, Math.random() * TAU, 0);

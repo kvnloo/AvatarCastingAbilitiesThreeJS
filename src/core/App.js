@@ -23,6 +23,7 @@ import { LightPool } from '../effects/LightPool.js';
 import { DecalSystem } from '../effects/GroundDecals.js';
 import { BurstSystem } from '../effects/BurstSphere.js';
 import { CameraShake } from '../effects/CameraShake.js';
+import { HandWisps } from '../effects/HandWisps.js';
 
 import { castIntent, castPath } from '../abilities/moves.js';
 import { fights } from '../scenes/fights.js';
@@ -32,6 +33,7 @@ import { getColor } from '../utils/color.js';
 import { AbilityManager } from '../abilities/AbilityManager.js';
 import { ForceTrainer } from '../force/ForceTrainer.js';
 import { ForceHUD } from '../force/ForceHUD.js';
+import { SpellClass } from '../hp/SpellClass.js';
 import { PostProcessing } from '../postprocessing/PostProcessing.js';
 
 import { HUD, LoadingScreen } from '../ui/HUD.js';
@@ -63,12 +65,12 @@ const HDR_URL = './hdri/spruit_sunrise.hdr';
 export class App {
   constructor(canvas, audio) {
     this.canvas = canvas;
+    this.audio = audio;
     this.time = new Time();
     this.elapsed = 0;
     this.paused = false;
     this.hitStopUntil = 0;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.audio = audio;
     this._raf = 0;
 
     /* ---- core ---- */
@@ -78,6 +80,7 @@ export class App {
 
     this.environment = new Environment(this.renderer, this.camera);
     this.scene = this.environment.scene;
+    this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
 
     /* ---- world ---- */
     this.ground = new Ground(this.environment);
@@ -93,9 +96,12 @@ export class App {
     this.decals = new DecalSystem(this.scene);
     this.bursts = new BurstSystem(this.scene);
     this.shake = new CameraShake(this.rig);
+    this.handWisps = new HandWisps(this.scene);
+    this._wispAnchor = (hand, out) => this.handAnchor(hand, out);
 
     this.abilities = new AbilityManager({
       scene: this.scene,
+
       camera: this.camera,
       environment: this.environment,
       particles: this.particles,
@@ -189,10 +195,14 @@ export class App {
     });
     this.scenes = new SceneDirector(this);
     this.sceneLoaders = new Map(fights.map(({ id }) => [id, () => this.load_scene(id)]));
+    this.spells = new SpellClass(this.hud.root, {
+      scene: this.scene, camera: this.camera, character: this.character, body: this.force.body
+    });
 
     this._bindEvents();
     this.tutorialToggle.addEventListener('click', () => this.toggleTutorial());
     this._mode = null;
+    this._lastWorkshopRender = -Infinity;
     this.setMode(settings.mode);
     // He is the Avatar: no picker. The form he performs picks the element (src/forms/classifier.js).
     // A hidden debug override pins one: ?element=fire, or game-control set_element (auto clears it).
@@ -217,7 +227,7 @@ export class App {
     });
 
     // Force mode has no strokes: the pointer only aims.
-    this.input.on('draw:start', (pointer) => settings.mode !== 'force' && !this.scenes.clock && this.pathDrawer.begin(pointer));
+    this.input.on('draw:start', (pointer) => (settings.mode === 'casting' || settings.mode === 'walk') && !this.scenes.clock && this.pathDrawer.begin(pointer));
     this.input.on('draw:move', (pointer) => this.pathDrawer.move(pointer));
     this.input.on('draw:end', () => this.pathDrawer.end());
 
@@ -227,8 +237,9 @@ export class App {
     this.pathDrawer.on('cast', (curve) => {
       if (settings.mode === 'walk') {
         if (!this.walk.begin(curve)) this.hud.showToast('Path too short to ride');
-      } else {
-        this.abilities.cast(curve);
+      } else if (settings.mode === 'casting' && !this.paused) {
+        const element = this.abilities.selected;
+        this.abilities.cast(curve, element, castIntent(element, 'stroke', { pan: this.input.pointer.x }));
       }
     });
 
@@ -324,7 +335,7 @@ export class App {
     const direction = new Vector3(aim.x, aim.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
     const anchor = motion.anchor ?? (motion.hand ? this.handAnchor(motion.hand) : origin);
     const intent = castIntent(element, gesture, { ...motion, anchor, pan: aim.x });
-    if (!intent) return;
+    if (!intent?.move) return;
     if (motion.form) {
       const { id, name, path } = motion.form;
       intent.formId = id;
@@ -333,15 +344,15 @@ export class App {
     return this.abilities.cast(castPath(intent.move, origin, direction), element, intent);
   }
 
-  handAnchor(hand) {
-    const origin = this.character.position;
-    const offset = new Vector3(hand.x * 0.9, 0.95 + hand.y * 0.65, 0.25);
-    offset.applyAxisAngle(new Vector3(0, 1, 0), this.camera.rotation.y);
-    return offset.add(origin);
+  handAnchor(hand, out = new Vector3()) {
+    const yaw = this.camera.rotation.y;
+    const lateral = hand.x * 0.9;
+    return out.set(lateral * Math.cos(yaw) + 0.25 * Math.sin(yaw), 0.95 + hand.y * 0.65,
+      0.25 * Math.cos(yaw) - lateral * Math.sin(yaw)).add(this.character.position);
   }
 
   castPhase({ element, phase, intent, position, tangent, power, config }) {
-    this.hud.showCast(intent.move.name, phase);
+    this.hud.showCast(intent.name, phase);
     this.audio.play(element, phase, power, intent.pan, intent.focus, intent.gesture);
     if (phase === 'impact') this.scenes.arena?.cast(element, position);
     if (phase === 'charge') {
@@ -373,11 +384,21 @@ export class App {
 
     if (next !== 'walk') this.walk.cancel();
     this.force.setActive(next === 'force');
-    this.forceHud.show(next !== 'walk', next === 'force');
+    this.forceHud.show(next !== 'walk' && next !== 'hp', next === 'force');
+    this.spells.setActive(next === 'hp');
+    this.hud.root.classList.toggle('is-spell-mode', next === 'hp');
     this.hud.setMode(next);
     this.formHud?.setMode(next);
     if (changed) this.hud.showToast(`${MODE_META[next].hint} — ${MODE_META[next].blurb}`);
     this.editor.refresh();
+  }
+
+  get sceneId() {
+    return this.scenes.fight?.id ?? null;
+  }
+
+  loadScene(id) {
+    return this.sceneLoaders.get(id)?.() ?? false;
   }
 
   clearEffects() {
@@ -535,6 +556,9 @@ export class App {
     // The spirit Aang beside him performs the tutorial's form (created once his Aang has loaded).
     if (!this.spirit && this.character.trackedPose) this.scene.add((this.spirit = new SpiritAang(this.character)).root);
     this.spirit?.update(raw, this.tutorial.guide(performance.now()));
+    const cues = this.paused || this._mode === 'walk' || this.scenes.clock ? [] : this.force.body.handCues;
+    this.handWisps.update(cues, this._wispAnchor, settings[this.abilities.selected].lightColor, raw, this.motion.matches);
+    this.spells.update(dt, this.elapsed);
     this.particles.flush();
     this.decals.update(dt);
     this.bursts.update(dt);
@@ -548,14 +572,21 @@ export class App {
     this.rig.update(raw, this.force.active ? this.force.body.head : null);
     this.scenes.frameCamera(this.camera);
 
-    this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
-    this.contactShadows.render(this.scene);
-
-    /* ---- render ---- */
-    // Exactly one cascade shadow update per frame (see Renderer).
-    gl.shadowMap.needsUpdate = true;
-    this.post.sync(this.elapsed);
-    this.post.render();
+    if (this._mode === 'hp') {
+      // Leave compositor time for the workshop HUD without slowing input or simulation.
+      const now = performance.now();
+      if (now - this._lastWorkshopRender >= 31) {
+        this._lastWorkshopRender = now;
+        gl.shadowMap.needsUpdate = true;
+        gl.render(this.scene, this.camera);
+      }
+    } else {
+      this.contactShadows.setPosition(this.character.position.x, this.character.position.z);
+      this.contactShadows.render(this.scene);
+      gl.shadowMap.needsUpdate = true;
+      this.post.sync(this.elapsed);
+      this.post.render();
+    }
 
     this.forceHud.update();
     this.hud.update(raw, () => ({
@@ -574,6 +605,7 @@ export class App {
     this.scenes.dispose();
     this.input.dispose();
     this.audio.dispose();
+    this.handWisps.dispose();
     this.pathDrawer.dispose();
     this.abilities.dispose();
     this.particles.dispose();
@@ -585,6 +617,7 @@ export class App {
     this.formHud.dispose();
     this.spirit?.dispose();
     this.force.dispose();
+    this.spells.dispose();
     this.character.dispose();
     this.ground.dispose();
     this.dust.dispose();

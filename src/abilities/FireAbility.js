@@ -319,7 +319,8 @@ export class FireAbility extends Ability {
     const c = settings.fire;
     const g = settings.global;
     const time = frame.uTime.value;
-    const scale = Math.min(2, c.explosionSize * g.explosionIntensity);
+    const recall = this.intent?.gesture === 'pull';
+    const scale = Math.min(recall ? 0.85 : 2, c.explosionSize * g.explosionIntensity);
 
     const core = getColor(c.colorCore);
     const mid = getColor(c.colorMid);
@@ -334,8 +335,8 @@ export class FireAbility extends Ability {
     this.ctx.bursts.spawn(BurstMode.FIRE, _pos, {
       radius: scale * 0.25,
       endRadius: scale,
-      life: 0.38,
-      intensity: Math.min(1.2, c.explosionBrightness * g.glow),
+      life: recall ? 0.24 : 0.38,
+      intensity: Math.min(recall ? 0.45 : 1.2, c.explosionBrightness * g.glow),
       displace: 0.5,
       turbulence: c.flameTurbulence * 0.5,
       colorA: core,
@@ -347,7 +348,7 @@ export class FireAbility extends Ability {
       radius: scale * 0.3,
       endRadius: scale * 1.4,
       life: 0.45,
-      intensity: Math.min(0.75, g.glow),
+      intensity: Math.min(recall ? 0.3 : 0.75, g.glow),
       fresnel: 1.6,
       opacity: 0.4,
       displace: 0.12,

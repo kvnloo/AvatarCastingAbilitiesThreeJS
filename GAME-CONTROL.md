@@ -1,6 +1,6 @@
 # Drive the game from Hermes
 
-Start Vite with `npm run dev -- --port 5180 --strictPort` and open the game at `http://127.0.0.1:5180/` on the same machine. The first loaded local game tab receives commands; close it before switching control to another tab. The bridge is not included in the production build or Vite preview.
+Start Vite with `npm run dev -- --port 5180 --strictPort` and open the game at `http://127.0.0.1:5180/` on the same machine. The first loaded local game tab receives commands. On the Studio that is the Avatar tab in Kevin's game window (`game-chrome`, CDP `127.0.0.1:9333`); to move control, reload or navigate that tab over CDP. Never close its tabs or quit that window, and don't open a second game tab elsewhere. The bridge is not included in the production build or Vite preview.
 
 Copy `integrations/hermes/bending-game` into the skills directory of the Hermes profile running on the game host. Start a new chat or load `/bending-game`. z0live can delegate a game request into a chat on that profile; no voice service restart or new lane is required. An uninstalled skill is not available for automatic discovery in that chat.
 
@@ -15,7 +15,7 @@ curl -sS --max-time 6 -H 'Content-Type: application/json' \
 | `set_element` | Debug override. The element normally comes from his form (`src/forms/classifier.js`). `element`: `fire`, `water`, `earth`, `wind` (`air` is an alias) pins one; `auto` returns to form detection. Also `?element=fire` in the URL. |
 | `cast` | Exactly one of `move` (see `get_state.moves`) or `gesture` (`punch`, `push`, `pull`, `lift`). Optional `aim`: `{x,y}` in normalized screen coordinates, center by default. |
 | `set_mode` | `mode`: `cast`, `walk`, `force`, `dojo`, or `hp`. Modes absent from the current game return `mode_unavailable`. |
-| `load_scene` | `id` from `get_state.scenes`. Staging has `sandbox`; the scenes branch owns arena content and the picker. |
+| `load_scene` | `id` from `get_state.scenes` (the same catalog as the scene picker). Loads in Explore mode. An unknown ID returns HTTP 422 `unknown_scene` without changing the arena. |
 | `spawn`, `despawn` | `target`: `left`, `center`, or `right`, a sandbox practice marker. |
 | `camera` | `preset`: `close`, `default`, or `wide`. |
 | `immersive` | `on`: boolean. Entry requires a local gesture; remote entry focuses Fullscreen and returns `user_activation_required`. Remote exit works directly. |
@@ -37,10 +37,8 @@ Vite logs one `[game-control]` JSON receipt per request. It includes time, reque
 
 On a fresh profile, sound and immersive mode are on. The page hides controls immediately and uses your first key press or click to enter browser fullscreen and unlock sound. Press **Esc** to show controls and change Sound or Volume. Use **I**, a double-click, or the **Fullscreen** button to turn immersive mode back on. Preferences live in `bending.audio` (`muted`, `volume`) and `bending.immersive` (`on` or `off`) in the game's origin. The entry hint lasts two seconds. Explicit `say` or `toast` commands can still show a temporary caption.
 
-A dedicated Studio launcher can ask Chrome to start in kiosk mode without touching the normal Chrome profile:
+On the Studio the game runs in one dedicated kiosk window, profile "Bending Game Chrome", CDP `127.0.0.1:9333`, with the Avatar tab (:5180) and the civ tab (:5177). Use `game-chrome` for every launch: `game-chrome` makes sure the window and both tabs are up, and `game-chrome open URL` adds a tab to that same window. Don't start another Chrome on that profile or port. Agents' own Chromes use their own `--user-data-dir` and port.
 
-```sh
-open -na 'Google Chrome' --args --user-data-dir="$HOME/Library/Application Support/Bending Game Chrome" --kiosk http://127.0.0.1:5180/
-```
+Don't quit, close or kill this window, and don't send it Cmd+Q or Cmd+W. Chrome's Quit is mapped to Ctrl+Opt+Cmd+Q, and the launchd job `com.kvn.game-chrome` relaunches the window within seconds if it exits. To really stop it, run `launchctl bootout gui/$(id -u)/com.kvn.game-chrome` first. Source: kvnloo/home `tools/game-chrome/`.
 
-Kiosk is optional. Quit the dedicated window with Cmd+Q. The page still needs a local gesture to unlock Web Audio. The dedicated profile has its own game preferences and camera permissions.
+The page still needs a local gesture to unlock Web Audio. The dedicated profile has its own game preferences and camera permissions.

@@ -68,6 +68,7 @@ export class AbilityManager {
     const ability = this.pools.get(element).acquire();
     ability.spawn(curve, intent);
     this.active.push(ability);
+
     return ability;
   }
 
