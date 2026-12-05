@@ -17,5 +17,5 @@
     "Coverage = share of reference-body frames the game was tracking. Run 1: 100% everywhere. Limit 90%.",
     "minSampleHz: below 4 pose samples/s the machine is too loaded to judge; the test exits 3 (INCONCLUSIVE) instead of failing."
   ],
-  "fixtures": "Not in the repo. Put manifest.json + clips/<id>.mp4 under /Volumes/sandbox/avatar-greenscreen (or set GREENSCREEN_DIR), then run npm run greenscreen:prepare. Without them the test prints SKIP and exits 0."
+  "fixtures": "Not in the repo. Put manifest.json + clips/<id>.mp4 under the fixture dir (GREENSCREEN_DIR in .env.local or the environment; default ~/.cache/avatar-greenscreen, see .env.example), then run npm run greenscreen:prepare. Without them the test prints SKIP and exits 0."
 }
